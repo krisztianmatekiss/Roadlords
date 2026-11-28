@@ -12,7 +12,7 @@ const BRANCH_LINKS = {
   high_priests:{features:['heal']},war_priests:{features:['heal','attack']},
   empire:{features:['economy','choices']},warcapital:{features:['attack','survival']},
   dead_realm:{features:['territory','amplify']},elite_dominion:{features:['elite','training']},
-  elite_skeletons:{features:['elite'],needsNeighbours:3},double_summon:{features:['training','summon']},
+  elite_skeletons:{units:['und_skeleton','und_skeleton_archer'],features:['ranged']},double_summon:{features:['training','summon']},
   epidemic:{features:['poison']},dismantling:{units:['und_zombie','und_skeleton'],features:['death','summon']},
   phasewalker:{features:['flank','dodge']},revenant:{features:['dodge','attack']},
   eternal_army:{units:['und_necromancer','und_skeleton','und_ghost'],features:['summon','survival']},

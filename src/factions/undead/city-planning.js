@@ -47,8 +47,6 @@ export function initializeUndeadCityPlanning(R) {
                     x.type === 'und_soul_anchor' ? (x.level === 1 ? 1 : x.level === 2 ? 2 : 3) : 1,
                   ),
               ).length * 10;
-          if (type === 'und_graveyard')
-            value += existing.filter((x) => x.type === type && R.aiBuildingsTouch(c, b, x)).length * 12;
           if (value > score) {
             score = value;
             best = [row, col, rotation];

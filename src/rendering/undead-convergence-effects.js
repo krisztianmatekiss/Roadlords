@@ -22,7 +22,7 @@ export function installConvergenceEffects(R){
       const player=R.sideForCity(c)==='player',lane=player?f.distance:R.PATH_LENGTH-f.distance,offset=player?f.offset:-f.offset;
       const p=R.pointAt(lane,offset);if(p.x<-120||p.x>R.ROAD.w+120)continue;
       const age=(R.state.time-f.start)/(f.end-f.start),radius=(f.kind==='rift'?42:25)*R.ROAD.zoom;
-      g.globalAlpha=(1-age)*.8;g.strokeStyle=({infection:'#ed7091',shadow:'#c3b8ff',plague:'#91e559',rift:'#80efba',portal:'#65e8d1'})[f.kind];g.fillStyle=g.strokeStyle;g.lineWidth=2;
+      g.globalAlpha=(1-age)*.8;g.strokeStyle=({infection:'#ed7091',shadow:'#c3b8ff',plague:'#91e559',rift:'#80efba',portal:'#65e8d1',lich_burst:'#bc8bed'})[f.kind];g.fillStyle=g.strokeStyle;g.lineWidth=2;
       g.beginPath();g.ellipse(p.x,p.y-4,radius*(.4+.6*age),radius*R.ROAD.h/600*(.4+.6*age),0,0,Math.PI*2);g.stroke();
       for(let i=0;i<5;i++){const a=i*Math.PI*2/5+age*2;g.beginPath();g.arc(p.x+Math.cos(a)*radius*.6,p.y-4+Math.sin(a)*radius*.25-age*25,2,0,Math.PI*2);g.fill();}
     }

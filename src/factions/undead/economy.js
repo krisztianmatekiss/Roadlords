@@ -32,8 +32,8 @@ export function initializeUndeadEconomy(R) {
           .map((a) => (a.level === 4 ? 0.9 : 0.5)),
       );
       const rawCost=b.type==='und_otherworld_portal'
-        ? c.undPortalEnabled ? at(b.level,C.portalUpkeep)+Math.floor((c.undeadState?.portalUptime||0)/C.portalIncreaseEvery)*C.portalIncrease : 0
-        : D[b.type].upkeep * (b.type==='und_well'&&R.hasLeg(c,'und_compact_wells') ? .5 : 1);
+        ? c.undPortalEnabled ? Math.min(1e12,at(b.level,C.portalUpkeep)*Math.pow(1+C.portalIncrease,Math.floor((c.undeadState?.portalUptime||0)/C.portalIncreaseEvery))) : 0
+        : D[b.type].upkeep * (b.type==='und_garden_of_dead'&&R.hasLeg(c,'und_garden_colony')?10:1) * (b.type==='und_well'&&R.hasLeg(c,'und_compact_wells') ? .5 : 1);
       const cost =
         rawCost *
         frugal *
@@ -202,7 +202,7 @@ export function initializeUndeadEconomy(R) {
   R.normalSpawn = (c, b) => {
     if (!isUndead(c)) return normalSpawn(c, b);
     if (c.resources.wood < 0 || b.inactive) return false;
-    const base = D[b.type]?.unit;
+    const base = D[b.type]?.unit ? R.effectiveUnitKey(c,b) : null;
     if (!base) return false;
     // AI construction/recruitment budgets are shared by every faction in
     // growth-policy.js; a second Soul-only reserve would block its paid waves.
@@ -211,14 +211,9 @@ export function initializeUndeadEconomy(R) {
     if (R.productionRoomFor(c, b) < count || !R.canPay(c, cost)) return false;
     R.pay(c, cost);
     R.recordResourceSpend38(c, cost);
-    const elite =
-      b.type === 'und_graveyard' &&
-      R.hasBranch(c, b.type, 'elite_skeletons') &&
-      c.buildings.filter((x) => x.type === 'und_graveyard' && x.id !== b.id && R.aiBuildingsTouch(c, b, x))
-        .length >= 3;
     for (let i = 0; i < count; i++) {
-      const key = base === 'und_skeleton' && R.hasLeg(c, 'skeleton_leg_archer') && Math.random() < .5 ? 'und_skeleton_archer' : base;
-      const extra={originBuildingId:b.id,producerMade:true,undElite:elite,undSpawnHp:1};
+      const key = base;
+      const extra={originBuildingId:b.id,producerMade:true,undElite:false,undSpawnHp:1};
       R.queueProduced(c,R.makeEntry(c,key,extra),b);
       if(R.hasLeg(c,'und_twin_training')&&Math.random()<.3)R.undQueueFree(c,key,extra);
     }

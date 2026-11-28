@@ -78,6 +78,13 @@ export function readCampaignRun(text,catalog) {
       if(ids.some(id=>!rules.legends.includes(id)))return null;
       value={...newCampaignRun(race,seed,rules.basics),stage,status,results:value.results,permanent:[...new Set(ids)].map(id=>({id,kind:'legendary',count:1})),loot:status==='reward'?{unlocked:['keep',...rules.basics],cards:[]}:null,migrated:true};
     }
+    if(value.permanent?.some(c=>c.id==='skeleton_leg_archer')){
+      value.permanent=value.permanent.map(c=>c.id==='skeleton_leg_archer'?{...c,id:'und_rise_archer'}:c);
+      value.permanent=value.permanent.filter((c,i,a)=>i===a.findIndex(other=>campaignCardKey(c)===campaignCardKey(other)));
+    }
+    if(Array.isArray(value.loot?.cards)&&value.loot.cards.some(c=>c?.id==='skeleton_leg_archer')){
+      value.loot.cards=value.loot.cards.filter(c=>c?.id!=='skeleton_leg_archer');
+    }
     const building=id=>Object.hasOwn(rules.buildings,id);
     const card=entry=>entry&&Number.isInteger(entry.count)&&entry.count>0&&entry.count<=10000&&(entry.kind==='normal'?rules.normals[entry.id]?.includes(entry.rarity):entry.kind==='legendary'&&rules.legends.includes(entry.id)&&!entry.rarity);
     if(!value.starters||Array.isArray(value.starters)||Object.keys(value.starters).length>rules.basics.length+5)return null;

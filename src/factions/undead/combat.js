@@ -1,3 +1,4 @@
+import { UNDEAD_FACTION_PATCH as PATCH } from '../../data/undead-faction-patch.js';
 import { necromancerSummonInterval } from '../../combat/unit-update.js';
 import { WORLD_UNITS_PER_METRE } from '../../world/measurements.js';
 import { installDarkTowers } from './dark-towers.js';
@@ -143,10 +144,10 @@ export function initializeUndeadCombat(R) {
     }
     if (u.key !== 'und_ghost') return false;
     const chance = u.undMirror
-      ? 0.4
+      ? PATCH.ghostDodge
       : Math.min(
           leg(u, 'ghost_leg_intangible') ? 0.8 : 0.7,
-          0.4 + 0.05 * count(u, 'ghost_common_dodge') + (leg(u, 'ghost_leg_intangible') ? 0.2 : 0),
+          PATCH.ghostDodge + 0.05 * count(u, 'ghost_common_dodge') + (leg(u, 'ghost_leg_intangible') ? 0.2 : 0),
         );
     if (Math.random() >= chance) return false;
     if (context?.ghostStatus?.has(u)) {
@@ -236,6 +237,11 @@ export function initializeUndeadCombat(R) {
     }
     const beforeHp = target.hp, actual=damage(target, amount, type);
     halfPoison(target,beforeHp);
+    if(hostile&&amount>0&&(ctx?.attack||ctx?.kind==='beam')){
+      const O=window.__ROADLORDS_ORCS__;
+      if(source.key==='und_necromancer'&&leg(source,'necro_leg_cursed_blast')&&ctx.attack)O.applyCurse(target,'curse',PATCH.curseDuration);
+      if(target.key==='und_zombie'&&leg(target,'zombie_leg_cursed_flesh')&&source.alive)O.applyCurse(source,'curse',PATCH.curseDuration);
+    }
     if (target.alive && ctx?.attack && ctx.ranged && (!source || hostile) &&
       isUndead(own(target)) && leg(target, 'und_ranged_adaptation')) R.undGainRangedHp?.(target);
     if (hostile && actual > 0) {
@@ -292,7 +298,14 @@ export function initializeUndeadCombat(R) {
           u.attackCount = (u.attackCount || 0) + 1;
           return;
         }
+        const center={lane:t.lane,offset:t.offset||0};
         const out = attack(u, t, opts);
+        if(u.alive&&u.key==='und_necromancer'&&leg(u,'necro_leg_cursed_blast')){
+          for(const v of near(center,opposite(u.side),PATCH.areaRadius))if(v!==t){
+            rememberGhost(v);R.applyDirectHit(u,v,R.attackBaseDamage(u,v,opts.mult||1),{fx:false});
+          }
+          R.undConvergenceFx?.(own(u),'lich_burst',center.lane,center.offset,.45);
+        }
         if (u.alive && u.key === 'und_vampire' && leg(u, 'vampire_leg_dual')) {
           const next = near(u, opposite(u.side), u.range)
             .filter((v) => v !== t)
@@ -408,6 +421,7 @@ export function initializeUndeadCombat(R) {
     dirty = true;
     if (!combat) return out;
     R.undResolveInfection?.(u,credit);
+    R.undHomeVampireReturn?.(u);
     R.undOnCombatDeath?.(u);
     // Every extra life is a fresh actor; its once-only tomb flag survives upgrades.
     if (U[u.key] && isUndead(c)) {
@@ -439,20 +453,18 @@ export function initializeUndeadCombat(R) {
       if (isUndead(enemy) && R.sideForCity(enemy) !== side) {
         for (const harvester of R.buildingOf(enemy, 'und_soul_harvester'))
           R.undAddSouls(enemy, at(harvester.level, [1, 2, 3, 4]));
-        const garden = R.buildingOf(enemy, 'und_garden_of_dead')[0],
+        const gardens = R.buildingOf(enemy, 'und_garden_of_dead').filter(b=>!b.inactive),
           local = { side: R.sideForCity(enemy), lane: deadLane, offset: deadOffset };
-        if (
-          !u.undCorpseClaim && garden &&
-          R.isOwnHalf(local) &&
-          Math.random() < Math.min(1, (0.1 + 0.02 * R.countNormal(enemy, 'garden_chance')) * territoryPower(enemy))
-        ) {
+        if (!u.undCorpseClaim && gardens.length && R.isOwnHalf(local) &&
+          Math.random() < Math.min(1, gardens.length*(0.1+0.02*R.countNormal(enemy,'garden_chance'))*territoryPower(enemy))) {
+          const garden=gardens.length===1?gardens[0]:gardens[Math.floor(Math.random()*gardens.length)];
           const key =
             garden.level === 4
               ? R.hasBranch(enemy, garden.type, 'raise_lich')
                 ? 'und_lich'
                 : 'und_vampire'
               : at(garden.level, ['und_skeleton', 'und_ghost', 'und_zombie']);
-          R.undSpawn(enemy, key, deadLane, deadOffset);
+          if(R.undSpawn(enemy,key,deadLane,deadOffset))u.undCorpseClaim={kind:'garden',side:R.sideForCity(enemy)};
         }
       }
     if (credit?.alive && credit.key === 'und_vampire' && credit.side !== side) {
@@ -498,6 +510,12 @@ export function initializeUndeadCombat(R) {
             if (spawn && !R.hasBranch(c, 'und_necro_spawner', 'eternal_army')) spawn.temporary = 10;
             if (spawn) R.undeadSummonEffect?.(u, spawn);
           }
+          const zombies=R.undLegendStacks(c,'necro_leg_zombie');
+          for(let i=0;i<zombies;i++){
+            const born=R.undSpawn(c,'und_zombie',center.lane+(i%3-1)*16,(center.offset||0)+16,{undSummoned:true,undNoArmySlot:true,undSummonerId:u.id});
+            if(born&&!R.hasBranch(c,'und_necro_spawner','eternal_army'))born.temporary=10;
+            if(born)R.undeadSummonEffect?.(u,born);
+          }
         }
       }
       if (u.key === 'und_zombie' && R.hasBranch(c, 'und_morgue', 'epidemic')) {
@@ -518,7 +536,7 @@ export function initializeUndeadCombat(R) {
               R.roadCanPursue(u, v),
           );
           if (next && !R.undTryDodge(next, u.damage, u)) {
-            beam.id = next.id;
+            beam.id = next.id;beam.continuous=0;
             return next;
           }
           return null;
@@ -532,7 +550,11 @@ export function initializeUndeadCombat(R) {
           if (u.stunTime <= 0) {
             const amount = ((5 * dt + 2 * (1+.5*count(u,'lich_common_growth')) * (age * dt + (dt * dt) / 2)) * u.damage) / 5;
             withSource({ source: u, attack: false, kind: 'beam' }, () => R.damageUnit(v, amount, 'magic'));
+            beam.continuous=(beam.continuous||0)+dt;
+            if(v.alive&&leg(u,'lich_leg_corpse_burst')&&beam.continuous>=PATCH.lichBurstAfter-1e-9)
+              withSource({source:u,attack:false,kind:'lich_burst'},()=>R.undLichBurst(u,v));
           }
+          if(u.stunTime>0)beam.continuous=0;
           if (!v.alive) v = retarget(beam);
           if (v?.alive) {
             beams.push(beam);

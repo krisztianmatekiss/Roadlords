@@ -72,6 +72,7 @@ export function initializeUndeadFoundation(R) {
       eligible: (c) =>
         isUndead(c) &&
         (!o.expansion || o.earlyCommon || o.requires==='well' || c.buildings.some(b=>R.BUILDINGS[b.type]?.unit)) &&
+        (o.requires !== 'garden' || R.hasBuilding(c,'und_garden_of_dead')) &&
         (o.requires !== 'well' || R.hasBuilding(c,'und_well')) &&
         (o.requires !== 'poison' || available(c,'und_zombie') || R.hasBuilding(c,'und_plague_chamber')) &&
         (unit

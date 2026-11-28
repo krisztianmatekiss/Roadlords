@@ -43,7 +43,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    }finally{Math.random=random;R.MP.enabled=false;}
    return out;
   });report.logic=result;
-  check('Knight damage is 24; Skeleton Archer deals 4 at unchanged 26 metres',result.base.knight===24&&result.base.skeleton===4&&result.base.range===260,result.base);
+  check('Knight damage is 24; Skeleton Archer deals 3 at unchanged 26 metres',result.base.knight===24&&result.base.skeleton===3&&result.base.range===260,result.base);
   check('Warg throws on attacks 1, 4, 8 and 12, with no early or repeated impact',result.cadences[0].every((s,i)=>s.spear===[0,3,7,11].includes(i)&&s.count===i+1&&s.early&&s.once&&s.damage===(s.spear?60:30)),result.cadences[0]);
   check('The legendary makes every attack a throw and reacquires distant targets',result.range&&result.cadences[1].every(s=>s.spear&&s.damage===60&&s.early&&s.once),result.cadences[1]);
   check('Free hunt reactions preserve damage and do not advance regular cadence',result.hunt.count===1&&result.hunt.damage===60,result.hunt);

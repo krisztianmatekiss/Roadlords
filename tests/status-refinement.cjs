@@ -23,7 +23,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     Math.random=()=>.99;
     let c=reset('undead');
     check('Approved HP values are the actual unupgraded faction stats',R.statsFor(c,{key:'und_necromancer'}).hp===280&&R.statsFor(c,{key:'und_lich'}).hp===380&&R.statsFor(c,{key:'und_ghost'}).hp===70);
-    c=reset('orc');check('Orc and Human damage and HP changes reach the real stat chain',R.statsFor(c,{key:'orc_berserker'}).hp===220&&R.statsFor(c,{key:'orc_shaman'}).hp===170&&R.statsFor(c,{key:'orc_goblin'}).dmg===3&&R.statsFor(R.E,{key:'archer'}).dmg===5.5);
+    c=reset('orc');check('Orc and Human damage and HP changes reach the real stat chain',R.statsFor(c,{key:'orc_berserker'}).hp===220&&R.statsFor(c,{key:'orc_shaman'}).hp===170&&R.statsFor(c,{key:'orc_goblin'}).dmg===2&&R.statsFor(R.E,{key:'archer'}).dmg===4);
     const base=R.statsFor(c,{key:'orc_goblin'});c.legends.add('orc_gob_bow');const bow=R.statsFor(c,{key:'orc_goblin'});
     check('Goblin bow uses +20% damage, +40% range and 15% lower attack speed',near(bow.dmg/base.dmg,1.2)&&near(bow.range/base.range,1.4)&&near(base.cooldown/bow.cooldown,.85),{base,bow});
     const troll=unit(c,'orc_troll');troll.hp=troll.maxHp/2;c.normal.orc_troll_regen=2;const health=troll.hp;R.updateUnitStatuses(troll,2);

@@ -168,7 +168,7 @@ export function initializeUndeadConvergence(R) {
     if(!undead(c))return rows(c,b);
     const upkeep=(R.undEconomy(c).upkeep.get(b.id)||0).toLocaleString('hu-HU',{maximumFractionDigits:2});
     if(b.type==='und_well')return [['Termelés',`${at(b.level,B.wellIncome)*(R.hasLeg(c,'und_compact_wells') ? .5 : 1)} Lélek/mp`],['Fenntartás',`${upkeep} Lélek/mp`]];
-    if(b.type==='und_otherworld_portal')return [['Állapot',c.undPortalEnabled?'Bekapcsolva':'Kikapcsolva'],['Aktív működés',`${Math.floor(c.undeadState?.portalUptime||0)} mp`],['Fenntartás',`${upkeep} Lélek/mp`],['Növekedés',`+${B.portalIncrease} Lélek/mp minden ${B.portalIncreaseEvery} aktív mp után`]];
+    if(b.type==='und_otherworld_portal')return [['Állapot',c.undPortalEnabled?'Bekapcsolva':'Kikapcsolva'],['Aktív működés',`${Math.floor(c.undeadState?.portalUptime||0)} mp`],['Fenntartás',`${upkeep} Lélek/mp`],['Növekedés',`+${B.portalIncrease*100}% minden aktív másodpercben`]];
     return rows(c,b);
   };
   const short=R.buildCardShortDescV41004;

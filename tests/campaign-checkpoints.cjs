@@ -8,6 +8,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   const url=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';await p.goto(url);await p.waitForFunction(()=>window.__ROADLORDS_RUNTIME__?.menuOpening.ready);
   const catalog=await p.evaluate(()=>__ROADLORDS_RUNTIME__.campaign.catalog),valid=D.newCampaignRun('human',42,catalog.human.basics);
   check('New checkpoints roundtrip with their actual faction starter set',JSON.stringify(D.readCampaignRun(JSON.stringify(valid),catalog))===JSON.stringify(valid));
+  const retired={...D.newCampaignRun('undead',42,catalog.undead.basics),stage:1,status:'reward',permanent:[{id:'skeleton_leg_archer',kind:'legendary',count:1}],loot:{unlocked:['keep',...catalog.undead.basics],cards:[{id:'skeleton_leg_archer',kind:'legendary',count:1},{id:'und_first_guard',kind:'legendary',count:1}]}};
+  const migrated=D.readCampaignRun(JSON.stringify(retired),catalog);
+  check('Retired Archer legendary cannot invalidate a saved campaign or pending reward',migrated?.stage===1&&migrated.permanent[0].id==='und_rise_archer'&&migrated.loot.cards.length===1&&migrated.loot.cards[0].id==='und_first_guard');
   const corrupt=['{',JSON.stringify({...valid,stage:5}),JSON.stringify({...valid,race:'unknown'}),JSON.stringify({...valid,starters:{keep:{level:1,branch:null}}}),JSON.stringify({...valid,starters:{...valid.starters,keep:{level:4,branch:'wrong'}}}),JSON.stringify({...valid,stage:1,permanent:[{id:'und_first_guard',kind:'legendary',count:1}]}),JSON.stringify({...valid,status:'reward',loot:{unlocked:['keep'],cards:[{id:'all_damage',kind:'normal',rarity:'bad',count:3}]}}),JSON.stringify({...valid,status:'reward',loot:null})];
   check('Malformed, foreign-card, missing-starter and invalid L4/rarity checkpoints are rejected',corrupt.every(raw=>D.readCampaignRun(raw,catalog)===null));
   for(const race of D.CAMPAIGN_RACES){

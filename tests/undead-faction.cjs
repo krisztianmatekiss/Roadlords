@@ -201,8 +201,8 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     });
     report.data = data;
     check(
-      'The active faction registers 18 buildings, 7 unit variants, 28 normal and 34 legendary upgrades',
-      data.total === 18 && data.units === 7 && data.normal === 28 && data.legend === 34,
+      'The active faction registers 18 buildings, 7 unit variants, 28 normal and 42 legendary upgrades',
+      data.total === 18 && data.units === 7 && data.normal === 28 && data.legend === 42,
     );
     check(
       'Faction-specific draft pools do not leak Human or Orc cards; every common has a numeric preview',
@@ -602,8 +602,9 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
       ])
         undPut('und_graveyard', r, c);
       R.setBuildingLevel(R.P, 'und_graveyard', 4, 'elite_skeletons');
+      R.setGraveyardTraining(R.P,grave.id,'archer');
       R.normalSpawn(R.P, grave);
-      const elite = R.P.garrison.at(-1).undElite;
+      const elite = R.P.garrison.at(-1).key==='und_skeleton_archer';
       R.setBuildingLevel(R.P, 'und_graveyard', 4, 'double_summon');
       const before = R.P.resources.wood,
         n = R.P.garrison.length;
@@ -716,7 +717,7 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     });
     report.branches = branches;
     check(
-      'Both Graveyard branches produce Elite or two-for-one recruits through actual training',
+      'Graveyard branches produce selected Archers or two-for-one melee recruits through actual training',
       branches.elite && branches.double.join() === '2,16',
     );
     check(

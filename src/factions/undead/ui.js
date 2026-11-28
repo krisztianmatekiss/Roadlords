@@ -1,3 +1,4 @@
+import { necromancerSummonInterval } from '../../combat/unit-update.js';
 import {
   UNDEAD_BUILDINGS as D,
   UNDEAD_UNITS as U,
@@ -91,7 +92,7 @@ export function initializeUndeadUi(R) {
       gen_soul_abundance: ['Lélekbevétel', (n) => '+' + fmt(5 * n) + '%'],
       gen_graveyard_capacity: ['Plusz helyőrségi férőhely / Temető', (n) => '+' + n],
       gen_military_speed: ['Katonai gyártás sebessége', (n) => '+' + fmt(25 * n) + '%'],
-      garden_chance: ['Holtak kertje feltámasztási esélye', (n) => fmt(Math.min(100, 10 + 2 * n)) + '%'],
+      garden_chance: ['Feltámasztási esély kertenként', (n) => fmt(Math.min(100, 10 + 2 * n)) + '%'],
       skeleton_common_ranged_res: [
         'Távolsági fegyverek elleni ellenállás',
         (n) => fmt(Math.min(90, 25 + 5 * n)) + '%',
@@ -103,7 +104,7 @@ export function initializeUndeadUi(R) {
           fmt(
             Math.min(
               R.hasLeg(c, 'ghost_leg_intangible') ? 80 : 70,
-              40 + 5 * n + (R.hasLeg(c, 'ghost_leg_intangible') ? 20 : 0),
+              25 + 5 * n + (R.hasLeg(c, 'ghost_leg_intangible') ? 20 : 0),
             ),
           ) + '%',
       ],
@@ -137,7 +138,7 @@ export function initializeUndeadUi(R) {
     if (!U[key]) return stats(c, key);
     const s = R.statsFor(c, { key }),
       u = U[key];
-    return `<div class="unitgrid"><div class="unitstat"><span>Életerő</span><b>${s.hp.toFixed(0)}</b></div><div class="unitstat"><span>${key === 'und_lich' ? 'Kezdeti sugár / mp' : 'Sebzés'}</span><b>${(s.dmg*(R.undSoulDamageMult?.(c)||1)).toFixed(1)}</b></div><div class="unitstat"><span>Hatótáv</span><b>${formatMetres(s.range)}</b></div><div class="unitstat"><span>Mozgás</span><b>${formatSpeed(s.speed)}</b></div><div class="unitstat"><span>Egység ára</span><b>${u.souls} Lélek</b></div></div><p class="undUnitMechanic">${metricDescription(u.description)}</p>`;
+    return `<div class="unitgrid"><div class="unitstat"><span>Életerő</span><b>${s.hp.toFixed(0)}</b></div><div class="unitstat"><span>${key === 'und_lich' ? 'Kezdeti sugár / mp' : 'Sebzés'}</span><b>${(s.dmg*(R.undSoulDamageMult?.(c)||1)).toFixed(1)}</b></div><div class="unitstat"><span>Hatótáv</span><b>${formatMetres(s.range)}</b></div><div class="unitstat"><span>Mozgás</span><b>${formatSpeed(s.speed)}</b></div><div class="unitstat"><span>Egység ára</span><b>${u.souls} Lélek</b></div></div><p class="undUnitMechanic">${metricDescription(key==='und_necromancer'?u.description.replace(/^20 /,necromancerSummonInterval(R,c).toLocaleString('hu-HU')+' '):u.description)}</p>`;
   };
   const short = R.buildCardShortDescV41004;
   R.buildCardShortDescV41004 = (type) =>

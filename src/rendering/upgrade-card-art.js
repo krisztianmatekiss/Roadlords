@@ -1,9 +1,10 @@
+import { UNDEAD_PATCH_ART } from '../data/undead-faction-patch.js';
 import { cardImageSource } from '../assets/card-loading.js';
 import manifest from '../data/upgrade-art-manifest.json';
 import { assetUrl } from '../assets/urls.js';
 
 // Reuse existing illustrations until these two new cards receive dedicated art.
-const sceneFor = id => manifest.scenes[({und_elite_birth:'und_first_guard',und_territory:'und_home_march'})[id]||id];
+const sceneFor = id => manifest.scenes[UNDEAD_PATCH_ART[id]||({und_elite_birth:'und_first_guard',und_territory:'und_home_march'})[id]||id];
 
 export const commonFrameUrl = race => assetUrl(race==='human' ? manifest.sources['human-frame'].file : race==='orc' ? 'cards/orc/upgrades/orc_as.webp' : manifest.sources['common-frame'].file);
 export function upgradeScene(R, id, kind, race) {

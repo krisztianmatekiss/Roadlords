@@ -31,6 +31,9 @@ export function unitTraits(R, key, c = null) {
   const role = {infantry:'infantry', cavalry:'cavalry', siege:'siege', magic:'magic'}[category];
   const traits = [...(role ? [role] : []), ...(base[key] || [])];
   if (c) {
+    if(key==='und_necromancer'&&R.hasLeg(c,'necro_leg_cursed_blast'))traits.push('aoe','curse');
+    if(key==='und_zombie'&&R.hasLeg(c,'zombie_leg_cursed_flesh'))traits.push('curse');
+    if(key==='und_lich'&&R.hasLeg(c,'lich_leg_corpse_burst'))traits.push('aoe');
     if (key === 'orc_goblin' && R.hasBranch(c,'orc_gob','agile')) traits.push('dodge');
     if (key === 'orc_warrior' && R.countNormal(c,'orc_bleed')) traits.push('bleed');
     if (c.race === 'undead' && R.hasLeg(c,'und_army_leech')) traits.push('lifesteal');

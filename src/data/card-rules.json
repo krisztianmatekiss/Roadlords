@@ -21,7 +21,7 @@
   "gen_soul_frugal": "Az épületek folyamatos fenntartását csökkenti; a katonaképzés árát nem. Egyszer választható.",
   "gen_soul_abundance": "A folyamatos termelést és a halálesetekből kapott Lelket növeli. A bankkamatot nem módosítja.",
   "lich_common_respawn": "A Lich többször is újjáéledhet.",
-  "ghost_leg_mirror": "A másolat kitérési esélye 40%.",
+  "ghost_leg_mirror": "A másolat kitérési esélye 25%.",
   "lich_leg_shield": "A továbbadott sebzés egyenlően oszlik el a sugárral összekötött ellenségek között.",
   "orc_cursed_damage": "A támadás pillanatában aktív sámánátokkal sújtott ellenséges egységekre hat. Több aktív átok nem többszörözi a bónuszt. A felvételek +6%-os bónuszai összeadódnak.",
   "orc_move": "A felvételek +5%-os mozgásisebesség-bónuszai összeadódnak. A már pályán lévő egységekre is hat.",
@@ -59,5 +59,8 @@
   "und_wandering_plague": "Harci halálkor a megmaradt méregpontok a legközelebbi élő ellenség meglévő mérgéhez adódnak. Az átvitt méreg az új célpont halálakor is továbbterjedhet. Az idézet élettartamának lejárta nem váltja ki.",
   "und_compact_wells": "A meglévő és későbbi Lélekkutak egy mezőt foglalnak. Minden szinten feleannyi Lelket termelnek és fogyasztanak. Építési áruk változatlan.",
   "und_border_obelisk": "Példányonként és szintenként összeadódik a méterben adott terület és az erősítés százaléka. Az erősítés az összes térfélnövelésre, a területként működő foltok méretére is hat. A térfélen belüli sebzésbónuszokat nem erősíti.",
-  "und_otherworld_portal": "Az épület ablakában kapcsolható. Csak a kapuból kiengedett egységeket helyezi át, az élő ellenséges úttorony előtt megállítva őket. Kikapcsolva nincs fenntartása. Az aktív működési idő összeadódik: 30 mp-enként +1 Lélek/mp; kikapcsolás nem nullázza. Ha nem tudja fizetni a fenntartást, kikapcsol."
+  "und_otherworld_portal": "Az épület ablakában kapcsolható. Csak a kapuból kiengedett egységeket helyezi át, az élő ellenséges úttorony előtt megállítva őket. Kikapcsolva nincs fenntartása. Az aktív működési idő összeadódik: 30 mp-enként +1 Lélek/mp; kikapcsolás nem nullázza. Ha nem tudja fizetni a fenntartást, kikapcsol.",
+  "und_garden_colony": "A kertek közös esélyre dobnak: 2 kert alapból 20%, 3 kert 30%. Egy holttestből legfeljebb egy egység támad fel.",
+  "lich_leg_corpse_burst": "A robbanás a megmaradt HP-ból számol, a pajzsból nem. Célváltás és kábítás újraindítja a 10 másodpercet.",
+  "vampire_leg_hunt_march": "A bejövő találatok nem állítják le a gyorsítást."
 }

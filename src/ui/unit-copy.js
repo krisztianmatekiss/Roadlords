@@ -19,7 +19,7 @@ export const UNIT_COPY = {
   und_skeleton: {role:'Közelharcos', ability:'−25% kapott sebzés távolsági fegyverekből.'},
   und_skeleton_archer: {role:'Távolsági csontváz', ability:'−25% kapott sebzés távolsági fegyverekből.'},
   und_zombie: {role:'Mérgező közelharcos', ability:'Halálakor 4 méregpontot okoz a közelében.', details:['A halálkori méreg hatótávja: 30.']},
-  und_ghost: {role:'Kitérő közelharcos', ability:'40% eséllyel kivédi a támadást.', details:['Területi sebzés elől is kitér. A kivédett támadás állapothatásai sem érik.']},
+  und_ghost: {role:'Kitérő közelharcos', ability:'25% eséllyel kivédi a támadást.', details:['Területi sebzés elől is kitér. A kivédett támadás állapothatásai sem érik.']},
   und_necromancer: {role:'Idézőmágus', ability:`${ARMY_TEMPO.necroSummonInterval.toLocaleString('hu-HU')} mp-enként 3 Csontvázat idéz 10 mp-re.`, details:['Az idézett egységek nem foglalnak sereghelyet.']},
   und_vampire: {role:'Életlopó közelharcos', ability:'Az okozott sebzés 30%-ából gyógyul.'},
   und_lich: {role:'Életerőszívó mágus', ability:'Erősödő sugarakkal sebez és gyógyul.', details:['5 mp-enként új ellenségre kapcsol sugarat.','Sugáronként 5 sebzés/mp; másodpercenként +2 sebzés/mp.','A sugár a célpont haláláig tart. Az okozott sebzés teljes értékével gyógyul.']},

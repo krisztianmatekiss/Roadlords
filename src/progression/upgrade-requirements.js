@@ -21,7 +21,7 @@ const targetUnits = {
   orc_glutton:['orc_troll'], orc_last_rampage:['orc_troll'], und_grave_islands:['und_zombie'],
 };
 const targetBuildings = {
-  garden_chance:['und_garden_of_dead'], orc_wood:['orc_work'], orc_stone:['orc_work'], orc_food:['orc_hunt'],
+  garden_chance:['und_garden_of_dead'], und_garden_colony:['und_garden_of_dead'], orc_wood:['orc_work'], orc_stone:['orc_work'], orc_food:['orc_hunt'],
   orc_ancient_deposits:['orc_work'], orc_united_huts:['orc_hut'], orc_crowded_huts:['orc_hut'],
   supply_hub:['warehouse'], campaign_feast:['tavern','rally'], house_militia:['house'],
   armor_extended_range:['armorsmith'], magic_order:['temple'], rally_cavalry_rush:['rally'],
@@ -44,7 +44,7 @@ export function upgradeTargets(id) {
 export function createUpgradeRequirements(R) {
   const levelFor=(kind,rarity)=>kind==='legendary'?4:rarity==='rare'?3:rarity==='uncommon'?2:1;
   const matches=(c,b,targets)=>targets.buildings.includes(b.type) || targets.units.length &&
-    R.buildingDefinition(c,b.type)?.unit && targets.units.includes(R.effectiveUnitKey(c,b));
+    R.buildingDefinition(c,b.type)?.unit && (targets.units.includes(R.effectiveUnitKey(c,b))||targets.units.includes('und_skeleton')&&R.effectiveUnitKey(c,b)==='und_skeleton_archer');
   const allowed=(c,option)=>{
     const targets=upgradeTargets(option.id);
     if (!targets.units.length && !targets.buildings.length) return true;

@@ -52,3 +52,5 @@ html body.undead-player #app .topLeftCluster .resources {
     grid-template-columns: minmax(155px, 210px) !important;
   }
 }
+
+.undTrainingMode{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}.undTrainingMode>b{flex-basis:100%}.undTrainingMode button[aria-pressed=true]{background:#34523b!important;color:#fff0ce!important;border-color:#769c6d!important}

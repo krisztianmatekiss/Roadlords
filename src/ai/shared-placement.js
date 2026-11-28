@@ -73,7 +73,6 @@ export function installSharedAiPlacement(R) {
           if (R.BUILDINGS[type].unit) {
             score += Math.min(3,layout.producers.filter(p=>R.aiBuildingsTouch(c,b,p)).length)*24;
             for (const {hub} of layout.hubs) if (R.aiSupportAffects(c, hub, b)) score += 140;
-            if (type === 'und_graveyard') score += layout.producers.filter(p => p.type === type && R.aiBuildingsTouch(c, b, p)).length * 55;
             if (type === 'barracks' && R.hasBranch(c, type, 'cavalry_barracks')) score += R.buildingOf(c, 'stable').filter(p => R.aiBuildingsTouch(c, b, p)).length * 100;
             if (type === 'stable' && R.hasBranch(c, 'barracks', 'cavalry_barracks')) score += R.buildingOf(c, 'barracks').filter(p => R.aiBuildingsTouch(c, b, p)).length * 100;
           } else score += R.aiLayoutAdjustment(c, b, layout);

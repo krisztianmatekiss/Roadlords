@@ -21,7 +21,7 @@ export const UNDEAD_BUILDING_COPY = {
   und_graveyard: {
     description: 'Csontvázakat képez.',
     branches: [
-      'Legalább 3 szomszédos Temető mellett elit Csontvázakat képez.',
+      'Temetőnként választhatsz Csontváz vagy Csontváz Íjász képzést.',
       'Képzésenként 2 Csontváz készül, 1 áráért.',
     ],
   },
@@ -123,7 +123,7 @@ export const UNDEAD_UPGRADE_COPY = {
   necro_leg_siege: 'A Nekromanták a célpontjuk mellé idéznek, alkalmanként +1 egységet.',
   necro_leg_spirits: 'A Nekromanták Csontvázak helyett Szellemeket idéznek, alkalmanként +1-et.',
   vampire_leg_shield: 'A Vámpír életlopásából megmaradó túlgyógyítás korlátlan pajzzsá alakul.',
-  vampire_leg_dual: 'A Vámpír egyszerre 2 célpontot támad teljes sebzéssel. Mindkettőből életet lop.',
+  vampire_leg_dual: 'A vámpír mostantól 2 célpontot támad',
   vampire_leg_frenzy: 'A Vámpír ölésenként +10% támadási sebességet kap haláláig, korlátlanul.',
   lich_leg_greedy: 'A Lich támadásonként +1 új célpontra kapcsol sugarat.',
   lich_leg_shield: 'A Lichet érő sebzés felét a sugaraival összekötött ellenségek kapják.',

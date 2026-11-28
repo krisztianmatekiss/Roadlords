@@ -1,3 +1,4 @@
+import { UNDEAD_FACTION_UPGRADES } from './undead-faction-patch.js';
 import { UNDEAD_EXPANSION } from './undead-expansion.js';
 import { UNDEAD_CONVERGENCE as CONVERGENCE, UNDEAD_CONVERGENCE_BUILDINGS } from './undead-convergence.js';
 import { rangedRange } from './ranged-balance.js';
@@ -37,7 +38,7 @@ export const UNDEAD_UNITS = {
     name: 'Csontváz Íjász',
     producerHint: 'Temető',
     hp: 85,
-    damage: 4,
+    damage: 3,
     cooldown: 1.25,
     speed: 40,
     range: rangedRange(130),
@@ -76,7 +77,7 @@ export const UNDEAD_UNITS = {
     tags: ['melee'],
     icon: '👻',
     description:
-      '40% eséllyel kitér a támadások és a területi találatok elől is. Sikeres kitéréskor a támadás állapothatásai sem érik.',
+      '25% eséllyel kitér a támadások és a területi találatok elől is. Sikeres kitéréskor a támadás állapothatásai sem érik.',
   },
   und_necromancer: {
     name: 'Nekromanta',
@@ -191,7 +192,7 @@ export const UNDEAD_BUILDINGS = Object.fromEntries(
       ? branchIds[key].map((id, i) => ({
           id,
           name:
-            key === 'und_garden_of_dead'
+            key === 'und_graveyard' && i===0 ? 'Csontváz Íjászok' : key === 'und_garden_of_dead'
               ? i
                 ? 'Lichkert'
                 : 'Vámpírkert'
@@ -239,8 +240,9 @@ export const UNDEAD_BUILDINGS = Object.fromEntries(
 );
 Object.assign(UNDEAD_BUILDINGS, UNDEAD_CONVERGENCE_BUILDINGS);
 UNDEAD_BUILDINGS.und_well.shape=[[0,0],[0,1],[1,0],[1,1]];
+UNDEAD_BUILDINGS.und_garden_of_dead.shape=[[0,0],[0,1],[1,0],[1,1]];
 UNDEAD_BUILDINGS.und_well.levels=CONVERGENCE.wellIncome.map(n=>`+${n} Lélek/mp.`);
-export const UNDEAD_UPGRADES = UNDEAD_PLAN_UPGRADES.filter(row => !['gen_build_discount','gen_graveyard_capacity'].includes(row.A)).map((row) => ({
+export const UNDEAD_UPGRADES = UNDEAD_PLAN_UPGRADES.filter(row => !['gen_build_discount','gen_graveyard_capacity','skeleton_leg_archer'].includes(row.A)).map((row) => ({
   id: row.A,
   name: /^(HP|Sebzés) \+10%$/.test(row.D) ? row.C + ' · ' + row.D.replace('HP', 'Életerő') : row.D,
   description: UNDEAD_UPGRADE_COPY[row.A] || `${row.C}: +10% ${row.A.endsWith('_hp') ? 'maximális életerő' : 'sebzés'}.`,
@@ -249,8 +251,8 @@ export const UNDEAD_UPGRADES = UNDEAD_PLAN_UPGRADES.filter(row => !['gen_build_d
   icon: '☠',
   race: 'undead',
 }));
-UNDEAD_UPGRADES.push(...UNDEAD_EXPANSION,
- {id:'necro_leg_quickening',name:'Gyorsított rítus',scope:'Nekromanta',kind:'legendary',race:'undead',icon:'☠',description:'A Nekromanták idézési ideje megfeleződik: 20 mp → 10 mp.'},
+UNDEAD_UPGRADES.push(...UNDEAD_EXPANSION,...UNDEAD_FACTION_UPGRADES,
+ {id:'necro_leg_quickening',name:'Gyorsított rítus',scope:'Nekromanta',kind:'legendary',race:'undead',icon:'☠',description:'A Nekromanták idézési ideje megfeleződik.'},
  {id:'lich_common_growth',name:'Erősödő sorvasztás',scope:'Lich',kind:'normal',race:'undead',icon:'☠',description:'A Lich sugarainak sebzésnövekedése +50%.'},
  {id:'zombie_common_burst_radius',name:'Terjedő rothadás',scope:'Zombi',kind:'normal',race:'undead',icon:'☠',description:'A Zombi méregkitörésének sugara +1 méter.'},
 );

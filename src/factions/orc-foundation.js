@@ -77,7 +77,7 @@ export function initializeFactionsOrcFoundation(runtime) {
       icon: '🪨',
       battleIcon: '●',
       hp: 30,
-      damage: 3,
+      damage: 2,
       cooldown: .55,
       speed: MOVEMENT_BALANCE.orc_goblin,
       range: rangedRange(115),

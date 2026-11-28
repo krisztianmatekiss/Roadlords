@@ -1,3 +1,4 @@
+import { installUndeadFactionPatch } from '../factions/undead/faction-patch.js';
 import { installUnitCombatUpdate } from '../combat/unit-update.js';
 import { installUpgradeCatalog } from '../progression/upgrade-catalog.js';
 import { installTowerProjectiles } from '../combat/tower-projectiles.js';
@@ -308,6 +309,7 @@ export function createGame() {
   installUnitCardIllustrations(runtime);
   installArmyCapacity(runtime);
   installUnitCombatUpdate(runtime);
+  installUndeadFactionPatch(runtime);
   installUpgradeCatalog(runtime);
   installSharedAiPlanner(runtime);
   return runtime;

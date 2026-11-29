@@ -32,16 +32,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    try{R.roadOldPreferred(attacker,[warrior]);}finally{R.battleCandidates=candidates;}
    R.E.levels.orc_war=4;R.E.l4Branches.orc_war='meat_shield';
    const closer=R.releaseUnit(R.E,{key:'orc_goblin'});closer.lane=1010;closer.offset=0;R.roadReindex();
-   const taunt=R.roadOldPreferred(attacker,[closer,warrior])===warrior;
+   const normalTarget=R.roadOldPreferred(attacker,[closer,warrior])===closer;
    reset();R.roadResetCity(R.E,'undead');R.E.buildings.push({id:'idle-portal',type:'und_otherworld_portal',row:0,col:0,rotation:0,level:1});R.recomputeCity(R.E,false);
    const preview=R.aiPreview;let previews=0;R.aiPreview=(...a)=>{previews++;return preview(...a);};
    try{R.aiUpdateBuildingControls(R.E,{battle:R.aiBattleState(R.E),growth:{growing:false},resources:['wood']});}finally{R.aiPreview=preview;}
-   return{saturated,emptySearches,searches,target,distances,healed,candidateQueries,taunt,idlePreviews:previews};
+   return{saturated,emptySearches,searches,target,distances,healed,candidateQueries,normalTarget,idlePreviews:previews};
   });
   assert.deepEqual(result.saturated,{queries:0,markets:30,waiting:200,releasing:0});console.log('PASS A full AI army keeps all 200 recruits and market updates without repeated recruit-stat calculations');
   assert.equal(result.emptySearches,1);assert.equal(result.searches,2);assert(result.target);console.log('PASS Marchers reuse empty searches briefly; the first arriving opponent immediately invalidates an empty result');
   assert.equal(result.distances,1);assert(result.healed);console.log('PASS Full-health allies cost no healing-distance queries; the injured target is still selected');
-  assert.equal(result.candidateQueries,1);assert(result.taunt);console.log('PASS Absent taunt branches add no enemy scan; an active taunt retains its real targeting priority');
+  assert.equal(result.candidateQueries,1);assert(result.normalTarget);console.log('PASS Removed taunt adds no extra scan and the assault branch retains normal nearest-target selection');
   assert.equal(result.idlePreviews,0);console.log('PASS An idle portal without other adjustable buildings performs no cloned-city control previews');
   assert.deepEqual(errors,[]);
   fs.mkdirSync('artifacts',{recursive:true});fs.writeFileSync('artifacts/late-performance-485.json',JSON.stringify(result,null,2));

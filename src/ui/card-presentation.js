@@ -10,6 +10,7 @@ import { resourceIcon, symbolizeResources } from './resource-symbols.js';
 import { metricDescription } from '../world/measurements.js';
 import { unitTraitIcons } from './unit-traits.js';
 import { commonFrameUrl, upgradeScene, hasUpgradeScene } from '../rendering/upgrade-card-art.js';
+import { ORC_PATCH_ART } from '../data/orc-patch.js';
 
 export const escapeText = (s) => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -31,14 +32,14 @@ export function cardFrameUrl(id, kind, race) {
   }
   if (race !== 'orc') return '';
   const building = ['building', 'building_upgrade', 'building_branch'].includes(kind);
-  let key = id;
+  let key = ORC_PATCH_ART[id] || id;
   if (!building) {
     const family = id.match(/^(orc_(?:berserker|goblin|warg|shaman|ram|troll))_(?:hp|dmg)$/)?.[1];
     if (family) key = family + '_common';
     else key = ({ orc_warrior_hp: 'orc_hp', orc_warrior_dmg: 'orc_hp', orc_bleed: 'orc_hp',
       orc_leech: 'orc_berserker_common', orc_double: 'orc_goblin_common',
       orc_spear_crit: 'orc_warg_common', orc_curse_duration: 'orc_shaman_common',
-      orc_troll_regen: 'orc_troll_common' })[id] || id;
+      orc_troll_regen: 'orc_troll_common' })[id] || key;
   }
   const file = manifest.cards[`${building ? 'building' : 'upgrade'}:${key}`];
   return file ? assetUrl('cards/orc/' + file) : '';

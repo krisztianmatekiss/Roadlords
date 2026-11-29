@@ -2,6 +2,7 @@ import { installGameMusic } from "../audio/game-player.js";
 import { installMenuMusic } from "../audio/menu-player.js";
 import { assetUrl } from '../assets/urls.js';
 import { createCodexCards } from './codex-cards.js';
+import { CODEX_RACES, installCodexScreen } from './codex-screen.js';
 import { fitCardText } from './card-text-fit.js';
 import { symbolizeResources } from './resource-symbols.js';
 import { UNIT_COPY } from './unit-copy.js';
@@ -222,12 +223,13 @@ export function installApplicationShell(game) {
     const search = codexBody.querySelector('.rlCodexSearch');
     const grid = codexBody.querySelector('.rlCodexGrid');
     const cards = createCodexCards(game);
+    installCodexScreen(codex,grid);
     grid.addEventListener('click', event => {
       const rarity=event.target.closest('[data-codex-rarity]');
       if(rarity){cards.selectRarity(rarity.closest('[data-codex-upgrade]').dataset.codexUpgrade,rarity.dataset.codexRarity);renderCodex();return;}
       const button = event.target.closest('[data-codex-level]');
       if (!button) return;
-      cards.selectLevel(button.closest('[data-codex-building]'), button.dataset.codexLevel);
+      cards.selectLevel(button.closest('[data-codex-building]'), button.dataset.codexLevel,button.dataset.codexBranch);
       renderCodex();
     });
     const countEl = codexBody.querySelector('.rlCodexCount');
@@ -235,12 +237,14 @@ export function installApplicationShell(game) {
       codexRace = 'human';
     const raceBar = document.createElement('div');
     raceBar.className = 'orcRaceBar';
-    raceBar.innerHTML = '<label class="raceField">FAJ<select id="codexRace"><option value="human">Emberek</option><option value="orc">Orkok</option><option value="undead">Élőhalottak</option></select></label><span class="orcNote"></span>';
+    raceBar.innerHTML=`<nav id="codexRaces" aria-label="Nép">${CODEX_RACES.map(([id,name,icon])=>`<button type="button" data-codex-race="${id}" aria-label="${name}" aria-pressed="${id===codexRace}"><span class="codexRaceIcon">${icon}</span><span>${name}</span></button>`).join('')}</nav><span class="orcNote"></span>`;
     codexBody.prepend(raceBar);
-    raceBar.querySelector('select').onchange = e => {
-      codexRace = e.target.value;
+    raceBar.addEventListener('click',event=>{
+      const button=event.target.closest('[data-codex-race]');if(!button)return;
+      codexRace=button.dataset.codexRace;
+      raceBar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
       renderCodex();
-    };
+    });
     const raceMatches = (d, k) => window.__ROADLORDS_FACTIONS__.matches(codexRace,d,k);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({
       '&': '&amp;',

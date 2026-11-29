@@ -13,7 +13,7 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
   check('The capital fits one compact codex face with no repeated upgrade paragraphs',await p.evaluate(()=>{const c=document.querySelector('[data-codex-building="keep"]'),b=c.querySelector('.rlCodexContent');return !c.textContent.includes('Minden jelenlegi')&&!c.querySelector('.rlUpgradeStep')&&!c.querySelector('details[open]')&&b.textContent.includes('20000')&&b.scrollHeight<=b.clientHeight+1&&c.getBoundingClientRect().height<innerHeight*.8}));
   await p.locator('[data-codex-building="keep"] [data-codex-level="3"]').click();
   check('Level selection displays the selected values rather than repeating previous levels',await p.locator('[data-codex-building="keep"] .rlCodexContent').textContent().then(s=>s.includes('80000')&&!s.includes('20000')&&!s.includes('40000')));
-  await p.locator('#codexRace').selectOption('orc');
+  await p.locator('[data-codex-race=\"orc\"]').click();
   check('Every Orc building uses the new full card, with accessible level and branch controls',await p.locator('#rlCodexPanel .cardFrameImage').count()===18&&await p.locator('#rlCodexPanel [data-codex-building]').count()===18);
   await p.screenshot({path:'artifacts/cards-orc-codex.png'});
   await p.locator('#rlCodexPanel [data-tab="legendary"]').click();

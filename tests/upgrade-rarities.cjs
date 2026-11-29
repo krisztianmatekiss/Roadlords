@@ -28,7 +28,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    for(const o of copies)R.applyChoice(R.P,o);
    out.mixed={hp:R.statsFor(R.P,{key:'orc_warrior'}).hp,before,strength:R.P.normal.orc_warrior_hp,count:catalog.count(R.P),owned:catalog.owned(R.P).map(x=>[x.option.rarity,x.count]),events:R.P.pickEvents?.map(e=>e.rarity)};
    const stats=R.mpStrategy(R.P),snap=R.mpRevive(R.mpCitySnapshot(R.P));
-   out.network=JSON.stringify(stats.normalRarities)===JSON.stringify(snap.normalRarities)&&catalog.count(snap)===3&&snap.normal.orc_warrior_hp===4.5&&R.gameRulesVersion===40;
+   out.network=JSON.stringify(stats.normalRarities)===JSON.stringify(snap.normalRarities)&&catalog.count(snap)===3&&snap.normal.orc_warrior_hp===4.5&&R.gameRulesVersion===41;
    R.renderRelics();out.deck=[...R.$$('#relicList [data-relic="orc_warrior_hp"]')].map(c=>({rarity:c.querySelector('.cardFace').dataset.upgradeRarity,count:c.querySelector('.relicOwnedCount').textContent}));
    R.P.rerolls=2;const options=copies.map((o,i)=>catalog.option(['orc_warrior_hp','orc_warrior_dmg','orc_warrior_hp'][i],o.rarity));
    R.state.choiceContext={source:'timer',tier:'common',subtype:null,opts:options,remaining:1};
@@ -96,7 +96,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   check('Vampire base HP is 440; building relics require L4; level-granting progression cards remain obtainable',logic.vampire===440&&!logic.wellBefore&&logic.wellAfter&&logic.progression);
   check('Retired tower upgrades are absent and cannot affect tower stats; remaining relics are obtainable',logic.removed&&logic.retiredEffects&&logic.salvo&&logic.rebuild);
   await p.waitForFunction(()=>__ROADLORDS_RUNTIME__.menuOpening.ready);await p.locator('.menuBrand').click();await p.waitForTimeout(500);await p.locator('#rlOpenCodex').click();
-  await p.locator('#codexRace').selectOption('orc');await p.locator('#rlCodexPanel [data-tab="common"]').click();
+  await p.locator('[data-codex-race=\"orc\"]').click();await p.locator('#rlCodexPanel [data-tab="common"]').click();
   const hp=p.locator('#rlCodexPanel [data-codex-upgrade="orc_warrior_hp"]');await hp.locator('[data-codex-rarity="rare"]').click();
   check('Codex uses the same Epic +20% description, footer and L3 prerequisite',await hp.evaluate(c=>c.querySelector('.cardFace').dataset.upgradeRarity==='rare'&&c.querySelector('.rlCodexContent').textContent.includes('+20%')&&c.querySelector('.cardFooter').textContent==='EPIKUS'&&c.querySelector('.upgradeRequirement').textContent.includes('L3')));
   check('Every common-starting card offers all three editions in the codex',await p.locator('#rlCodexPanel [data-codex-upgrade="orc_bleed"]').evaluate(c=>[...c.querySelectorAll('[data-codex-rarity]')].map(b=>b.dataset.codexRarity).join()==='common,uncommon,rare'));
@@ -104,7 +104,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   check('Rare-only lifesteal has one visible edition at its actual +3-point strength',await p.locator('#rlCodexPanel [data-codex-upgrade="orc_lifesteal"]').evaluate(c=>c.querySelectorAll('[data-codex-rarity]').length===1&&c.querySelector('.rlCodexContent').textContent.includes('+3')&&c.querySelector('.cardFace').dataset.upgradeRarity==='rare'));
   const appearance=[];
   for(const [race,id]of [['human','swordsman_hp'],['orc','orc_warrior_hp'],['undead','skeleton_common_hp']]){
-   await p.locator('#codexRace').selectOption(race);
+   await p.locator('[data-codex-race="'+race+'"]').click();
    for(const rarity of ['common','uncommon','rare']){
     const article=p.locator(`#rlCodexPanel [data-codex-upgrade="${id}"]`);
     await article.locator(`[data-codex-rarity="${rarity}"]`).click();
@@ -121,7 +121,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   check('The shared simple faction frame decodes locally',await p.evaluate(async()=>{const img=document.querySelector('#rlCodexPanel .factionFrameImage');await img.decode();return img.naturalWidth>100&&Math.abs(img.naturalWidth/img.naturalHeight-2/3)<.01;}));
   const geometry=[];
   for(const race of ['orc','undead'])for(const size of [{width:1440,height:900},{width:2840,height:2180}]){
-   await p.setViewportSize(size);await p.locator('#codexRace').selectOption(race);await p.waitForTimeout(150);
+   await p.setViewportSize(size);await p.locator('[data-codex-race="'+race+'"]').click();await p.waitForTimeout(150);
    const result=await p.evaluate(()=>[...document.querySelectorAll('#rlCodexPanel .cardFace')].map(c=>{
     const title=c.querySelector('.rlCodexTitle').getBoundingClientRect(),body=c.querySelector('.rlCodexContent'),b=body.getBoundingClientRect(),art=(c.querySelector('.cardScene')||c.querySelector('.factionArtwork')).getBoundingClientRect(),r=c.getBoundingClientRect();
     return {frame:!!c.querySelector('.factionCardFrame'),floating:getComputedStyle(c.querySelector('.cardTextBackdrop')).display,fit:body.scrollHeight<=body.clientHeight+2&&body.scrollWidth<=body.clientWidth+2,geometry:title.bottom<art.top+2&&art.bottom<b.top+2&&b.bottom<r.bottom-5};
@@ -129,8 +129,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   }
   report.geometry=geometry;
   check('Orc and Undead titles, illustrations and live text fit their integrated frames at 1440 and 2840px',geometry.every(row=>row.results.length&&row.results.every(c=>c.frame&&c.floating==='none'&&c.fit&&c.geometry)));
-  await p.setViewportSize({width:1920,height:1080});await p.locator('#codexRace').selectOption('orc');await hp.scrollIntoViewIfNeeded();await p.screenshot({path:'artifacts/rarities-orc.png'});
-  await p.locator('#codexRace').selectOption('undead');await p.locator('#rlCodexPanel [data-codex-upgrade="ghost_common_dodge"] [data-codex-rarity="rare"]').click();await p.locator('#rlCodexPanel [data-codex-upgrade="ghost_common_dodge"]').scrollIntoViewIfNeeded();await p.screenshot({path:'artifacts/rarities-undead.png'});
+  await p.setViewportSize({width:1920,height:1080});await p.locator('[data-codex-race=\"orc\"]').click();await hp.scrollIntoViewIfNeeded();await p.screenshot({path:'artifacts/rarities-orc.png'});
+  await p.locator('[data-codex-race=\"undead\"]').click();await p.locator('#rlCodexPanel [data-codex-upgrade="ghost_common_dodge"] [data-codex-rarity="rare"]').click();await p.locator('#rlCodexPanel [data-codex-upgrade="ghost_common_dodge"]').scrollIntoViewIfNeeded();await p.screenshot({path:'artifacts/rarities-undead.png'});
   check('Relics also use canonical live descriptions in the codex and picks',logic.canonical);
   check('No runtime errors',!report.errors.length);
  }finally{fs.mkdirSync('artifacts',{recursive:true});fs.writeFileSync('artifacts/upgrade-rarities.json',JSON.stringify(report,null,2));await browser.close();}

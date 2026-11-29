@@ -10,7 +10,7 @@ export function createBuildingCardCopy(R) {
   const cache = new Map();
   const undead = () => window.__ROADLORDS_UNDEAD__;
   const definitions = (race, type) => race === 'undead' ? undead().buildings[type] : R.BUILDINGS[type];
-  function cityFor(race, type, level) {
+  function cityFor(race, type, level, branch=null) {
     const c = structuredClone(R.ROAD.templates[0]);
     c.race = race; c.normal = {}; c.legends = new Set(); c.legendaryStacks = {};
     c.levels = { [type]: level }; c.l4Branches = {}; c.terrain.fill(null);
@@ -22,16 +22,16 @@ export function createBuildingCardCopy(R) {
       c.buildings.push(b);
     }
     c.unlocked.add(type);
+    if(branch)c.l4Branches[type]=branch;
     R.recomputeCity(c, false);
     return [c, b];
   }
   function metrics(race, type, level, city = null) {
     const compact = race==='undead' && type==='und_well' && city && R.hasLeg(city,'und_compact_wells');
-    const rallyBranch=type==='rally'?city?.l4Branches?.rally||'':'';
-    const key = `${race}:${type}:${level}:${!!compact}:${rallyBranch}`;
+    const branch=city?.l4Branches?.[type]||'';
+    const key = `${race}:${type}:${level}:${!!compact}:${branch}`;
     if (cache.has(key)) return cache.get(key);
-    const d = compact ? R.buildingDefinition(city,type) : definitions(race, type), [c, b] = cityFor(race, type, level);
-    if(rallyBranch){c.l4Branches.rally=rallyBranch;R.recomputeCity(c,false);}
+    const d = compact ? R.buildingDefinition(city,type) : definitions(race, type), [c, b] = cityFor(race, type, level,branch);
     let rows;
     if (type === 'keep') {
       const rates = R.productionRates(c);
@@ -60,7 +60,7 @@ export function createBuildingCardCopy(R) {
     if(type==='academy')rows.push(['Kezdőár / irány', String(window.__ROADLORDS_V4953__.academyNextCost(c,'damage'))]);
     if (race === 'undead' && type !== 'keep') rows.push(['Fenntartás', `${d.upkeep.toLocaleString('hu-HU')} Lélek/mp`]);
     rows = rows.map(([name, value]) => [shortLabels[name] || name, String(value).replace(/stack/g, 'vétel').replace(/cooldown/g, 'várakozás')]);
-    const value = { rows, cost: R.buildPrice(c, type), description: type==='rally'?rallyDescription(level,rallyBranch):describe(race, type, level, d, rows) }; cache.set(key, value); return value;
+    const value = { rows, cost: R.buildPrice(c, type), description: type==='rally'?rallyDescription(level,branch):describe(race, type, level, d, rows) }; cache.set(key, value); return value;
   }
   function costText(cost, race) {
     const price = n => n.toLocaleString('hu-HU', {maximumFractionDigits:2});

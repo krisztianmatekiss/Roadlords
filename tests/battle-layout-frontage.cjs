@@ -12,8 +12,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   const canvas=await p.locator('#battlefield').boundingBox();await p.mouse.click(canvas.x+tower.x+tower.width/2,canvas.y+tower.y+tower.height/2);
   check('The visible forecourt tower opens its own real inspector and range',await p.evaluate(id=>{const R=__ROADLORDS_RUNTIME__;return R.state.selectedTowerId===id&&R.towerNameV496(R.selectedTowerV496())==='Előtorony'&&R.canvas.dataset.towerRange?.includes('m');},tower.id));
   check('The new towers are part of the existing final tower phase of sudden death',await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__,groups=R.suddenGroupsV495();return R.towers.filter(t=>t.forecourtTower).every(t=>groups.some(g=>g.key==='gate'&&g.targets.includes(t)));}));
-  const speeds=[];for(let i=0;i<3;i++){await p.locator('#speedBtn').click();speeds.push(await p.evaluate(()=>__ROADLORDS_RUNTIME__.state.speed));}
-  check('Solo speed cycles through 2×, 3× and 1× with no 4× option',speeds.join(',')==='2,3,1',speeds);
+  const speeds=[];for(let i=0;i<4;i++){await p.locator('#speedBtn').click();speeds.push(await p.evaluate(()=>__ROADLORDS_RUNTIME__.state.speed));}
+  check('Solo speed cycles through 2×, 3×, 4× and 1×',speeds.join(',')==='2,3,4,1',speeds);
   const combat=await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__,saved=R.towers.map(t=>[t,t.alive]),rows=[];R.towers.forEach(t=>t.alive=false);R.P.armyCap=R.E.armyCap=1000;R.state.selectedTowerId=null;R.$('#inspector').classList.remove('show');
    for(const side of ['player','enemy'])for(const offset of [-190,0,190])for(const key of ['swordsman','archer','orc_troll']){

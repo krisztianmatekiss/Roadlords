@@ -45,7 +45,7 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
   check('Skip power grows additively without a cap and is included in multiplayer strategy',mechanics.skip.count===100&&near(mechanics.skip.ratio,5)&&mechanics.mp.key&&mechanics.mp.guest===12&&mechanics.mp.snapshot===12);
   await p.reload();await p.waitForFunction(()=>!!window.__ROADLORDS_RUNTIME__);await p.locator('.menuBrand').click();await p.waitForTimeout(900);await p.locator('#rlOpenCodex').click();
   for(const race of ['human','orc','undead']){
-   await p.locator('#codexRace').selectOption(race);await p.locator('[data-tab="units"]').click();
+   await p.locator('[data-codex-race="'+race+'"]').click();await p.locator('[data-tab="units"]').click();
    check(race+' units share the common card frame, real portraits and labeled vector role icons',await p.evaluate(()=>{const cards=[...document.querySelectorAll('[data-codex-unit]')];return cards.length===7&&cards.every(c=>c.querySelector('.cardFrameImage')&&c.querySelector('.unitCardScene')&&c.querySelectorAll('.cardPortraitTraits .unitTrait').length>0&&[...c.querySelectorAll('.unitTrait')].every(i=>i.title&&i.getAttribute('aria-label')===i.title))}));
    check(race+' units always display their actual class plus consistently colored attack modes',await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__,roles={infantry:'infantry',cavalry:'cavalry',siege:'siege',magic:'magic'};return [...document.querySelectorAll('[data-codex-unit]')].every(c=>{const u=R.UNITS[c.dataset.codexUnit],icons=[...c.querySelectorAll('.unitTrait')],ids=icons.map(i=>i.dataset.trait),expected=u.tags.includes('ranged')?'ranged':'melee';return ids[0]===roles[u.cat]&&new Set(ids).size===ids.length&&ids.includes(expected)&&icons.every(i=>{const color=getComputedStyle(i).color;return i.dataset.trait==='melee'?color==='rgb(255, 119, 116)':i.dataset.trait==='ranged'?color==='rgb(134, 233, 135)':i.dataset.trait==='magic'?color==='rgb(206, 154, 255)':true})&& (c.dataset.codexUnit!=='orc_troll'||ids.includes('melee')&&ids.includes('siege')&&ids.includes('aoe'));})}));
    if(race==='undead')await p.locator('[data-codex-unit="und_ghost"]').screenshot({path:'artifacts/ghost-common-frame.png'});
@@ -54,7 +54,7 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
   await p.locator('[data-tab="common"]').click();
   check('All active Undead normal upgrades have neutral frames and individual upgrade scenes or matching unit portraits',await p.evaluate(()=>{const cards=[...document.querySelectorAll('[data-codex-upgrade]')];return cards.length===__ROADLORDS_RUNTIME__.NORMAL.filter(o=>o.race==='undead').length&&cards.every(c=>c.querySelector('.cardFrameImage').getAttribute('src').endsWith('common-frame.png')&&c.querySelector('.cardScene'))}));
   await p.locator('[data-codex-upgrade="ghost_common_dodge"]').screenshot({path:'artifacts/ghost-dodge-upgrade.png'});
-  await p.locator('#codexRace').selectOption('orc');
+  await p.locator('[data-codex-race=\"orc\"]').click();
   check('Every Orc common and legendary card has artwork, including all additions and previously missing Shaman/cargo/relic cards',await p.evaluate(()=>[...document.querySelectorAll('[data-codex-upgrade]')].every(c=>c.querySelector('.cardFrameImage'))));
   await p.locator('[data-codex-upgrade="orc_food_discount"]').screenshot({path:'artifacts/orc-food-discount-card.png'});
   await p.locator('[data-tab="legendary"]').click();

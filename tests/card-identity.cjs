@@ -7,7 +7,7 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
   const manifest=JSON.parse(fs.readFileSync('src/data/undead-card-manifest.json'));
   check('All 20 Undead building cards have distinct local artwork with recorded checksums',Object.keys(manifest.cards).length===20&&new Set(Object.values(manifest.artwork).map(x=>x.sha256)).size===20&&Object.entries(manifest.cards).every(([id,file])=>crypto.createHash('sha256').update(fs.readFileSync('public/cards/undead/'+file)).digest('hex')===manifest.artwork[id].sha256));
   const p=await browser.newPage({viewport:{width:1600,height:1000}});await p.route('https://**/*',r=>r.abort());p.on('pageerror',e=>report.errors.push(e.message));await p.goto(URL);await p.waitForFunction(()=>window.__ROADLORDS_RUNTIME__);
-  await p.locator('.menuBrand').click();await p.waitForTimeout(900);await p.locator('#rlOpenCodex').click();await p.locator('#codexRace').selectOption('undead');
+  await p.locator('.menuBrand').click();await p.waitForTimeout(900);await p.locator('#rlOpenCodex').click();await p.locator('[data-codex-race=\"undead\"]').click();
   check('All Undead producers show the correct red military card and a readable Soul upkeep row',await p.evaluate(async()=>{const cards=[...document.querySelectorAll('[data-codex-building]')].filter(c=>__ROADLORDS_UNDEAD__.buildings[c.dataset.codexBuilding].unit);return cards.length===6&&(await Promise.all(cards.map(async c=>{const img=c.querySelector('.cardFrameImage');await img.decode();return img.naturalWidth===1024&&c.querySelector('.cardFace').dataset.frame==='military'&&c.querySelector('.upkeepFact img').alt==='Lélek'}))).every(Boolean)}));
   check('Unique crowns sit in the top-right picture area without covering construction prices',await p.evaluate(()=>{const c=document.querySelector('[data-codex-building="und_necro_spawner"]'),mark=c.querySelector('.uniqueBuildingMark'),r=mark.getBoundingClientRect(),art=c.querySelector('.rlCodexIcon').getBoundingClientRect(),price=c.querySelector('.constructionPrice').getBoundingClientRect();return mark.getAttribute('aria-label')==='Egyedi épület'&&r.left>art.left+art.width*.65&&r.top>=art.top&&r.bottom<price.top&&!document.querySelector('[data-codex-building="und_graveyard"] .uniqueBuildingMark')}));
   await p.locator('#rlCodexPanel [data-tab="units"]').click();
@@ -15,13 +15,13 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
   for(const width of [800,1920]){
    await p.setViewportSize({width,height:1000});
    for(const race of ['human','orc','undead']){
-    await p.locator('#codexRace').selectOption(race);await p.waitForTimeout(60);
+    await p.locator('[data-codex-race="'+race+'"]').click();await p.waitForTimeout(60);
     check(`${race} unit abilities and stats fit and have no placeholder prose at ${width}px`,await p.evaluate(()=>{const cards=[...document.querySelectorAll('.lexUnitCard')];return cards.length===7&&cards.every(c=>{const b=c.querySelector('.rlCodexContent');return c.querySelector('.lexUnitAbility').textContent.length>10&&c.querySelectorAll('.lexUnitStats>div').length>=5&&b.scrollHeight<=b.clientHeight+1&&b.scrollWidth<=b.clientWidth+1&&!/próba|stack|workbook|cooldown|NaN|undefined/i.test(c.textContent)})}));
    }
   }
   await p.locator('[data-codex-unit="und_lich"]').scrollIntoViewIfNeeded();await p.screenshot({path:'artifacts/undead-unit-portraits.png'});
   for(const race of ['human','orc','undead']){
-   await p.locator('#codexRace').selectOption(race);await p.locator('#rlCodexPanel [data-tab="common"]').click();
+   await p.locator('[data-codex-race="'+race+'"]').click();await p.locator('#rlCodexPanel [data-tab="common"]').click();
    check(`${race} common codex cards all show the first-pick numeric change`,await p.evaluate(()=>[...document.querySelectorAll('[data-codex-upgrade]')].every(c=>c.querySelector('.upgradeComparison[aria-label] .upgradeBefore')&&c.querySelector('.upgradeAfter'))));
   }
   await p.keyboard.press('Escape');

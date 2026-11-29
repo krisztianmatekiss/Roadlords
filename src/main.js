@@ -20,6 +20,7 @@ import './styles/chronicle.css';
 import './styles/chronicle-menus.css';
 import './styles/opening-menu.css';
 import './styles/playability.css';
+import './styles/codex.css';
 import Peer from 'peerjs';
 import { applyAppIdentity } from './config/app.js';
 import { createGame } from './core/create-game.js';

@@ -47,7 +47,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    check('Spear damage reduction has no red benefit values on its real pick card',!card.querySelector('.choiceBody .effect-negative')&&!!card.querySelector('.effect-positive'));
    return out;
   });
-  await p.waitForFunction(()=>__ROADLORDS_RUNTIME__.menuOpening.ready);await p.locator('.menuBrand').click();await p.locator('#rlOpenCodex').click();await p.selectOption('#codexRace','human');await p.locator('#rlCodexPanel [data-tab="common"]').click();
+  await p.waitForFunction(()=>__ROADLORDS_RUNTIME__.menuOpening.ready);await p.locator('.menuBrand').click();await p.locator('#rlOpenCodex').click();await p.locator('[data-codex-race=\"human\"]').click();await p.locator('#rlCodexPanel [data-tab="common"]').click();
   for(const rarity of ['common','uncommon','rare']){
    const card=p.locator('#rlCodexPanel [data-codex-upgrade="spear_range"]');await card.locator(`[data-codex-rarity="${rarity}"]`).click();
    const green=await card.evaluate(el=>!el.querySelector('.rlCodexContent .effect-negative')&&!!el.querySelector('.upgradeAfter.effect-positive'));

@@ -1,7 +1,7 @@
 export function installSpectatorMode(R) {
   R.spectator={active:false,left:'human',right:'orc'};
   const originalTowers=structuredClone(R.towers);
-  let leftSignature='';
+  let leftSignature='',viewBefore=null;
   function refresh(){
     if(!R.spectator.active)return;
     // Player actions normally redraw this grid. The left AI has no such UI
@@ -47,6 +47,7 @@ export function installSpectatorMode(R) {
     if(!ready){R.toast('Az egységképek nem töltődtek be. Próbáld újra.');return false;}
     R.state.running=false;R.MP.conn?.close();R.MP.peerClient?.destroy();clearInterval(R.MP.snapshotTimer);
     Object.assign(R.MP,{enabled:false,role:'solo',started:true,peer:false,guestChoicePending:false});
+    if(!R.spectator.active)viewBefore={collapsed:R.battleLayout?.collapsed,own:R.ROAD.ownPinned,enemy:R.ROAD.enemyPinned};
     Object.assign(R.spectator,{active:true,left,right});
     leftSignature='';
     Object.assign(R.state,{time:0,units:[],unitSerial:1,ended:false,modal:false,pregame:false,startChoices:0,pendingChoices:[],choiceContext:null,roadTest:false,speed:1,timedPickCount:0,nextPick:R.PICK_BASE_SECONDS,selectedBuild:null,selectedBuilding:null,selectedTowerId:null,banMode:false});
@@ -63,6 +64,9 @@ export function installSpectatorMode(R) {
     R.$('#pregameSetup')?.classList.remove('show');R.MP.lobby.style.display='none';R.MP.status.style.display='none';
     document.body.classList.remove('road-test','pregame-active','roadlords-menu-open');document.body.classList.add('spectator-mode');
     R.$('#pauseBtn').classList.remove('on');R.$('#pauseBtn').textContent='Ⅱ';R.$('#speedBtn').textContent='1×';
+    R.battleLayout?.setCollapsed(true);
+    R.closeBuildCardPreview?.();
+    for(const [side,id]of [['own','ownCityPin'],['enemy','enemyCityPin']])if(!R.ROAD[side+'Pinned'])R.$('#'+id).click();
     for(let n=0;n<4;n++)for(const c of [R.P,R.E])R.aiGrantPick(c,'start');
     R.state.running=true;R.roadWar.scrollLeft=0;R.renderStatic();R.updateHud();R.roadResize();refresh();
     R.message('AI vs AI · A/D: pályamozgatás · F: front · Szóköz: szünet',4);
@@ -81,11 +85,16 @@ export function installSpectatorMode(R) {
     if(e.code==='Space'){e.preventDefault();e.stopImmediatePropagation();R.$('#pauseBtn').click();return;}
     if(/^Digit|^Numpad/.test(e.code)||['KeyQ','KeyW','KeyE','KeyR','KeyG','Delete','Backspace'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();}
   },true);
-  const test=R.roadStartTest;R.roadStartTest=(...args)=>{R.spectator.active=false;document.body.classList.remove('spectator-mode');return test(...args);};
+  const test=R.roadStartTest;R.roadStartTest=(...args)=>{if(R.spectator.active)R.stopSpectator();R.spectator.active=false;document.body.classList.remove('spectator-mode');return test(...args);};
   window.__ROADLORDS_ROAD__.startTest=R.roadStartTest;
   R.stopSpectator=()=>{
     if(!R.spectator.active)return;
     R.spectator.active=false;document.body.classList.remove('spectator-mode');
+    if(viewBefore){
+      if(viewBefore.collapsed!==undefined)R.battleLayout?.setCollapsed(viewBefore.collapsed);
+      for(const [side,id]of [['own','ownCityPin'],['enemy','enemyCityPin']])if(R.ROAD[side+'Pinned']!==viewBefore[side])R.$('#'+id).click();
+      viewBefore=null;
+    }
     Object.assign(R.state,{running:false,time:0,ended:false,modal:false,pregame:false,startChoices:4,startPickTimer:0,pendingChoices:[],choiceContext:null,units:[],unitSerial:1,timedPickCount:0,nextPick:R.PICK_BASE_SECONDS,selectedBuild:null,selectedBuilding:null});
     R.MP.started=false;R.MP.role=null;R.acc=0;
     Object.assign(R.ROAD,{test:false,paused:false,clock:0,pending:[],dead:[],result:''});

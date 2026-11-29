@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   const inventory=await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__;return {building:Object.entries(R.BUILDINGS).filter(([id,d])=>R.factionMatches('human',d,id)).map(([id])=>id),normal:R.NORMAL.filter(d=>!d.race||d.race==='human').map(d=>d.id),legendary:R.LEGENDARY.filter(d=>!d.race||d.race==='human').map(d=>d.id)};});
   const all=Object.entries(inventory).filter(([kind])=>kind!=='building').flatMap(([kind,ids])=>ids.map(id=>manifest.scenes[`human-${kind}:${id}`]));
   check('All 26 normal and 55 legendary cards have 81 distinct in-bounds illustrations',inventory.building.length===23&&inventory.normal.length===26&&inventory.legendary.length===55&&all.every(s=>s&&s.source.startsWith('human-cards-')&&s.rect[0]>=0&&s.rect[1]>=0&&s.rect[0]+s.rect[2]<=manifest.sources[s.source].width&&s.rect[1]+s.rect[3]<=manifest.sources[s.source].height)&&new Set(all.map(s=>s.source+':'+s.rect.join(','))).size===81);
-  await p.locator('.menuBrand').click();await p.waitForTimeout(900);await p.locator('#rlOpenCodex').click();await p.locator('#codexRace').selectOption('human');
+  await p.locator('.menuBrand').click();await p.waitForTimeout(900);await p.locator('#rlOpenCodex').click();await p.locator('[data-codex-race=\"human\"]').click();
   const gallery=[];const samples={buildings:['keep','barracks','magetower','tavern'],common:['swordsman_dmg','spear_range','mage_aoe','knight_move'],legendary:['phalanx','mage_triple','glass_cannon','knight_dismount']};
   for(const [tab,count,kind]of [['buildings',23,'building'],['common',26,'normal'],['legendary',55,'legendary']]) {
    await p.locator(`#rlCodexPanel [data-tab="${tab}"]`).click();await p.waitForTimeout(100);
@@ -32,7 +32,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   }
   const unitSamples={};
   for(const race of ['human','orc','undead']){
-   await p.locator('#codexRace').selectOption(race);await p.locator('#rlCodexPanel [data-tab="units"]').click();await p.waitForTimeout(100);
+   await p.locator('[data-codex-race="'+race+'"]').click();await p.locator('#rlCodexPanel [data-tab="units"]').click();await p.waitForTimeout(100);
    const units=await p.evaluate(async race=>{
     const cards=[...document.querySelectorAll('#rlCodexPanel [data-codex-unit]')],urls=new Set();
     const rows=cards.map(c=>{const portrait=c.querySelector('.unitCardIllustration'),image=c.querySelector('.unitCardScene image');urls.add(image?.getAttribute('href'));return {key:c.dataset.codexUnit,art:portrait?.dataset.unitCardArt,reference:portrait?.dataset.cardReference,rect:portrait?.getAttribute('viewBox'),url:image?.getAttribute('href'),frame:c.querySelector('.cardFrameImage')?.getAttribute('src'),inspector:__ROADLORDS_RUNTIME__.unitImageTag(c.dataset.codexUnit).includes('data-unit-card-art')};});
@@ -50,7 +50,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   }
   await p.evaluate(html=>{const grid=document.createElement('div');grid.id='unitArtComparison';grid.style.cssText='position:absolute;left:0;top:0;z-index:100000;width:1320px;padding:20px;box-sizing:border-box;background:#122019;display:grid;grid-template-columns:repeat(3,1fr);gap:16px';grid.innerHTML=html.join('');document.body.append(grid);window.dispatchEvent(new Event('roadlords:ui-scale'));},[unitSamples.human[0],unitSamples.orc[0],unitSamples.undead[0],unitSamples.human[1],unitSamples.orc[1],unitSamples.undead[1]]);
   await p.waitForTimeout(100);await p.locator('#unitArtComparison').screenshot({path:'artifacts/unit-card-comparison-4.58.7.png'});await p.evaluate(()=>document.querySelector('#unitArtComparison').remove());
-  await p.locator('#codexRace').selectOption('human');await p.locator('#rlCodexPanel [data-tab="legendary"]').click();await p.waitForTimeout(100);
+  await p.locator('[data-codex-race=\"human\"]').click();await p.locator('#rlCodexPanel [data-tab="legendary"]').click();await p.waitForTimeout(100);
   check('Existing Human building illustrations stay on their original two atlases',inventory.building.every(id=>['human-buildings','human-support-buildings'].includes(manifest.scenes['human-building:'+id].source)));
   check('Common and legendary Human cards have distinct steel and gold frame inlays',report.commonStroke!==report.legendaryStroke);
   await p.evaluate(html=>{const grid=document.createElement('div');grid.id='humanArtGallery';grid.style.cssText='position:absolute;left:0;top:0;z-index:100000;width:1440px;padding:20px;box-sizing:border-box;background:#122019;display:grid;grid-template-columns:repeat(4,1fr);gap:16px';grid.innerHTML=html.join('');document.body.append(grid);window.dispatchEvent(new Event('roadlords:ui-scale'));},gallery);

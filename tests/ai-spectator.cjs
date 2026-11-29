@@ -20,9 +20,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   check('Each AI receives its own bonus choices without changing the other AI state',await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__,a=R.P.pickCount,b=R.E.pickCount;R.aiGrantPick(R.P,'ancient');const first=R.P.pickCount===a+1&&R.E.pickCount===b;R.aiGrantPick(R.E,'ancient');return first&&R.P.pickCount===a+1&&R.E.pickCount===b+1;
   }));
-  check('Only normal controls remain; the left deck and open sidebar leave the city unobstructed',await p.evaluate(()=>{
+  check('Normal deck controls remain; the hidden sidebar leaves both pinned cities unobstructed',await p.evaluate(()=>{
    const deck=document.querySelector('#relicBtn'),a=deck.getBoundingClientRect(),b=document.querySelector('.topbar').getBoundingClientRect(),drawer=document.querySelector('#uiTrialDrawer'),d=drawer.getBoundingClientRect(),war=document.querySelector('.war').getBoundingClientRect();
-   return !document.querySelector('#spectatorControls')&&getComputedStyle(deck).visibility==='visible'&&a.width>30&&a.left<300&&a.top>=b.bottom&&a.bottom<=b.bottom+80&&!drawer.hidden&&d.right<=war.left&&__ROADLORDS_RUNTIME__.chronicle.active();
+   return !document.querySelector('#spectatorControls')&&getComputedStyle(deck).visibility==='visible'&&a.width>30&&a.left<300&&a.top>=b.bottom&&a.bottom<=b.bottom+80&&drawer.hidden&&__ROADLORDS_RUNTIME__.ROAD.ownPinned&&__ROADLORDS_RUNTIME__.ROAD.enemyPinned&&war.left<2&&__ROADLORDS_RUNTIME__.chronicle.active();
   }));
   await p.locator('#relicBtn').click();
   check('The left AI deck is inspectable without controlling its choices',await p.locator('#relicOverlay').getAttribute('data-deck-side')==='player');await p.keyboard.press('Escape');
@@ -137,7 +137,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    const R=__ROADLORDS_RUNTIME__;return !R.ROAD.test&&!R.state.roadTest&&R.ROAD.testRoster===null&&R.ROAD.testCount===0&&!R.ROAD.initial&&R.ROAD.figureStyle==='painted'&&!R.state.units.length&&[R.P,R.E].every(c=>c.buildings.length===1&&R.levelOf(c,'keep')===1&&c.pickCount===4&&R.battlePopulationRoom(c)===750);
   }));
   await p.locator('#ownCityPin').click();
-  check('The new own-city pin also works in the full AI spectator match',await p.locator('#ownCityPin').getAttribute('aria-pressed')==='true');
+  check('The own-city pin can be released in the full AI spectator match',await p.locator('#ownCityPin').getAttribute('aria-pressed')==='false');
   await p.locator('#ownCityPin').click();
   await p.screenshot({path:'artifacts/ai-spectator.png'});
   check('Leaving spectator mode restores a fresh normal game with only the opponent under AI control',await p.evaluate(()=>{

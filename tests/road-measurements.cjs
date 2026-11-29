@@ -8,7 +8,7 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
   check('The 960-metre road and approved ranged ranges remain while unit bases gain 25% movement',await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__;return R.PATH_LENGTH===9600&&R.UNITS.swordsman.speed===65.625&&R.UNITS.archer.range===300&&R.UNITS.knight.speed===183.75&&R.$('#roadMinimap').title.includes('960 m')}));
   await p.locator('.menuBrand').click();await p.waitForTimeout(900);await p.locator('#rlOpenCodex').click();await p.locator('#rlCodexPanel [data-tab="units"]').click();
   for(const race of ['human','orc','undead']){
-   await p.locator('#codexRace').selectOption(race);
+   await p.locator('[data-codex-race="'+race+'"]').click();
    check(`${race} unit ranges use metres and movement uses m/s throughout the encyclopedia`,await p.evaluate(()=>{const cards=[...document.querySelectorAll('[data-codex-unit]')];return cards.length===7&&cards.every(c=>{const stat=name=>[...c.querySelectorAll('.lexUnitStats>div')].find(e=>e.firstElementChild.textContent===name)?.lastElementChild.textContent;return / m$/.test(stat('Hatótáv'))&&/ m\/s$/.test(stat('Mozgás'))})}));
   }
   await p.keyboard.press('Escape');

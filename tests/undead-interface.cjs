@@ -22,7 +22,7 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     await p.locator('.menuBrand').click();
     await p.waitForTimeout(900);
     await p.locator('#rlOpenCodex').click();
-    await p.locator('#codexRace').selectOption('undead');
+    await p.locator('[data-codex-race=\"undead\"]').click();
     check(
       'Undead encyclopedia lists all active buildings with faction art and Soul prices',
       (await p.locator('#rlCodexPanel .rlCodexCard').count()) === 18 &&

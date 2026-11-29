@@ -93,8 +93,8 @@ export function buildingUpkeep(R,type,c=R.P) {
   return type==='keep' || amount === undefined ? '' : `<div class="pickUpkeep inText upkeepFact"><span>Fenntartás</span><b class="effect-negative">−${amount.toLocaleString('hu-HU')} ${resourceIcon(R,'soul','undead')}/mp</b></div>`;
 }
 
-export function capitalFacts(R,race,level) {
-  const values=new Map(R.cardBuildingCopy.metrics(race,'keep',level).rows);
+export function capitalFacts(R,race,level,city=null) {
+  const values=new Map(R.cardBuildingCopy.metrics(race,'keep',level,city).rows);
   const row=(label,value)=>`<div class="capitalFact"><span>${label}</span><b>${value}</b></div>`;
   const resources=race==='undead'?['wood']:['wood','stone','food'];
   const rate=values.get('Termelés').match(/[+−-]?\d+(?:[,.]\d+)?/u)?.[0]||'0';

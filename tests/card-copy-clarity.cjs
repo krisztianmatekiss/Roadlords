@@ -7,16 +7,16 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
  try{
   const p=await browser.newPage({viewport:{width:1600,height:1000}});await p.route('https://**/*',r=>r.abort());p.on('pageerror',e=>report.errors.push(e.message));
   await p.goto(URL);await p.waitForFunction(()=>!!window.__ROADLORDS_RUNTIME__?.cardBuildingCopy);await p.locator('.menuBrand').click();await p.waitForTimeout(900);await p.locator('#rlOpenCodex').click();
-  await p.locator('#codexRace').selectOption('orc');
+  await p.locator('[data-codex-race=\"orc\"]').click();
   for(const[level,speed]of[[1,'25%'],[2,'42,9%'],[3,'66,7%']]){
    await p.locator(`[data-codex-building="orc_overseer"] [data-codex-level="${level}"]`).click();
-   check(`Overseer L${level}: correct speed conversion, green benefit, red initial HP, no duplicated rows`,await p.locator('[data-codex-building="orc_overseer"]').evaluate((c,speed)=>{const b=c.querySelector('.rlCodexContent');return b.textContent.includes(speed)&&b.textContent.includes('80% HP-val indulnak')&&b.querySelector('.effect-positive')?.textContent===speed&&b.querySelector('.effect-negative')?.textContent==='80%'&&!b.querySelector('.lexEffectRows')&&b.scrollHeight<=b.clientHeight+1&&c.querySelector('details')},speed));
+   check(`Overseer L${level}: correct speed conversion, green benefit, red initial HP, no duplicated rows`,await p.locator('[data-codex-building="orc_overseer"]').evaluate((c,speed)=>{const b=c.querySelector('.rlCodexContent');return b.textContent.includes(speed)&&b.textContent.includes('80% HP-val indulnak')&&b.querySelector('.effect-positive')?.textContent===speed&&b.querySelector('.effect-negative')?.textContent==='80%'&&!b.querySelector('.lexEffectRows')&&b.scrollHeight<=b.clientHeight+1&&!c.querySelector('details')},speed));
   }
   await p.locator('[data-codex-building="orc_overseer"] [data-codex-level="1"]').click();await p.locator('[data-codex-building="orc_overseer"]').screenshot({path:'artifacts/overseer-clear-copy.png'});
   for(const[width,height]of[[1366,768],[1920,1080],[800,900]]){
    await p.setViewportSize({width,height});await p.evaluate(()=>__ROADLORDS_UI_SCALE__.set('100'));
    for(const race of['human','orc','undead']){
-    await p.locator('#codexRace').selectOption(race);
+    await p.locator('[data-codex-race="'+race+'"]').click();
     for(const tab of['buildings','common','legendary']){
      await p.locator(`#rlCodexPanel [data-tab="${tab}"]`).click();
      const result=await p.evaluate(()=>[...document.querySelectorAll('#rlCodexPanel .rlCodexCard')].map(c=>{const b=c.querySelector('.rlCodexContent');return{name:c.querySelector('h3').textContent,text:b.textContent,over:b.scrollHeight-b.clientHeight,horizontal:b.scrollWidth-b.clientWidth}}));

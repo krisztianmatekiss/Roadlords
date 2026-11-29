@@ -3,7 +3,7 @@
 export function remainingPoisonDamage(u, multiplier = 1) {
   const stacks = Math.max(0, Number(u?.orcPoison) || 0), ticks = Math.ceil(stacks);
   const damage = (ticks * stacks - ticks * (ticks - 1) / 2) * Math.max(0, multiplier);
-  return Math.max(0, Math.min((u?.hp || 0) - 1, damage));
+  return Math.max(0, Math.min((u?.hp || 0) - (u?.orcHpFloor||0) - 1, damage));
 }
 // A render pass / snapshot shares the two source-city multipliers. Do not
 // rebuild city economy keys once per poisoned soldier on every drawn frame.

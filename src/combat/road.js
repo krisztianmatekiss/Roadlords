@@ -81,6 +81,7 @@ export function register(runtime) {
       end: runtime.ROAD.clock + wind + flight + recovery,
       recovery,
       orcSpear,
+      orcHunt:!!opts.orcHunt,
       lane: u.lane,
       offset: u.offset || 0,
       to: t.lane,

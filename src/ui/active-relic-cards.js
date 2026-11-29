@@ -34,6 +34,11 @@ export function installActiveRelicCards(R) {
         }
         card.append(breakdown);
       }
+      if(def.id==='orc_kill_glory'){
+        const progress=document.createElement('p');progress.className='relicLiveProgress';
+        progress.textContent=`+${c.orcKillDamageBonus||0}% szerzett sebzés · ${count}% esély ölésenként`;
+        card.append(progress);
+      }
       if (def.id === 'overproduction') {
         const progress = document.createElement('p');
         progress.className='relicLiveProgress';

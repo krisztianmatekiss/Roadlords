@@ -104,7 +104,7 @@ export function createBuildingCardCopy(R) {
       orc_overseer: () => `A szomszédos táborok ${fmt(100 / (1 - number('Képzési idő csökkentése (%)') / 100) - 100)}%-kal gyorsabban képeznek, de az egységek ${value('Induló életerő (%)')}% HP-val indulnak.`,
       orc_altar: () => `Feláldozza a szomszédos táborok egységeit. ${value('Szükséges áldozat')} pont után sereged 12 mp-re 25% életlopást kap.`,
       orc_totem: () => `${value('Szükséges elesett egység')} halálpont után 1 legendás lapot választhatsz.`,
-      orc_slave: () => `Minden 20 legyőzött ellenség után tartósan +${value('Fa és kő / mp minden 20 ölésért')} fa és kő/mp.`,
+      orc_slave: () => `Minden 10 legyőzött ellenség után tartósan +${value('Fa és kő / mp minden 10 ölésért')} fa és kő/mp.`,
       orc_raider: () => `Nyitott kapunál minden elkészült egység ${value('Erősítés esélye (%)')}% eséllyel ingyen erősítést hív.`,
       orc_tunnel: () => `${value('Hatótáv (mező)')} mezőn belül a táborok a legelöl álló saját toronynál vetik be egységeiket, zárt kapunál is.`,
     };

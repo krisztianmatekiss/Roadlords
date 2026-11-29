@@ -26,10 +26,10 @@ export const UPGRADE_EDITIONS = Object.freeze({
   orc_goblin_hp: C, orc_goblin_dmg: C,
   orc_warg_hp: C, orc_warg_dmg: C, orc_shaman_hp: C, orc_shaman_dmg: C,
   orc_ram_hp: C, orc_ram_dmg: C, orc_troll_hp: C, orc_troll_dmg: C,
-  orc_bleed: WHOLE, orc_leech: R, orc_double: C,
+  orc_bleed: WHOLE, orc_leech: C, orc_double: C,
   orc_wood: C, orc_stone: C, orc_food: C, orc_as: ARMY, orc_hp: ARMY,
   orc_spear_crit: C, orc_curse_duration: C, orc_troll_regen: C,
-  orc_crit: {common:.25, uncommon:.375, rare:.5}, orc_refund: R, orc_loot: C, orc_cargo: C,
+  orc_crit: {common:.25, uncommon:.375, rare:.5}, orc_refund: C, orc_loot: C, orc_cargo: C,
   orc_cursed_damage: C, orc_move: C, orc_siege_damage: C,
   orc_lifesteal: R, orc_food_discount: C,
   gen_soul_abundance: C, garden_chance: HALF,
@@ -41,7 +41,7 @@ export const UPGRADE_EDITIONS = Object.freeze({
   lich_common_hp: C, lich_common_damage: C,
   skeleton_common_ranged_res: C, zombie_common_poison: WHOLE,
   ghost_common_dodge: C, necro_common_summon_stats: C,
-  vampire_common_lifesteal: R, lich_common_respawn: R,
+  vampire_common_lifesteal: R, lich_common_respawn: {common:2/3,uncommon:1,rare:4/3},
   lich_leg_greedy: R, lich_common_growth: R, zombie_common_burst_radius: R,
   und_death_mend: R, und_home_march: C, und_siege_force: C,
   und_spawn_ward: HALF, und_territory: C,
@@ -66,7 +66,7 @@ export function upgradeDescriptionAtPower(def,power) {
   if(def.id==='lich_leg_greedy')return `A Lich támadásonként +${fmt(power)} új célpontra kapcsol sugarat.`;
   if (def.id === 'gate_discipline') return `+${fmt(10*power)}% kapukiengedési sebesség és +${fmt(10*power)} helyőrségi férőhely.`;
   if (def.id === 'orc_bleed') return `A Harcosok találatai +${fmt(power)} Vérzést okoznak.`;
-  if (def.id === 'orc_leech') return `Dühöngő: +${fmt(5*power)} százalékpont életlopás.`;
+  if (def.id === 'orc_leech') return `Dühöngő: +${fmt(4*power)} százalékpont életlopás.`;
   if (def.id === 'frugal_training') return `Az egységképzés ${fmt(100*(1-.9**power))}%-kal olcsóbb, legfeljebb 50%-kal.`;
   // Scale the effect, leaving caps, loot amounts and other constants intact.
   return def.description.replace(/([+−-]?)(\d+(?:[,.]\d+)?)(?=%| százalékpont| másodperc| méter| gyalogos| méregpont| életer)/u,

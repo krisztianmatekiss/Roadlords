@@ -147,7 +147,7 @@ export function initializeFactionsOrcRoster(runtime) {
     common(key + '_hp', u.name + ' · Életerő', '+10% maximális HP. Halmozható.', key);
     common(key + '_dmg', u.name + ' · Sebzés', '+10% sebzés, a képességekre és épületsebzésre is. Halmozható.', key);
   }
-  common('orc_spear_crit', 'Kritikus lándzsák', 'Warglovas lándzsadobása egység ellen: +10 százalékpont kritikus esély. Minden teljes 100% garantált további duplázás; a maradék újabb duplázás esélye.', 'orc_warg');
+  common('orc_spear_crit', 'Kritikus támadások', 'A Warglovas minden támadása +10 százalékpont kritikus esélyt kap. Minden teljes 100% garantált további duplázás; a maradék újabb duplázás esélye.', 'orc_warg');
   common('orc_curse_duration', 'Tartós rontás', 'A Sámán újonnan kiosztott átkai +1 másodpercig tartanak. Halmozható.', 'orc_shaman');
   common('orc_troll_regen', 'Trollregeneráció', 'A Trollok másodpercenként +0,5% Max HP-t gyógyulnak.', 'orc_troll');
   const curseNames = {curse: 'Átok'};
@@ -197,11 +197,11 @@ export function initializeFactionsOrcRoster(runtime) {
     if (u && u.key === 'orc_troll') u.orcDeathWeight = 4;
     return u;
   };
-  const critMult = c => {
+  const critMult = (c,base=2) => {
     const chance = runtime.countNormal(c, 'orc_spear_crit') * .1 + runtime.countNormal(c, 'orc_crit') * .04,
       n = Math.floor(chance + 1e-9),
       rest = Math.max(0, chance - n);
-    return 2 ** (n + (rest > 0 && Math.random() < rest ? 1 : 0));
+    return base ** (n + (rest > 0 && Math.random() < rest ? 1 : 0));
   };
   const oldAttack = runtime.attackUnit;
   runtime.attackUnit = function (u, t, opts = {}) {
@@ -218,7 +218,6 @@ export function initializeFactionsOrcRoster(runtime) {
     let mult = scale * opening;
     if (u.key === 'orc_warg' && u.orcSpearReady) {
       u.orcSpearReady = false;
-      mult *= 2 * critMult(c);
       runtime.addProjectile(u, t, 'arrow');
     } else if (u.key === 'orc_shaman') runtime.addProjectile(u, t, 'holy');else runtime.addMeleeFx(u, t, 'slash');
     const dmg = runtime.attackBaseDamage(u, t, mult);
@@ -248,7 +247,6 @@ export function initializeFactionsOrcRoster(runtime) {
       weak = 1 - .25 * runtime.orcCursePower(u, 'curse');
     if (u.key === 'orc_warg' && u.orcSpearReady) {
       u.orcSpearReady = false;
-      u.damage *= 2;
       runtime.projectileToStructure(u, s);
     }
     u.damage *= weak;

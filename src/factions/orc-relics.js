@@ -47,12 +47,9 @@ export function initializeFactionsOrcRelics(runtime) {
     icon: id === 'cargo' ? '⚒' : '✦',
     eligible: c => orc(c) && (id !== 'cargo' || has(c, 'orc_ram') && leg(c, 'trojan')) && (id !== 'refund' || runtime.countNormal(c, 'orc_refund') < 5) && (id !== 'loot' || runtime.countNormal(c, 'orc_loot') < 10) && (id !== 'blessing' || runtime.countNormal(c, 'orc_blessing') < 40)
   });
-  const relics = [['last_blood', 'Utolsó vérig', 'A Harcos halálakor sebzése kétszeresével sújtja a közeli ellenfeleket.', 'orc_war'], ['horde_heart', 'Hordaszív', 'A Harcos minden másik Harcos után +3% maximális életerőt kap 80 távolságon belül. A bónusz a közelségükkel együtt változik.', 'orc_war'], ['volley', 'Goblin össztűz', 'A Goblin sebző találatakor minden másik közeli Goblin 3% eséllyel ingyen támadja ugyanazt a célpontot. Ez a támadás duplázódhat, de új össztüzet nem indít.', 'orc_gob'], ['warg_hunt', 'Vérszomjas vadászat', 'A Warglovas minden ölése után ingyen lándzsát dob egy hatótávon belüli ellenfélre.', 'orc_warg'], ['predator', 'Ragadozóösztön', 'A Warglovas a közelben észlelt távolsági ellenfélhez rohan. A Falanxon továbbra sem jut át.', 'orc_warg'], ['curse_master', 'Átokmester', 'A Sámántábor paneljén kiválaszthatod az engedélyezett átkokat. A beállítás minden saját Sámánra érvényes.', 'orc_shaman'], ['curse_spread', 'Átokterjesztés', 'Elátkozott ellenség halálakor negatív állapotai a legközelebbi közeli ellenfélre szállnak. A hátralévő idő nem indul újra.', 'orc_shaman'], ['dispel', 'Átoktörés', 'A Sámán találata eltávolít egy pozitív állapotot. A végleges fejlesztések megmaradnak.', 'orc_shaman'], ['siege_shield', 'Élő ostrompajzs', 'A kos +100% életerőt és −50% sebzést kap. A közeli szövetségesekre érkező sebzés felét átveszi.', 'orc_ram'], ['trojan', 'Trójai kos', 'A helyőrségből legfeljebb 10 gyalogos beszáll a kosba. Toronyhoz érve vagy a kos halálakor kiszállnak. Az utasok is foglalnak sereghelyet.', 'orc_ram'], ['glutton', 'Falánk óriások', 'A Troll minden öléssel +5% maximális életerőt és sebzést szerez haláláig.', 'orc_troll'], ['last_rampage', 'Utolsó tombolás', 'A Troll halálakor maximális életereje 25%-ával sebzi a közeli ellenségeket.', 'orc_troll'], ['united_huts', 'Hordák egyesítése', 'A Kunyhók összes kapacitását a sereghez vagy a helyőrséghez rendelheted. A közös beállítást bármely Kunyhó paneljén módosíthatod.', 'orc_hut'], ['crowded_huts', 'Zsúfolt kunyhók', 'A Kunyhók 1×1 mezősre zsugorodnak. Sereg- és helyőrségbónuszuk megfeleződik.', 'orc_hut'], ['revenge', 'Bosszúhadjárat', 'Minden elvesztett saját torony +10% katonai képzési sebességet ad.'], ['momentum', 'Harci lendület', 'Az egység sebzését növelő fejlesztései a sebzésbónusz felének megfelelő támadási sebességet is adnak. A korábbi fejlesztésekkel is működik.'], ['inherit', 'Örökölt vérszomj', 'Elesett egységed pozitív állapotait a legközelebbi közeli szövetséges örökli. Időtartamuk nem indul újra, azonos hatásaik nem erősítik egymást.'], ['veteran_kills', 'Harcedzett gyilkosok', 'Minden Veteránod ölésenként +10% sebzést kap haláláig.'], ['transfusion', 'Vérátömlesztés', 'Az életlopásból megmaradó felesleges gyógyítás 30%-át a legközelebbi sérült szövetséges kapja.'], ['siege_loot', 'Ostromzsákmány', 'Minden lerombolt ellenséges toronyért ingyen fejleszthetsz egy saját épülettípust. A korábban lerombolt tornyokért is jár.']];
+  const relics = [['last_blood', 'Utolsó vérig', 'A Harcos halálakor sebzése kétszeresével sújtja a közeli ellenfeleket.', 'orc_war'], ['horde_heart', 'Hordaszív', 'A Harcos minden másik Harcos után +3% maximális életerőt kap 80 távolságon belül. A bónusz a közelségükkel együtt változik.', 'orc_war'], ['volley', 'Goblin össztűz', 'A Goblin sebző találatakor minden másik közeli Goblin 3% eséllyel ingyen támadja ugyanazt a célpontot. Ez a támadás duplázódhat, de új össztüzet nem indít.', 'orc_gob'], ['warg_hunt', 'Vérszomjas vadászat', 'Amikor a Warglovas megöl egy egységet, eldob egy lándzsát.', 'orc_warg'], ['predator', 'Ragadozóösztön', 'A Warglovas a látótávolságában lévő vagy őt támadó távolsági egységeket célozza először.', 'orc_warg'], ['curse_master', 'Átokmester', 'A Sámántábor paneljén kiválaszthatod az engedélyezett átkokat. A beállítás minden saját Sámánra érvényes.', 'orc_shaman'], ['curse_spread', 'Átokterjesztés', 'Elátkozott ellenség halálakor negatív állapotai a legközelebbi közeli ellenfélre szállnak. A hátralévő idő nem indul újra.', 'orc_shaman'], ['dispel', 'Átoktörés', 'A Sámán találata eltávolít egy pozitív állapotot. A végleges fejlesztések megmaradnak.', 'orc_shaman'], ['siege_shield', 'Élő ostrompajzs', 'A kos +100% életerőt és −50% sebzést kap. A közeli szövetségesekre érkező sebzés felét átveszi.', 'orc_ram'], ['trojan', 'Trójai kos', 'A helyőrségből legfeljebb 10 gyalogos beszáll a kosba. Toronyhoz érve vagy a kos halálakor kiszállnak. Az utasok is foglalnak sereghelyet.', 'orc_ram'], ['glutton', 'Falánk óriások', 'A Troll minden öléssel +5% maximális életerőt és sebzést szerez haláláig.', 'orc_troll'], ['last_rampage', 'Utolsó tombolás', 'A Troll halálakor maximális életereje 25%-ával sebzi a közeli ellenségeket.', 'orc_troll'], ['united_huts', 'Hordák egyesítése', 'A Kunyhók összes kapacitását a sereghez vagy a helyőrséghez rendelheted. A közös beállítást bármely Kunyhó paneljén módosíthatod.', 'orc_hut'], ['crowded_huts', 'Zsúfolt kunyhók', 'A Kunyhók 1×1 mezősre zsugorodnak. Sereg- és helyőrségbónuszuk megfeleződik.', 'orc_hut'], ['revenge', 'Bosszúhadjárat', 'Minden elvesztett saját torony +20% katonai képzési sebességet ad.'], ['momentum', 'Harci lendület', 'Az egység sebzését növelő fejlesztései a sebzésbónusz felének megfelelő támadási sebességet is adnak. A korábbi fejlesztésekkel is működik.'], ['inherit', 'Örökölt vérszomj', 'Elesett egységed pozitív állapotait a legközelebbi közeli szövetséges örökli. Időtartamuk nem indul újra, azonos hatásaik nem erősítik egymást.'], ['veteran_kills', 'Harcedzett gyilkosok', 'Minden Veteránod ölésenként +10% sebzést kap haláláig.'], ['siege_loot', 'Ostromzsákmány', 'Minden lerombolt ellenséges torony után 2× választhatsz +1 épületszintet.']];
   function buffSource(c) {
     return c.buildings.some(b => ['tavern', 'temple', 'armorsmith', 'alchemist', 'orc_altar', 'orc_overseer'].includes(b.type)) || Object.keys(c.normal || {}).some(k => k === 'orc_blessing' && c.normal[k] > 0) || runtime.state.units.some(u => u.alive && u.side === runtime.sideForCity(c) && (u.key === 'priest' || Object.values(u.orcPositive || {}).some(v => v > 0)));
-  }
-  function leechSource(c) {
-    return runtime.countNormal(c, 'orc_leech') > 0 || runtime.countNormal(c, 'orc_lifesteal') > 0 || has(c, 'orc_altar') || runtime.hasBranch(c, 'orc_overseer', 'blood_horde');
   }
   for (const [id, name, description, building] of relics) {
     runtime.LEGENDARY.push({
@@ -61,7 +58,7 @@ export function initializeFactionsOrcRelics(runtime) {
       description,
       race: 'orc',
       icon: building ? runtime.BUILDINGS[building].icon : '✦',
-      eligible: c => orc(c) && (!building || has(c, building)) && (id !== 'dispel' || buffSource(runtime.otherCity(c))) && (id !== 'transfusion' || leechSource(c))
+      eligible: c => orc(c) && (!building || has(c, building)) && (id !== 'dispel' || buffSource(runtime.otherCity(c)))
     });
     if (building && runtime.BUILDINGS[building].unit) runtime.PICK_UNIT_IMAGES['orc_' + id] = runtime.BUILDINGS[building].unit;
   }
@@ -75,7 +72,8 @@ export function initializeFactionsOrcRelics(runtime) {
     const hp = u.maxHp ? u.hp / u.maxHp : 1,
       s = runtime.statsFor(own(u), u);
     u.maxHp = s.hp;
-    u.hp = Math.min(s.hp, Math.max(0, hp * s.hp));
+    u.orcHpFloor=runtime.unitDeathFloor?.(u)||0;
+    u.hp = Math.min(s.hp, Math.max(runtime.unitDeathFloor?.(u)||0, hp * s.hp));
     u.damage = s.dmg;
     u.buildingDamage = s.buildingDamage;
     u.baseCooldownTime = s.cooldown;
@@ -130,18 +128,10 @@ export function initializeFactionsOrcRelics(runtime) {
     return oldAS(u) * (active(u, 'haste') ? Math.max(1.2, u.alchemyAttackSpeedMult || 1) / (u.alchemyAttackSpeedMult || 1) : 1) * m;
   };
   const oldTime = runtime.trainingTime;
-  runtime.trainingTime = (c, b) => oldTime(c, b) / (leg(c, 'revenge') && runtime.BUILDINGS[b.type]?.unit ? 1 + .1 * runtime.towers.filter(t => t.side === runtime.sideForCity(c) && !t.alive).length : 1);
+  runtime.trainingTime = (c, b) => oldTime(c, b) / (leg(c, 'revenge') && runtime.BUILDINGS[b.type]?.unit ? 1 + .2 * runtime.towers.filter(t => t.side === runtime.sideForCity(c) && !t.alive).length : 1);
   O.lifeSteal = function (u, amount) {
     if (!u?.alive || u.orcDeathDefiance || amount <= 0) return;
-    const c = own(u),
-      missing = Math.max(0, u.maxHp - u.hp),
-      effective = amount * (u.orcPoison > 0 ? .7 : 1);
     runtime.healUnit(u, amount);
-    const excess = Math.max(0, effective - missing);
-    if (excess && leg(c, 'transfusion')) {
-      const v = runtime.state.units.filter(v => v.alive && v.side === u.side && v !== u && !v.orcDeathDefiance && v.hp < v.maxHp && runtime.roadDistance(v, u) <= 80).sort((a, b) => runtime.roadDistance(a, u) - runtime.roadDistance(b, u))[0];
-      if (v) runtime.healUnit(v, excess * .3);
-    }
   };
   const oldHeal = runtime.healUnit;
   runtime.healUnit = (u, n) => oldHeal(u, n * (u.orcPoison > 0 ? .7 : 1));
@@ -195,7 +185,7 @@ export function initializeFactionsOrcRelics(runtime) {
   }
   const oldBaseDamage = runtime.attackBaseDamage;
   runtime.attackBaseDamage = function (u, t, m = 1) {
-    return oldBaseDamage(u, t, m) * (active(u, 'power') ? Math.max(1.2, u.alchemyDamageMult || 1) / (u.alchemyDamageMult || 1) : 1) * (orc(own(u)) && !(u.key === 'orc_warg' && (u.orcUsingSpear || runtime.hasLeg(own(u), 'orc_warg_instinct'))) ? crit(own(u)) : 1);
+    return oldBaseDamage(u, t, m) * (active(u, 'power') ? Math.max(1.2, u.alchemyDamageMult || 1) / (u.alchemyDamageMult || 1) : 1) * (orc(own(u)) ? u.key==='orc_warg'?O.critMult(own(u),u.orcUsingSpear&&leg(own(u),'warg_instinct')?4:2):crit(own(u)) : 1);
   };
   const potionFields = {
     damage: 'alchemyDamageMult',
@@ -273,17 +263,7 @@ export function initializeFactionsOrcRelics(runtime) {
       changed = true;
     }
     if (changed) refresh(u);
-    if (u.key === 'orc_warg' && leg(c, 'warg_hunt') && !u.orcSpearRainActive) reactions.push(() => {
-      if (!u.alive) return;
-      const t = near(u, u.side === 'player' ? 'enemy' : 'player', WARG_THROW_RANGE)[0];
-      if (t) {
-        u.orcSpearReady = true;
-        runtime.attackUnit(u, t, {
-          orcHunt: true
-        });
-        u.orcSpearReady = false;
-      }
-    });
+    if(u.key==='orc_warg'&&leg(c,'warg_hunt')){u.orcHuntCharges=(u.orcHuntCharges||0)+1;reactions.push(()=>runtime.orcTryHuntThrow?.(u));}
   }
   const oldDamage = runtime.damageUnit;
   runtime.damageUnit = function (t, amount, type) {
@@ -343,7 +323,7 @@ export function initializeFactionsOrcRelics(runtime) {
     const wasAlive = !t.capital && t.alive,
       d = u.damage,
       b = u.buildingDamage,
-      m = (active(u, 'power') ? Math.max(1.2, u.alchemyDamageMult || 1) / (u.alchemyDamageMult || 1) : 1) * (orc(own(u)) ? crit(own(u)) : 1);
+      m = (active(u, 'power') ? Math.max(1.2, u.alchemyDamageMult || 1) / (u.alchemyDamageMult || 1) : 1) * (orc(own(u)) ? u.key==='orc_warg'?O.critMult(own(u),u.orcSpearReady&&leg(own(u),'warg_instinct')?4:2):crit(own(u)) : 1);
     u.damage *= m;
     u.buildingDamage *= m;
     try {
@@ -416,7 +396,7 @@ export function initializeFactionsOrcRelics(runtime) {
       const poisonInterval = runtime.poisonTickInterval?.(u) || 1;
       while (u.orcPoisonClock >= poisonInterval && u.orcPoison > 0 && u.alive) {
         u.orcPoisonClock -= poisonInterval;
-        u.hp = Math.max(1, u.hp - u.orcPoison * (runtime.poisonTickMultiplier?.(u) || 1));
+        u.hp = Math.max((runtime.unitDeathFloor?.(u)||0)+1, u.hp - u.orcPoison * (runtime.poisonTickMultiplier?.(u) || 1));
         u.orcPoison--;
       }
     }
@@ -444,30 +424,6 @@ export function initializeFactionsOrcRelics(runtime) {
       }
     }
     return oldBattle(dt);
-  };
-  const oldBefore = runtime.orcBeforeCombat13;
-  runtime.orcBeforeCombat13 = function (u, opps, dt) {
-    u.orcPredatorMoved = false;
-    oldBefore(u, opps, dt);
-    if (!u.alive || u.key !== 'orc_warg' || !leg(own(u), 'predator')) return;
-    const t = near(u, u.side === 'player' ? 'enemy' : 'player', 160).find(v => v.tags?.includes('ranged') && (!runtime.roadCanPursue || runtime.roadCanPursue(u,v)));
-    if (!t) return;
-    u.orcPredatorTarget = t.id;
-    if (runtime.roadDistance(t, u) > u.range) {
-      const dir = Math.sign(t.lane - u.lane);
-      let next = u.lane + dir * runtime.effectiveMoveSpeed(u, own(u)) * dt;
-      for (const v of opps) if (v.alive && v.phalanx && Math.sign(v.lane - u.lane) === dir && runtime.roadDistance(v, u) < Math.abs(next - u.lane) + 20) next = u.lane;
-      runtime.setBattleLane(u, next);
-      u.orcPredatorMoved = true;
-    }
-  };
-  const oldTarget = runtime.preferredTarget;
-  runtime.preferredTarget = function (u, opps) {
-    if (u.key === 'orc_warg' && leg(own(u), 'predator')) {
-      const t = opps.find(v => v.id === u.orcPredatorTarget && v.alive && runtime.roadDistance(v, u) <= u.range);
-      if (t) return t;
-    }
-    return oldTarget(u, opps);
   };
   const oldWave = runtime.openWave;
   runtime.openWave = function (c) {
@@ -604,7 +560,7 @@ export function initializeFactionsOrcRelics(runtime) {
     if ((!runtime.MP.enabled || runtime.MP.role === 'host') && runtime.state.running && !runtime.state.ended && !runtime.state.pregame && !runtime.state.modal && !runtime.state.startChoices && !runtime.state.pendingChoices.length && !runtime.MP.guestChoicePending) for (const c of [runtime.P, runtime.E]) if (leg(c, 'siege_loot')) {
       const count = runtime.towers.filter(t => t.orcKillerSide === runtime.sideForCity(c) && !t.alive).length,
         used = c.orcSiegeRewards || 0;
-      if (count > used && runtime.buildingUpgradePool(c).length) {
+      if (count * 2 > used && runtime.buildingUpgradePool(c).length) {
         c.orcSiegeRewards = used + 1;
         if (c === runtime.P) runtime.queueChoice('orc_siege_reward');else runtime.grantEnemyPick('orc_siege_reward');
         break;

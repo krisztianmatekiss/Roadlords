@@ -18,7 +18,7 @@ export function initializeFactionsOrcDescriptions(runtime) {
     orc_overseer: 'A szomszédos táborok gyorsabban képeznek egységeket, de azok sérülten indulnak. Több Hajcsártábor bónusza nem adódik össze.',
     orc_altar: 'Feláldozza a szomszédos táborok elkészült egységeit. Elegendő áldozat után sereged 12 másodpercig az okozott sebzés 25%-át visszagyógyítja.',
     orc_totem: 'Elesett és feláldozott egységeid után legendás fejlesztést ad: legfeljebb 4 lapból választhatsz egyet.',
-    orc_slave: 'Minden 20 legyőzött ellenség tartósan növeli a tábor fa- és kőtermelését. Fejlesztéskor a korábbi ölésekért is több nyersanyagot kapsz.'
+    orc_slave: 'Minden 10 legyőzött ellenség tartósan növeli a tábor fa- és kőtermelését. Fejlesztéskor a korábbi ölésekért is több nyersanyagot kapsz.'
   };
   for (const [key, text] of Object.entries(descriptions)) runtime.BUILDINGS[key].description = text;
   const fmt = n => String(n).replace('.', ',');
@@ -32,12 +32,12 @@ export function initializeFactionsOrcDescriptions(runtime) {
     orc_overseer: [['Képzési idő csökkentése (%)', [20, 30, 40]], ['Induló életerő (%)', [80, 80, 80]]],
     orc_altar: [['Szükséges áldozat', [100, 90, 75, 50]]],
     orc_totem: [['Szükséges elesett egység', [500, 450, 400, 200]]],
-    orc_slave: [['Fa és kő / mp minden 20 ölésért', [.1, .2, .4]]]
+    orc_slave: [['Fa és kő / mp minden 10 ölésért', [.1, .2, .4]]]
   };
   for (const [key, values] of Object.entries(ORC_TRAINING)) levels[key] = [['Képzési idő (mp)', values]];
   const branchCopy = {
     orc_work: ['Másodpercenként 6 fát és 4 követ termel.', 'Másodpercenként 4 fát és 6 követ termel.'],
-    orc_slave: ['Minden 20 ölésért +0,4 fa, +0,4 kő és +0,2 élelem másodpercenként.', 'Minden 20 ölésért továbbra is +0,4 fa és +0,4 kő másodpercenként. A szomszédos Munkatáborok és Vadászházak +50%-kal többet termelnek.']
+    orc_slave: ['Minden 10 ölésért +0,4 fa, +0,4 kő és +0,2 élelem másodpercenként.', 'Minden 10 ölésért továbbra is +0,4 fa és +0,4 kő másodpercenként. A szomszédos Munkatáborok és Vadászházak +50%-kal többet termelnek.']
   };
   for (const [key, texts] of Object.entries(branchCopy)) runtime.V4_BRANCHES[key].forEach((branch, i) => branch.description = texts[i]);
   const oldChoiceDetails = runtime.buildingChoiceDetails;
@@ -77,7 +77,7 @@ export function initializeFactionsOrcDescriptions(runtime) {
     orc_bleed: 'A Harcosok találatai +1 Vérzést okoznak.',
     orc_leech: 'Dühöngő: +5 százalékpont életlopás.',
     orc_double: 'A Goblin +5% eséllyel kétszer támad. Az esély felvételekkel növelhető, legfeljebb 100%-ig.',
-    orc_spear_crit: 'A Warglovas lándzsája +10% eséllyel dupla sebzést okoz egységeknek. 100% fölött újabb duplázásra nyílik esély: 150%-nál mindig dupla, 50% eséllyel négyszeres sebzés.',
+    orc_spear_crit: 'A Warglovas minden támadása +10 százalékpont kritikus esélyt kap.',
     orc_curse_duration: 'A Sámán átkai 1 másodperccel tovább tartanak.',
     orc_troll_regen: 'A Troll másodpercenként 0,5% maximális életerőt gyógyul.',
     orc_as: 'Minden ork egység +5% támadási sebességet kap.',
@@ -87,7 +87,7 @@ export function initializeFactionsOrcDescriptions(runtime) {
     orc_ancient_deposits: 'A Munkatábor erdő mellett háromszor annyi fát, kőlelőhely mellett háromszor annyi követ termel a kétszeres helyett.',
     orc_bers_blood: 'A Dühöngő dupla sebzést okoz Vérző ellenfeleknek.',
     orc_gob_blood: 'A Goblin találatai 1 Vérzést okoznak. A már Vérző ellenfeleknek +25% sebzést okoz.',
-    orc_warg_instinct: 'A Warglovas közelharci támadásai is használják a lándzsa kritikus esélyét. Csak egységek ellen hat.'
+    orc_warg_instinct: 'A Warglovas lándzsadobásai +100% kritikus sebzést okoznak.'
   };
   for (const r of runtime.RES) picks['orc_' + r] = `+20% ${r === 'wood' ? 'fa' : r === 'stone' ? 'kő' : 'élelem'}termelés.`;
   for (const [key, u] of Object.entries(runtime.UNITS).filter(([, u]) => u.race === 'orc')) {
@@ -106,7 +106,7 @@ export function initializeFactionsOrcDescriptions(runtime) {
     if (b.type === 'orc_overseer') clean.push(['Képzési idő', '−' + fmt(runtime.v4LevelValue(b.level, [20, 30, 40, runtime.hasBranch(c, b.type, 'ruthless') ? 80 : 40])) + '%']);
     if (b.type === 'orc_hut') clean.push(['Sereglimit', '+' + runtime.v4LevelValue(b.level, [20, 30, 40, 60])], ['Helyőrséglimit', '+' + runtime.v4LevelValue(b.level, [20, 30, 60, 60])]);
     if (b.type === 'orc_slave') {
-      return [['Legyőzött ellenségek', String(d.slaveKills || 0)], ['Fa és kő másodpercenként', '+' + fmt(Math.round(Math.floor((d.slaveKills || 0) / 20) * runtime.v4LevelValue(b.level, [.1, .2, .4]) * 10) / 10)], ...(runtime.hasBranch(c, b.type, 'forced_labor') ? [['Élelem másodpercenként', '+' + fmt(Math.round(Math.floor((d.slaveKills || 0) / 20) * .2 * 10) / 10)]] : []), ...(runtime.hasBranch(c, b.type, 'overseers') ? [['Szomszédos termelők', '+50% termelés']] : [])];
+      return [['Legyőzött ellenségek', String(d.slaveKills || 0)], ['Fa és kő másodpercenként', '+' + fmt(Math.round(Math.floor((d.slaveKills || 0) / 10) * runtime.v4LevelValue(b.level, [.1, .2, .4]) * 10) / 10)], ...(runtime.hasBranch(c, b.type, 'forced_labor') ? [['Élelem másodpercenként', '+' + fmt(Math.round(Math.floor((d.slaveKills || 0) / 10) * .2 * 10) / 10)]] : []), ...(runtime.hasBranch(c, b.type, 'overseers') ? [['Szomszédos termelők', '+50% termelés']] : [])];
     }
     return clean.map(([label, value]) => [label === 'Függő legendás jutalom' ? 'Felvehető jutalom' : label, String(value).replace(' (globális bónusz előtt)', ' (termelési fejlesztések nélkül)')]);
   };

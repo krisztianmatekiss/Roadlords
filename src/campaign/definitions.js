@@ -13,7 +13,7 @@ const ENEMY_LEGENDARIES = {
 const OLD_SHARED=['specialization','wide_choice','double_choice','strategic_superiority','full_garrison_economy','campaign_supplies','campaign_blueprints','campaign_pathfinder'];
 const OLD_REPLACEMENTS={
   human:['specialization','wide_choice','double_choice','strategic_superiority','full_garrison_economy','full_garrison_economy','wide_choice','strategic_superiority'],
-  orc:['orc_momentum','orc_revenge','orc_siege_loot','orc_skip_power','orc_transfusion','orc_veteran_kills','orc_veteran_kills','orc_siege_loot'],
+  orc:['orc_momentum','orc_revenge','orc_siege_loot','orc_skip_power','orc_last_stand','orc_veteran_kills','orc_veteran_kills','orc_siege_loot'],
   undead:['und_elite_birth','gen_soul_frugal','und_twin_training','und_death_chain','und_soul_might','und_first_guard','und_fast_poison','und_raise_enemy'],
 };
 const RETIRED_REWARDS={campaign_supplies:'full_garrison_economy',campaign_blueprints:'wide_choice',campaign_pathfinder:'strategic_superiority',orc_war_banner:'orc_veteran_kills',orc_wandering_camp:'orc_siege_loot'};
@@ -77,6 +77,11 @@ export function readCampaignRun(text,catalog) {
       const ids=value.relics.map(id=>value.schema===1?OLD_REPLACEMENTS[race][OLD_SHARED.indexOf(id)]:RETIRED_REWARDS[id]||id);
       if(ids.some(id=>!rules.legends.includes(id)))return null;
       value={...newCampaignRun(race,seed,rules.basics),stage,status,results:value.results,permanent:[...new Set(ids)].map(id=>({id,kind:'legendary',count:1})),loot:status==='reward'?{unlocked:['keep',...rules.basics],cards:[]}:null,migrated:true};
+    }
+    // Preserve existing runs when a retired card is replaced.
+    for(const entries of [value.permanent,value.loot?.cards])if(Array.isArray(entries)){
+      for(const card of entries)if(card?.id==='orc_transfusion'){card.id='orc_last_stand';card.count=1;}
+      for(let i=entries.length-1;i>=0;i--)if(entries[i]?.id==='orc_last_stand'&&entries.findIndex(c=>c?.id==='orc_last_stand')!==i)entries.splice(i,1);
     }
     if(value.permanent?.some(c=>c.id==='skeleton_leg_archer')){
       value.permanent=value.permanent.map(c=>c.id==='skeleton_leg_archer'?{...c,id:'und_rise_archer'}:c);

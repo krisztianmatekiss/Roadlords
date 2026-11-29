@@ -11,6 +11,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   const retired={...D.newCampaignRun('undead',42,catalog.undead.basics),stage:1,status:'reward',permanent:[{id:'skeleton_leg_archer',kind:'legendary',count:1}],loot:{unlocked:['keep',...catalog.undead.basics],cards:[{id:'skeleton_leg_archer',kind:'legendary',count:1},{id:'und_first_guard',kind:'legendary',count:1}]}};
   const migrated=D.readCampaignRun(JSON.stringify(retired),catalog);
   check('Retired Archer legendary cannot invalidate a saved campaign or pending reward',migrated?.stage===1&&migrated.permanent[0].id==='und_rise_archer'&&migrated.loot.cards.length===1&&migrated.loot.cards[0].id==='und_first_guard');
+  const retiredOrc={...D.newCampaignRun('orc',42,catalog.orc.basics),stage:1,status:'reward',permanent:[{id:'orc_transfusion',kind:'legendary',count:1}],loot:{unlocked:['keep',...catalog.orc.basics],cards:[{id:'orc_transfusion',kind:'legendary',count:1}]}};
+  const migratedOrc=D.readCampaignRun(JSON.stringify(retiredOrc),catalog);
+  check('Retired transfusion migrates without losing an Orc campaign or pending reward',migratedOrc?.permanent[0].id==='orc_last_stand'&&migratedOrc.loot.cards[0].id==='orc_last_stand');
   const corrupt=['{',JSON.stringify({...valid,stage:5}),JSON.stringify({...valid,race:'unknown'}),JSON.stringify({...valid,starters:{keep:{level:1,branch:null}}}),JSON.stringify({...valid,starters:{...valid.starters,keep:{level:4,branch:'wrong'}}}),JSON.stringify({...valid,stage:1,permanent:[{id:'und_first_guard',kind:'legendary',count:1}]}),JSON.stringify({...valid,status:'reward',loot:{unlocked:['keep'],cards:[{id:'all_damage',kind:'normal',rarity:'bad',count:3}]}}),JSON.stringify({...valid,status:'reward',loot:null})];
   check('Malformed, foreign-card, missing-starter and invalid L4/rarity checkpoints are rejected',corrupt.every(raw=>D.readCampaignRun(raw,catalog)===null));
   for(const race of D.CAMPAIGN_RACES){

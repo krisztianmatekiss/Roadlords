@@ -62,6 +62,11 @@ export function uniqueBuildingMark(R,c,type) {
   return '<span class="uniqueBuildingMark" role="img" aria-label="Egyedi épület" title="Egyedi épület · egyszerre egy építhető"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m5 10 5 5 6-9 6 9 5-5-3 14H8Z" fill="currentColor"/><path d="M8 27h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>';
 }
 
+export function uniqueUpgradeMark(R,id,kind){
+  if(!R.upgradeCatalog?.isUnique(id,kind))return '';
+  return '<span class="uniqueBuildingMark uniqueUpgradeMark" role="img" aria-label="Egyedi fejlesztés" title="Egyszer választható fejlesztés"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m5 10 5 5 6-9 6 9 5-5-3 14H8Z" fill="currentColor"/><path d="M8 27h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>';
+}
+
 export function constructionPrice(R, cost, race) {
   const resources = race === 'undead' ? ['wood'] : ['wood', 'stone'];
   const rows = resources.map(key => {
@@ -210,7 +215,7 @@ export function installCardPresentation(R) {
         art.insertAdjacentHTML('beforeend', productionFootprint(R,producerCity,o.id));
         card.insertAdjacentHTML('beforeend', uniqueBuildingMark(R,producerCity,o.id));
       }
-      else if(o.kind==='normal'||o.kind==='legendary')card.dataset.frame=o.kind==='normal'?'common':'legendary';
+      else if(o.kind==='normal'||o.kind==='legendary'){card.dataset.frame=o.kind==='normal'?'common':'legendary';card.insertAdjacentHTML('beforeend',uniqueUpgradeMark(R,o.id,o.kind));}
       card.classList.add('illustratedCard');
       card.dataset.race=R.P.race;
       card.insertAdjacentHTML('afterbegin', cardTextBackdrop);

@@ -41,7 +41,7 @@ export function initializeFactionsOrcBerserkerGoblin(runtime) {
     if (u?.alive && combatDeath && u.key === 'orc_berserker' && runtime.hasBranch(runtime.cityForSide(u.side), 'orc_bers', 'defiance') && !u.orcDeathDefiance) {
       u.orcDeathDefiance = true;
       u.orcDefianceTime = 3;
-      u.hp = 0;
+      u.hp = runtime.unitDeathFloor?.(u)||0;
       runtime.spark(u.lane, 'HALÁLMEGVETÉS', '#ff886b');
       return;
     }
@@ -68,7 +68,7 @@ export function initializeFactionsOrcBerserkerGoblin(runtime) {
     const active = u.orcDeathDefiance;
     oldStatus(u, dt);
     if (u.orcDeathDefiance) {
-      u.hp = 0;
+      u.hp = runtime.unitDeathFloor?.(u)||0;
       if (active) u.orcDefianceTime = Math.max(0, u.orcDefianceTime - dt);
       if (u.orcDefianceTime <= 0) runtime.killUnit(u, true);
     }

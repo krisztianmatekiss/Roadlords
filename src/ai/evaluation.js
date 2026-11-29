@@ -79,7 +79,7 @@ export function installAiEvaluation(R) {
     }
     if (key === 'orc_warg') {
       const rain=R.hasBranch(c,'orc_warg','spear_rain'),hunt=R.hasLeg(c,'orc_warg_hunt');
-      const all=R.hasLeg(c,'orc_warg_all_spears'),share=all?1:.25,throwFactor=rain?4:2;
+      const all=R.hasLeg(c,'orc_warg_all_spears'),share=all?1:.25,throwFactor=rain?2:1;
       damage*=1+share*(throwFactor-1);
       // Preserve the opening throw and kill-chain contribution separately.
       if(!all)damage+=stats.dmg/12;

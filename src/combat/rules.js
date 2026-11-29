@@ -300,7 +300,7 @@ export function register(runtime) {
           u.attackSpeedBuffTime = Math.max(0, u.attackSpeedBuffTime - dt);
           if (u.attackSpeedBuffTime === 0 && u.blessingTime <= 0) u.cooldownTime = u.baseCooldownTime || u.cooldownTime;
         }
-        u.cooldownTime = (u.baseCooldownTime || u.cooldownTime) / Math.max(u.blessingTime > 0 ? 1.5 : 1, u.attackSpeedBuffTime > 0 ? u.attackSpeedMult || 1 : 1) / (u.key === 'orc_berserker' ? 1 + Math.floor((1 - Math.max(0, u.hp) / u.maxHp) * 50 + 1e-8) / 100 : 1);
+        u.cooldownTime = (u.baseCooldownTime || u.cooldownTime) / Math.max(u.blessingTime > 0 ? 1.5 : 1, u.attackSpeedBuffTime > 0 ? u.attackSpeedMult || 1 : 1) / (u.key === 'orc_berserker' ? 1 + Math.floor((1 - u.hp / u.maxHp) * 50 + 1e-8) / 100 : 1);
         u.cooldownTime /= runtime.orcAttackSpeedMult13(u);
         const attackClock = u.slowTime > 0 && u.slowMult <= .5 && !u.lightningReady ? .5 : 1;
         u.cooldown = Math.max(0, u.cooldown - dt * attackClock);
@@ -310,7 +310,7 @@ export function register(runtime) {
         runtime.checkSpearBrace(u, opps);
         if (u.stunTime > 0) continue;
         runtime.orcBeforeCombat13(u, opps, dt);
-        if (u.orcPredatorMoved) continue;
+        if (u.orcPredatorMoved||u.orcActionQueued) continue;
         if (u.key === 'priest' && u.healCooldown <= 0 && runtime.priestAction(u, allies)) {
           u.healCooldown = u.healCooldownTime || runtime.PRIEST_BASE_HEAL_CD;
         }
@@ -570,8 +570,9 @@ export function register(runtime) {
     target.shield -= hit;
     amount -= hit;
     target.hp -= amount;
-    if (target.hp <= 0) {
-      target.hp = 0;
+    const deathFloor=runtime.unitDeathFloor?.(target)||0;
+    if (target.hp <= deathFloor) {
+      target.hp = deathFloor;
       runtime.killUnit(target, true);
     }
     return Math.max(0, before - target.hp);
@@ -598,7 +599,8 @@ export function register(runtime) {
       const ratio = u.maxHp ? u.hp / u.maxHp : 1,
         s = runtime.statsFor(c, u);
       u.maxHp = s.hp;
-      u.hp = runtime.clamp(ratio * s.hp, 0, s.hp);
+      u.orcHpFloor=runtime.unitDeathFloor?.(u)||0;
+      u.hp = runtime.clamp(ratio * s.hp, u.orcHpFloor, s.hp);
       u.damage = s.dmg;
       u.buildingDamage = s.buildingDamage;
       u.baseCooldownTime = s.cooldown;

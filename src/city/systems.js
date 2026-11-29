@@ -54,6 +54,7 @@ export function register(runtime) {
       spawnCounter: 0,
       capShotCd: 0,
       normal: {},
+      orcKillDamageBonus:0,
       normalRarities: {},
       legends: new Set(),
       pickCount: 0,

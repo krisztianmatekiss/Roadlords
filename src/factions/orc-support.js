@@ -21,7 +21,7 @@ export function initializeFactionsOrcSupport(runtime) {
   const defs = {
     orc_altar: ['Áldozati oltár', '♜', runtime.C(90, 100), 'A szomszédos katonai termelők kész egységeit automatikusan feláldozza, telt sereg mellett is. L1–4: 100/90/75/50 áldozat után minden saját egység +25 százalékpont életlopást kap 12 mp-re. Troll: 4 pont. Aktív hatás közben is gyűjt; új aktiválás frissít, nem halmoz. Az áldozat a Totembe is beleszámít.'],
     orc_totem: ['Ősök Toteme', '♟', runtime.C(100, 120), 'Saját harci halál és oltári áldozat után gyűjt. Troll: 4 pont. L1–4: 500/450/400/200 pont után legfeljebb 4 még választható legendásból 1 jutalom; a számláló nullázódik. Üres legendáskészletnél megőrzi a jutalmat, amíg új lehetőség nyílik.'],
-    orc_slave: ['Rabszolgatábor', '⚒', runtime.C(80, 80), 'Minden 20 megölt ellenség után +0,1/0,2/0,4 Fa és Kő/mp L1/2/3-on, korlátlanul. A szintlépés a korábbi ölésekre is hat. A saját áldozatok nem számítanak ölésnek. L4/A: a fa és kő mellé +0,2 Élelem/mp minden 20 ölés után (tesztérték). L4/B: a szomszédos Munkatáborok és Vadászházak +50% termelést kapnak.']
+    orc_slave: ['Rabszolgatábor', '⚒', runtime.C(80, 80), 'Minden 10 megölt ellenség után +0,1/0,2/0,4 Fa és Kő/mp L1/2/3-on, korlátlanul. A szintlépés a korábbi ölésekre is hat. A saját áldozatok nem számítanak ölésnek. L4/A: a fa és kő mellé +0,2 Élelem/mp minden 10 ölés után (tesztérték). L4/B: a szomszédos Munkatáborok és Vadászházak +50% termelést kapnak.']
   };
   for (const [key, [name, icon, cost, description]] of Object.entries(defs)) {
     O.defs[key] = defs[key];
@@ -46,14 +46,14 @@ export function initializeFactionsOrcSupport(runtime) {
     id: 'forced_labor',
     name: 'Kényszermunka',
     icon: '⚒',
-    description: 'Megmarad az L3 fa- és kőhozam. Minden 20 korábbi és új ölés után +0,2 Élelem/mp (tesztérték).'
+    description: 'Megmarad az L3 fa- és kőhozam. Minden 10 korábbi és új ölés után +0,2 Élelem/mp (tesztérték).'
   }, {
     id: 'overseers',
     name: 'Kíméletlen hajcsárok',
     icon: '♜',
     description: 'Megmarad az L3 fa- és kőhozam. A szomszédos Munkatáborok és Vadászházak +50% termelést kapnak.'
   }];
-  const newLegends = [['orc_ancient_deposits', 'Ősi lelőhelyek', 'A Munkatábor erdő- és kőlelőhely-szomszédsági szorzója külön-külön ×2 helyett ×3.', null, '⛏'], ['orc_bers_blood', 'Vérszagra gyűlnek', 'A Dühöngők +100% sebzést okoznak Vérző ellenségeknek.', 'orc_bers', '⚔'], ['orc_gob_blood', 'Vérszomjas lövedékek', 'A Goblinok minden teljes találata 1 Vérzést okoz, és +25% sebzést okoz a már Vérző célpontoknak.', 'orc_gob', '◉'], ['orc_warg_instinct', 'Halálos ösztön', 'A Warglovas közelharci támadásai egység ellen is megkapják a Kritikus lándzsák kritikus esélyét és többszörös duplázását.', 'orc_warg', '🐺']];
+  const newLegends = [['orc_ancient_deposits', 'Ősi lelőhelyek', 'A Munkatábor erdő- és kőlelőhely-szomszédsági szorzója külön-külön ×2 helyett ×3.', null, '⛏'], ['orc_bers_blood', 'Vérszagra gyűlnek', 'A Dühöngők +100% sebzést okoznak Vérző ellenségeknek.', 'orc_bers', '⚔'], ['orc_gob_blood', 'Vérszomjas lövedékek', 'A Goblinok minden teljes találata 1 Vérzést okoz, és +25% sebzést okoz a már Vérző célpontoknak.', 'orc_gob', '◉'], ['orc_warg_instinct', 'Halálos ösztön', 'A Warglovas lándzsadobásai +100% kritikus sebzést okoznak.', 'orc_warg', '🐺']];
   for (const [id, name, description, building, icon] of newLegends) {
     runtime.LEGENDARY.push({
       id,
@@ -114,9 +114,9 @@ export function initializeFactionsOrcSupport(runtime) {
     const r = oldRates(c);
     const b = active(c, 'orc_slave');
     if (b) {
-      const bonus = Math.floor(data(c).slaveKills / 20) * runtime.v4LevelValue(b.level, [.1, .2, .4]);
+      const bonus = Math.floor(data(c).slaveKills / 10) * runtime.v4LevelValue(b.level, [.1, .2, .4]);
       for (const k of ['wood', 'stone']) r[k] += bonus * (1 + .2 * runtime.countNormal(c, 'orc_' + k));
-      if (runtime.hasBranch(c, 'orc_slave', 'forced_labor')) r.food += Math.floor(data(c).slaveKills / 20) * .2 * (1 + .2 * runtime.countNormal(c, 'orc_food'));
+      if (runtime.hasBranch(c, 'orc_slave', 'forced_labor')) r.food += Math.floor(data(c).slaveKills / 10) * .2 * (1 + .2 * runtime.countNormal(c, 'orc_food'));
     }
     return r;
   };
@@ -151,18 +151,9 @@ export function initializeFactionsOrcSupport(runtime) {
     return actual;
   };
   const oldAttack = runtime.attackUnit;
-  runtime.attackUnit = function (u, t, opts = {}) {
-    const previous = source;
-    source = u;
-    try {
-      if (u?.key === 'orc_warg' && !u.orcSpearReady && runtime.hasLeg(runtime.cityForSide(u.side), 'orc_warg_instinct')) opts = {
-        ...opts,
-        mult: (opts.mult || 1) * O.critMult(runtime.cityForSide(u.side))
-      };
-      return oldAttack(u, t, opts);
-    } finally {
-      source = previous;
-    }
+  runtime.attackUnit = function(u,t,opts={}) {
+    const previous=source;source=u;
+    try{return oldAttack(u,t,opts);}finally{source=previous;}
   };
   const oldStructure = runtime.attackStructure;
   runtime.attackStructure = function (u, s) {
@@ -212,7 +203,7 @@ export function initializeFactionsOrcSupport(runtime) {
     if (!defs[type]) return oldDetails(c, type);
     const lv = runtime.levelOf(c, type);
     if (lv >= 4) return 'Elérte a legmagasabb szintet.';
-    if (type === 'orc_slave') return lv === 3 ? 'Válassz: Kényszermunka vagy Kíméletlen hajcsárok.' : `Minden Rabszolgatábor L${lv + 1} lesz. A korábbi ölésekre is járó Fa- és Kőhozam: +${runtime.v4LevelValue(lv, [.1, .2, .4]).toFixed(1)} → +${runtime.v4LevelValue(lv + 1, [.1, .2, .4]).toFixed(1)} /mp minden 20 ölés után.`;
+    if (type === 'orc_slave') return lv === 3 ? 'Válassz: Kényszermunka vagy Kíméletlen hajcsárok.' : `Minden Rabszolgatábor L${lv + 1} lesz. A korábbi ölésekre is járó Fa- és Kőhozam: +${runtime.v4LevelValue(lv, [.1, .2, .4]).toFixed(1)} → +${runtime.v4LevelValue(lv + 1, [.1, .2, .4]).toFixed(1)} /mp minden 10 ölés után.`;
     return `Minden ${runtime.BUILDINGS[type].name} L${lv + 1} lesz. ${type === 'orc_altar' ? 'Áldozati küszöb' : 'Legendás jutalomhoz szükséges halálpont'}: ${runtime.v4LevelValue(lv, thresholds[type])} → ${runtime.v4LevelValue(lv + 1, thresholds[type])}.`;
   };
   const oldRows = runtime.buildingEffectRows;
@@ -221,8 +212,8 @@ export function initializeFactionsOrcSupport(runtime) {
       d = c.orcSupport || {};
     if (b.type === 'orc_altar') rows.push(['Áldozatok', `${d.altarProgress || 0} / ${threshold(b)}`], ['Életlopás', Math.max(0, (d.lifestealUntil || 0) - runtime.state.time) > 0 ? `+25% · ${Math.max(0, d.lifestealUntil - runtime.state.time).toFixed(1)} mp` : 'Inaktív']);
     if (b.type === 'orc_totem') rows.push(['Halálpontok', `${d.totemProgress || 0} / ${threshold(b)}`], ['Függő legendás jutalom', String(d.totemRewards || 0)]);
-    if (b.type === 'orc_slave') rows.push(['Ellenséges ölések', String(d.slaveKills || 0)], ['Termelés', `+${(Math.floor((d.slaveKills || 0) / 20) * runtime.v4LevelValue(b.level, [.1, .2, .4])).toFixed(1)} Fa és Kő/mp (globális bónusz előtt)`]);
-    if (b.type === 'orc_slave' && runtime.hasBranch(c, 'orc_slave', 'forced_labor')) rows.push(['Élelem', `+${(Math.floor((d.slaveKills || 0) / 20) * .2).toFixed(1)} /mp (globális bónusz előtt)`]);
+    if (b.type === 'orc_slave') rows.push(['Ellenséges ölések', String(d.slaveKills || 0)], ['Termelés', `+${(Math.floor((d.slaveKills || 0) / 10) * runtime.v4LevelValue(b.level, [.1, .2, .4])).toFixed(1)} Fa és Kő/mp (globális bónusz előtt)`]);
+    if (b.type === 'orc_slave' && runtime.hasBranch(c, 'orc_slave', 'forced_labor')) rows.push(['Élelem', `+${(Math.floor((d.slaveKills || 0) / 10) * .2).toFixed(1)} /mp (globális bónusz előtt)`]);
     return rows;
   };
   const oldFind = runtime.findCell;

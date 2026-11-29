@@ -235,8 +235,9 @@ export function initializeUndeadCombat(R) {
           );
       }
     }
-    const beforeHp = target.hp, actual=damage(target, amount, type);
+    const beforeHp = target.hp, beforeShields=(target.shield||0)+(target.tempShield||0), actual=damage(target, amount, type);
     halfPoison(target,beforeHp);
+    if(hostile&&!target.orcLastEvaded&&(actual>0||(target.shield||0)+(target.tempShield||0)<beforeShields))R.orcAfterSuccessfulHit?.(source,target,ctx);
     if(hostile&&amount>0&&(ctx?.attack||ctx?.kind==='beam')){
       const O=window.__ROADLORDS_ORCS__;
       if(source.key==='und_necromancer'&&leg(source,'necro_leg_cursed_blast')&&ctx.attack)O.applyCurse(target,'curse',PATCH.curseDuration);

@@ -6,7 +6,7 @@ export function incomingDamageEstimate(R, u, t, opts = {}) {
   if (u.blessingTime > 0) damage *= 2;
   if (u.firstHitsRemaining > 0 && !u.permanentTavern) damage *= u.firstMult || 1;
   if (u.spearVolleyReady) damage *= 3.5;
-  if (u.orcSpearReady) damage *= 2;
+  if (u.orcSpearReady&&R.hasBranch(c,'orc_warg','spear_rain')) damage *= 2;
   if (R.hasLeg(c, 'melee_doctrine')) damage *= u.tags.includes('melee') ? 2 : 0;
   damage *= R.longbowMult(u, t.lane);
   if (R.orcCursePower) damage *= (1 - .25 * R.orcCursePower(u, 'curse')) * (1 + .25 * R.orcCursePower(t, 'curse'));
@@ -25,9 +25,7 @@ export function attackSourceCanResolve(R, u) {
 export function installTargetBudget(R) {
   R.roadTargetCovered = (u, t) => {
     if (!u.tags.includes('ranged') || u.key === 'und_lich') return false;
-    // A taunting warrior must retain its explicit gameplay priority.
-    if (t.key === 'orc_warrior' && R.hasBranch(R.cityForSide(t.side), 'orc_war', 'meat_shield')) return false;
-    return (t.roadIncomingDamage || 0) >= Math.max(0, t.hp) + Math.max(0, t.shield || 0) + Math.max(0, t.tempShield || 0);
+    return (t.roadIncomingDamage || 0) >= Math.max(0, t.hp-(R.unitDeathFloor?.(t)||0)) + Math.max(0, t.shield || 0) + Math.max(0, t.tempShield || 0);
   };
   R.roadReleaseReservation = p => {
     if (!p.reserved) return;

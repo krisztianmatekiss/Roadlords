@@ -124,7 +124,7 @@ export function initializeFactionsOrcFoundation(runtime) {
     runtime.PICK_UNIT_IMAGES[key + '_dmg'] = key;
   }
   common('orc_bleed', 'Vérző sebek', 'A Harcosok találatai +1 Vérzést okoznak.', c => available(c, 'orc_warrior'));
-  common('orc_leech', 'Vérivás', 'Dühöngő: +5 százalékpont életlopás.', c => available(c, 'orc_berserker'));
+  common('orc_leech', 'Vérivás', 'Dühöngő: +4 százalékpont életlopás.', c => available(c, 'orc_berserker'));
   common('orc_double', 'Kettős parittya', 'Goblin: +5 százalékpont esély egy második, teljes erejű találatra. Legfeljebb 100%.', c => available(c, 'orc_goblin') && runtime.countNormal(c, 'orc_double') < 20);
   for (const r of runtime.RES) common('orc_' + r, runtime.RESOURCE_NAMES[r] + ' · Termelés', '+20% ' + runtime.RESOURCE_NAMES[r] + '-termelés. A felvételek bónuszai összeadódnak.');
   common('orc_as', 'Ork harci tempó', 'Minden ork egység +5% támadási sebesség.');
@@ -209,9 +209,11 @@ export function initializeFactionsOrcFoundation(runtime) {
     if (!orcKey(e.key)) return s;
     const hp = 1 + .1 * runtime.countNormal(c, e.key + '_hp') + .05 * runtime.countNormal(c, 'orc_hp'),
       dmg = 1 + .1 * runtime.countNormal(c, e.key + '_dmg');
+    if(e.key==='orc_warrior'&&runtime.hasBranch(c,'orc_war','blood_brothers'))s.hp=s.hp/ORC_BALANCE.warriorHp*(ORC_BALANCE.warriorHp+200);
     s.hp *= hp;
     s.dmg *= dmg;
     s.buildingDamage *= dmg;
+    if(e.key==='orc_warrior'&&runtime.hasBranch(c,'orc_war','meat_shield')){s.dmg*=1.5;s.buildingDamage*=1.5;s.speed*=1.5;}
     s.cooldown /= 1 + .05 * runtime.countNormal(c, 'orc_as');
     if (e.key === 'orc_goblin' && runtime.hasLeg(c, 'orc_gob_bow')) {
       s.dmg *= ORC_BALANCE.goblinBowDamageMultiplier;
@@ -255,7 +257,7 @@ export function initializeFactionsOrcFoundation(runtime) {
       }
     }
     if (u.key === 'orc_berserker') {
-      const missing = 1 - Math.max(0, u.hp) / u.maxHp;
+      const missing = 1 - u.hp / u.maxHp;
       u.cooldownTime = u.baseCooldownTime / (1 + Math.floor(missing * 50 + 1e-8) / 100);
     }
   };
@@ -274,14 +276,14 @@ export function initializeFactionsOrcFoundation(runtime) {
       if (u.key === 'orc_goblin') runtime.addProjectile(u, t, runtime.hasLeg(c, 'orc_gob_bow') ? 'arrow' : 'rock');else runtime.addMeleeFx(u, t, 'slash');
       const actual = runtime.damageUnit(t, runtime.attackBaseDamage(u, t, mult), u.damageType);
       if (u.key === 'orc_warrior' && runtime.countNormal(c, 'orc_bleed') && t.alive && !t.orcLastEvaded) t.orcBleed = (t.orcBleed || 0) + runtime.countNormal(c, 'orc_bleed');
-      if (u.key === 'orc_berserker' && !u.orcDeathDefiance && runtime.countNormal(c, 'orc_leech')) window.__ROADLORDS_ORCS__.lifeSteal ? window.__ROADLORDS_ORCS__.lifeSteal(u, actual * (.05 * runtime.countNormal(c, 'orc_leech'))) : u.hp = Math.min(u.maxHp, u.hp + actual * (.05 * runtime.countNormal(c, 'orc_leech')));
+      if (u.key === 'orc_berserker' && !u.orcDeathDefiance && runtime.countNormal(c, 'orc_leech')) window.__ROADLORDS_ORCS__.lifeSteal ? window.__ROADLORDS_ORCS__.lifeSteal(u, actual * (.04 * runtime.countNormal(c, 'orc_leech'))) : u.hp = Math.min(u.maxHp, u.hp + actual * (.04 * runtime.countNormal(c, 'orc_leech')));
     }
     if (bloodbath) {
       const v = runtime.state.units.filter(v => v.alive && v.side !== u.side && v !== t && runtime.roadDistance(v, u) <= u.range).sort((a, b) => runtime.roadDistance(a, u) - runtime.roadDistance(b, u))[0];
       if (v) {
         runtime.addMeleeFx(u, v, 'slash');
         const actual = runtime.damageUnit(v, runtime.attackBaseDamage(u, v, mult * .5), u.damageType);
-        if (!u.orcDeathDefiance && runtime.countNormal(c, 'orc_leech')) window.__ROADLORDS_ORCS__.lifeSteal ? window.__ROADLORDS_ORCS__.lifeSteal(u, actual * (.05 * runtime.countNormal(c, 'orc_leech'))) : u.hp = Math.min(u.maxHp, u.hp + actual * (.05 * runtime.countNormal(c, 'orc_leech')));
+        if (!u.orcDeathDefiance && runtime.countNormal(c, 'orc_leech')) window.__ROADLORDS_ORCS__.lifeSteal ? window.__ROADLORDS_ORCS__.lifeSteal(u, actual * (.04 * runtime.countNormal(c, 'orc_leech'))) : u.hp = Math.min(u.maxHp, u.hp + actual * (.04 * runtime.countNormal(c, 'orc_leech')));
       }
     }
     runtime.afterFirstAttack(u);
@@ -296,7 +298,7 @@ export function initializeFactionsOrcFoundation(runtime) {
     if (runtime.hasLeg(c, 'orc_bers_rage')) u.damage *= 1 + (1 - u.hp / u.maxHp);
     try {
       const out = oldStructure(u, s);
-      if (u.alive && !u.orcDeathDefiance && runtime.countNormal(c, 'orc_leech')) window.__ROADLORDS_ORCS__.lifeSteal(u, Math.max(0, before - Math.max(0, target.hp)) * (.05 * runtime.countNormal(c, 'orc_leech')));
+      if (u.alive && !u.orcDeathDefiance && runtime.countNormal(c, 'orc_leech')) window.__ROADLORDS_ORCS__.lifeSteal(u, Math.max(0, before - Math.max(0, target.hp)) * (.04 * runtime.countNormal(c, 'orc_leech')));
       return out;
     } finally {
       u.damage = dmg;

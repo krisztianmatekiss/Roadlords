@@ -30,7 +30,7 @@ export function initializeFactionRedesign(R) {
   };
   only('orc_overseer','ruthless','Csúszkával állítható: −40–80% képzési idő, 80–25% induló HP.');
   only('orc_arena','veteran_army','A szomszédos termelők 60% eséllyel elit egységeket képeznek.');
-  only('orc_slave','forced_labor','Minden 20 legyőzött ellenség után +0,4 fa, +0,4 kő és +0,2 élelem/mp.');
+  only('orc_slave','forced_labor','Minden 10 legyőzött ellenség után +0,4 fa, +0,4 kő és +0,2 élelem/mp.');
   only('orc_raider','monsters','20% eséllyel ingyenes erősítés érkezik. Az erősítés 8% eséllyel Troll.');
   const command=window.__ROADLORDS_ORCS__.keepBranches.find(b=>b.id==='orc_command');
   command.description='Kétszeres főváros-HP és helyőrségi kapacitás. A kapuhoz kötött bónuszok mindig aktívak.';

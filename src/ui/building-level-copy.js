@@ -29,7 +29,7 @@ export function initializeUiBuildingLevelCopy(runtime) {
     orc_overseer: '1. szint: −20% képzési idő a szomszédos táborokban; egységeik 80% HP-val indulnak. Több tábor bónusza nem adódik össze.',
     orc_altar: '1. szint: 100 áldozati pont után 12 másodpercig 25% életlopás a seregnek. A szomszédos táborok egységeit áldozza fel; Troll: 4 pont.',
     orc_totem: '1. szint: 500 halálpont után 1 legendás választás, legfeljebb 4 lapból. Saját elesett és feláldozott egységek: 1 pont; Troll: 4 pont.',
-    orc_slave: '1. szint: minden 20 legyőzött ellenség után tartósan +0,1 fa és +0,1 kő/mp. Fejlesztéskor a korábbi ölések is számítanak.',
+    orc_slave: '1. szint: minden 10 legyőzött ellenség után tartósan +0,1 fa és +0,1 kő/mp. Fejlesztéskor a korábbi ölések is számítanak.',
     orc_raider: '1. szint: nyitott kapunál minden elkészült katona 5% eséllyel ingyen Ork Harcost hív. Az erősítés nem hív további erősítést.',
     orc_tunnel: '1. szint: 1 mezős hatótáv. Az érintett táborok egységei a legelőrébb álló saját toronynál jelennek meg, zárt kapunál is. A sereglimit érvényes; torony nélkül normál útvonal.'
   };

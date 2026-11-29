@@ -26,7 +26,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     }
     reset('orc');R.P.legends.add('orc_warg_all_spears');let w=unit(R.P,'orc_warg'),t=unit(R.E,'swordsman',4150);w.cooldown=0;R.orcBeforeCombat13(w,[t]);const first=w.roadAttack?.orcSpear;impact();w.cooldown=0;R.orcBeforeCombat13(w,[t]);out.range=first&&w.roadAttack?.orcSpear&&w.orcWargAttackCount===2;impact();
     // Free hunt attacks retain their own effect and do not consume the next regular attack.
-    reset('orc');R.P.legends.add('orc_warg_hunt');w=unit(R.P,'orc_warg');t=unit(R.E,'swordsman',4010);t.hp=1;const next=unit(R.E,'swordsman',4020);next.hp=next.maxHp=10000;R.attackUnit(w,t);impact();out.hunt={count:w.orcWargAttackCount,damage:10000-next.hp};
+    reset('orc');R.P.legends.add('orc_warg_hunt');w=unit(R.P,'orc_warg');t=unit(R.E,'swordsman',4010);t.hp=1;const next=unit(R.E,'swordsman',4020);next.hp=next.maxHp=10000;R.attackUnit(w,t);impact();if(w.roadPending||R.orcTryHuntThrow(w))impact();out.hunt={count:w.orcWargAttackCount,damage:10000-next.hp};
     reset('orc');w=unit(R.P,'orc_warg');const tower=R.towers.find(t=>t.side==='enemy');tower.alive=true;w.lane=tower.lane-10;w.offset=tower.lateral||0;R.roadReindex();const hp=tower.hp;R.attackStructure(w,tower);out.structure={count:w.orcWargAttackCount,spear:w.roadAttack?.orcSpear,early:tower.hp===hp};impact();out.structure.damage=hp-tower.hp;
     out.summons=[];
     for(const quick of [false,true]){
@@ -44,9 +44,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    return out;
   });report.logic=result;
   check('Knight damage is 24; Skeleton Archer deals 3 at unchanged 26 metres',result.base.knight===24&&result.base.skeleton===3&&result.base.range===260,result.base);
-  check('Warg throws on attacks 1, 4, 8 and 12, with no early or repeated impact',result.cadences[0].every((s,i)=>s.spear===[0,3,7,11].includes(i)&&s.count===i+1&&s.early&&s.once&&s.damage===(s.spear?60:30)),result.cadences[0]);
-  check('The legendary makes every attack a throw and reacquires distant targets',result.range&&result.cadences[1].every(s=>s.spear&&s.damage===60&&s.early&&s.once),result.cadences[1]);
-  check('Free hunt reactions preserve damage and do not advance regular cadence',result.hunt.count===1&&result.hunt.damage===60,result.hunt);
+  check('Warg throws on attacks 1, 4, 8 and 12, with no early or repeated impact',result.cadences[0].every((s,i)=>s.spear===[0,3,7,11].includes(i)&&s.count===i+1&&s.early&&s.once&&s.damage===30),result.cadences[0]);
+  check('The legendary makes every attack a throw and reacquires distant targets',result.range&&result.cadences[1].every(s=>s.spear&&s.damage===30&&s.early&&s.once),result.cadences[1]);
+  check('Free hunt reactions preserve damage and do not advance regular cadence',result.hunt.count===1&&result.hunt.damage===30,result.hunt);
   check('Building attacks share the cadence and wait for their actual impact',result.structure.count===1&&result.structure.spear&&result.structure.early&&result.structure.damage>0,result.structure);
   check('Necromancer summons after exactly 20 / 10 seconds without changing count, lifetime or army slots',result.summons.every(s=>s.before===0&&s.count===3&&s.lifetime),result.summons);
   check('Both unit legends unlock only at the corresponding producer L4',result.unlocks.every(u=>!u.before&&u.after),result.unlocks);

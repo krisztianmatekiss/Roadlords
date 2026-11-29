@@ -5,7 +5,7 @@ export function installAiBattleAwareness(R) {
   const cache=new WeakMap(),health=new WeakMap();
   const distance=(side,lane)=>side==='player'?lane:R.PATH_LENGTH-lane;
   const strength=u=>{
-    const base=R.UNITS[u.key]||{},hp=Math.max(0,u.hp??base.hp??100)+(u.shield||0)+(u.tempShield||0);
+    const base=R.UNITS[u.key]||{},hp=Math.max(0,(u.hp??base.hp??100)-(R.unitDeathFloor?.(u)||0))+(u.shield||0)+(u.tempShield||0);
     let dps=(u.damage??base.damage??10)/Math.max(.2,u.cooldownTime??base.cooldown??1);
     if(u.key==='und_necromancer')dps+=12;
     if(u.key==='und_lich')dps*=10;

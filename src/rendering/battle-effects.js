@@ -39,7 +39,7 @@ export function drawMagicShot(g, kind, scale, clock) {
 export function installBattleEffects(R) {
   const fx={impacts:[],head:0,seen:new Map(),clock:0,queue:[],queueCount:0,collect:false},poisonMultipliers=new Map();
   R.roadEffects=fx;
-  R.unitPoisonDamage=u=>R.MP.enabled&&R.MP.role==='guest'?Math.max(0,Math.min((u.hp||0)-1,u.syncedPoisonDamage||0)):forecastPoisonDamage(R,u,fx.collect?poisonMultipliers:null);
+  R.unitPoisonDamage=u=>R.MP.enabled&&R.MP.role==='guest'?Math.max(0,Math.min((u.hp||0)-(u.orcHpFloor||0)-1,u.syncedPoisonDamage||0)):forecastPoisonDamage(R,u,fx.collect?poisonMultipliers:null);
   R.roadBeginUnitEffects=()=>{fx.queueCount=0;fx.collect=true;poisonMultipliers.clear();};
   R.roadFlushUnitEffects=()=>{
     fx.collect=false;drawStatusBatch(R.ctx,fx.queue,fx.queueCount);

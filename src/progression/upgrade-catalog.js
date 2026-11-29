@@ -27,6 +27,7 @@ export function installUpgradeCatalog(R) {
     return total;
   };
   R.upgradeCatalog = { definition, option, owned, count, editions: upgradeEditions, rarities: UPGRADE_RARITIES, requirements };
+  R.upgradeCatalog.isUnique=(id,kind)=>{const d=definition(id,kind);return !!d&&(!!d.once || kind==='legendary'&&!d?.repeatable&&!['sword_execute','magic_order','tavern_chain','strategic_superiority'].includes(id));};
   const grouped = c => {
     const result=new Map(),order=Object.keys(UPGRADE_RARITIES);
     for(const {option:o,count:n} of owned(c)){

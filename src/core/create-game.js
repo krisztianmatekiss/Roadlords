@@ -1,3 +1,4 @@
+import { installOrcPatch } from '../factions/orc-patch.js';
 import { installUndeadFactionPatch } from '../factions/undead/faction-patch.js';
 import { installUnitCombatUpdate } from '../combat/unit-update.js';
 import { installUpgradeCatalog } from '../progression/upgrade-catalog.js';
@@ -310,6 +311,7 @@ export function createGame() {
   installArmyCapacity(runtime);
   installUnitCombatUpdate(runtime);
   installUndeadFactionPatch(runtime);
+  installOrcPatch(runtime);
   installUpgradeCatalog(runtime);
   installSharedAiPlanner(runtime);
   return runtime;

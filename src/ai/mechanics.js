@@ -27,6 +27,10 @@ export const BUILDING_MECHANICS = {
 // These are AI valuation weights, never combat/balance changes. Stat buffs are
 // measured by the evaluator and must not be counted a second time here.
 const GROUPS = [
+  [['orc_bers_abyss','orc_last_stand'], .35, ['survival','attack']],
+  [['orc_kill_glory'], .3, ['kills','attack']],
+  [['orc_opening_bleed'], .35, ['bleed','attack']],
+  [['orc_warrior_vitality'], .3, ['survival','attack']],
   [['chain_spawn', 'every10', 'factory_network', 'mobilization', 'und_twin_training'], .22, ['training']],
   [['sword_execute', 'sword_whirlwind', 'spear_pierce', 'mage_triple', 'double_assault'], .35, ['attack']],
   [['phalanx', 'spear_brace', 'mage_ward', 'archer_close_combat', 'knight_dismount'], .28, ['survival']],
@@ -41,7 +45,7 @@ const GROUPS = [
   [['orc_gob_bow', 'orc_volley', 'orc_warg_instinct', 'orc_predator', 'orc_warg_hunt'], .30, ['attack']],
   [['orc_curse_spread'], .32, ['curse']],
   [['orc_siege_shield', 'orc_trojan', 'orc_glutton'], .30, ['siege']],
-  [['orc_horde_heart', 'orc_transfusion'], .22, ['death']],
+  [['orc_horde_heart'], .22, ['death']],
   [['orc_veteran_kills', 'orc_skip_power'], .26, ['elite']],
   [['orc_siege_loot', 'orc_ancient_deposits', 'orc_united_huts', 'orc_crowded_huts', 'orc_revenge'], .18, ['economy']],
   [['skeleton_leg_guard'], .30, ['survival']],
@@ -88,10 +92,10 @@ const GROUPS = [
 ];
 const REQUIREMENTS = {
   orc_bers_blood:['bleed'],orc_gob_blood:['bleed'],orc_cursed_damage:['curse'],orc_curse_spread:['curse'],
-  orc_warg_instinct:['spear_crit'],orc_transfusion:['lifesteal'],
+  orc_warg_instinct:['spear_crit'],
   und_fast_poison:['poison'],und_wandering_plague:['poison'],zombie_leg_poisoned_hunt:['poison'],
 };
-const MEASURED=new Set(['orc_gob_bow','orc_warg_hunt','orc_warg_all_spears','necro_leg_quickening']);
+const MEASURED=new Set(['orc_warrior_vitality','orc_gob_bow','orc_warg_hunt','orc_warg_all_spears','necro_leg_quickening']);
 const BLEED_CARDS=new Set(['orc_bleed','orc_gob_blood','orc_bers_blood']);
 export const CONDITIONAL_EFFECTS = Object.fromEntries(GROUPS.flatMap(([ids, weight, features]) =>
   ids.map(id => [id, { weight, features:BLEED_CARDS.has(id)?[...features,'bleed']:features,requires:REQUIREMENTS[id]||[],measured:MEASURED.has(id) }])));

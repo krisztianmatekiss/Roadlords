@@ -14,6 +14,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   const retiredOrc={...D.newCampaignRun('orc',42,catalog.orc.basics),stage:1,status:'reward',permanent:[{id:'orc_transfusion',kind:'legendary',count:1}],loot:{unlocked:['keep',...catalog.orc.basics],cards:[{id:'orc_transfusion',kind:'legendary',count:1}]}};
   const migratedOrc=D.readCampaignRun(JSON.stringify(retiredOrc),catalog);
   check('Retired transfusion migrates without losing an Orc campaign or pending reward',migratedOrc?.permanent[0].id==='orc_last_stand'&&migratedOrc.loot.cards[0].id==='orc_last_stand');
+  const olderOrc=D.readCampaignRun(JSON.stringify({schema:2,race:'orc',seed:42,stage:1,status:'ready',relics:['orc_transfusion'],results:[]}),catalog);
+  check('Version-two Orc campaigns also replace retired transfusion before validating rewards',olderOrc?.permanent[0].id==='orc_last_stand');
   const corrupt=['{',JSON.stringify({...valid,stage:5}),JSON.stringify({...valid,race:'unknown'}),JSON.stringify({...valid,starters:{keep:{level:1,branch:null}}}),JSON.stringify({...valid,starters:{...valid.starters,keep:{level:4,branch:'wrong'}}}),JSON.stringify({...valid,stage:1,permanent:[{id:'und_first_guard',kind:'legendary',count:1}]}),JSON.stringify({...valid,status:'reward',loot:{unlocked:['keep'],cards:[{id:'all_damage',kind:'normal',rarity:'bad',count:3}]}}),JSON.stringify({...valid,status:'reward',loot:null})];
   check('Malformed, foreign-card, missing-starter and invalid L4/rarity checkpoints are rejected',corrupt.every(raw=>D.readCampaignRun(raw,catalog)===null));
   for(const race of D.CAMPAIGN_RACES){

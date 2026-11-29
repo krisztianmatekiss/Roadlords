@@ -16,7 +16,7 @@ const OLD_REPLACEMENTS={
   orc:['orc_momentum','orc_revenge','orc_siege_loot','orc_skip_power','orc_last_stand','orc_veteran_kills','orc_veteran_kills','orc_siege_loot'],
   undead:['und_elite_birth','gen_soul_frugal','und_twin_training','und_death_chain','und_soul_might','und_first_guard','und_fast_poison','und_raise_enemy'],
 };
-const RETIRED_REWARDS={campaign_supplies:'full_garrison_economy',campaign_blueprints:'wide_choice',campaign_pathfinder:'strategic_superiority',orc_war_banner:'orc_veteran_kills',orc_wandering_camp:'orc_siege_loot'};
+const RETIRED_REWARDS={orc_transfusion:'orc_last_stand',campaign_supplies:'full_garrison_economy',campaign_blueprints:'wide_choice',campaign_pathfinder:'strategic_superiority',orc_war_banner:'orc_veteran_kills',orc_wandering_camp:'orc_siege_loot'};
 
 export const CAMPAIGN_PROFILES = {
   human: [

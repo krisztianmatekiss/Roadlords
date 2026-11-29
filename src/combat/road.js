@@ -1,6 +1,7 @@
 import { installRoadMovement } from './movement.js';
 import { shotKind } from '../rendering/battle-effects.js';
 import { incomingDamageEstimate, installTargetBudget } from './target-budget.js';
+import { roadTowerRadius } from './frontiers.js';
 export function register(runtime) {
   installTargetBudget(runtime);
   runtime.roadFlyingShots = function* () {
@@ -16,7 +17,7 @@ export function register(runtime) {
   runtime.roadDistance = function roadDistance(a, b) {
     // The capital is a wall spanning the road, rather than a point at its gate.
     if (a.capital || b.capital) return Math.abs(a.lane - b.lane);
-    return Math.hypot(a.lane - b.lane, (a.offset ?? a.lateral ?? 0) - (b.offset ?? b.lateral ?? 0));
+    return Math.max(0,Math.hypot(a.lane - b.lane, (a.offset ?? a.lateral ?? 0) - (b.offset ?? b.lateral ?? 0))-roadTowerRadius(a)-roadTowerRadius(b));
   };
   runtime.roadReindex = function roadReindex() {
     for (const bucket of runtime.ROAD.grid.values()) {

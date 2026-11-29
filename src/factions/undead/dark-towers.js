@@ -23,6 +23,17 @@ export function installDarkTowers(R, withSource) {
       for (let tick = 0; tick < ticks; tick++) for (const b of towers) {
         if (b.inactive) continue;
         b.undTowerBeams = b.undTowerBeams.filter(beam => valid(byId.get(beam.id)));
+        if(R.countNormal(c,'und_tower_ranged_priority')){
+          const held=new Map(b.undTowerBeams.map(beam=>[beam.id,beam])),picked=new Set(),next=[];
+          const ranged=u=>u.tags.includes('ranged');
+          const take=u=>{if(next.length<b.level&&!picked.has(u.id)){picked.add(u.id);next.push(held.get(u.id)||{id:u.id,age:0});}};
+          // Preserve charged ranged beams; newly selected targets start at 1/s.
+          for(const beam of b.undTowerBeams){const u=byId.get(beam.id);if(ranged(u))take(u);}
+          for(const u of targets)if(ranged(u))take(u);
+          for(const beam of b.undTowerBeams)take(byId.get(beam.id));
+          for(const u of targets)take(u);
+          b.undTowerBeams=next;
+        }
         const linked = new Set(b.undTowerBeams.map(beam => beam.id));
         for (const u of targets) {
           if (b.undTowerBeams.length >= b.level) break;

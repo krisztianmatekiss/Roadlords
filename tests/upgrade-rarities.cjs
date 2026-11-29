@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    const reset=race=>{R.roadResetCity(R.P,race);R.P.legends=new Set();R.P.normal={};R.P.normalRarities={};R.recomputeCity(R.P,false);return R.P;};
    const add=(type,level)=>{const b={id:'rarity-'+type,type,row:0,col:0,rotation:0,level,progress:0};R.P.buildings.push(b);R.P.levels[type]=level;return b;};
    out.canonical=R.LEGENDARY.every(def=>R.upgradeCopyPreview(R.P,{...def,kind:'legendary'}).description===catalog.definition(def.id,'legendary').description);
-   out.complete=R.NORMAL.length===88&&R.NORMAL.every(d=>Object.keys(catalog.editions(d.id)).length>0);
+   out.complete=R.NORMAL.length===89&&R.NORMAL.every(d=>Object.keys(catalog.editions(d.id)).length>0);
    out.upward=R.NORMAL.every(d=>{const keys=Object.keys(catalog.editions(d.id)),all=['common','uncommon','rare'];return keys.join()===all.slice(all.indexOf(keys[0])).join();});
    out.selective=Object.keys(catalog.editions('orc_lifesteal')).join()==='rare'&&Object.keys(catalog.editions('ghost_common_dodge')).join()==='common,uncommon,rare'&&Object.keys(catalog.editions('orc_bleed')).join()==='common,uncommon,rare';
    reset('human');add('barracks',1);
@@ -28,7 +28,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    for(const o of copies)R.applyChoice(R.P,o);
    out.mixed={hp:R.statsFor(R.P,{key:'orc_warrior'}).hp,before,strength:R.P.normal.orc_warrior_hp,count:catalog.count(R.P),owned:catalog.owned(R.P).map(x=>[x.option.rarity,x.count]),events:R.P.pickEvents?.map(e=>e.rarity)};
    const stats=R.mpStrategy(R.P),snap=R.mpRevive(R.mpCitySnapshot(R.P));
-   out.network=JSON.stringify(stats.normalRarities)===JSON.stringify(snap.normalRarities)&&catalog.count(snap)===3&&snap.normal.orc_warrior_hp===4.5&&R.gameRulesVersion===38;
+   out.network=JSON.stringify(stats.normalRarities)===JSON.stringify(snap.normalRarities)&&catalog.count(snap)===3&&snap.normal.orc_warrior_hp===4.5&&R.gameRulesVersion===39;
    R.renderRelics();out.deck=[...R.$$('#relicList [data-relic="orc_warrior_hp"]')].map(c=>({rarity:c.querySelector('.cardFace').dataset.upgradeRarity,count:c.querySelector('.relicOwnedCount').textContent}));
    R.P.rerolls=2;const options=copies.map((o,i)=>catalog.option(['orc_warrior_hp','orc_warrior_dmg','orc_warrior_hp'][i],o.rarity));
    R.state.choiceContext={source:'timer',tier:'common',subtype:null,opts:options,remaining:1};
@@ -81,7 +81,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    towers.forEach((t,i)=>t.alive=saved[i]);reset('undead');
    return out;
   });report.logic=logic;
-  check('All 88 upgrades extend upward through Rare without adding editions below their minimum',logic.complete&&logic.upward&&logic.selective&&logic.ghost.description.includes('+10 százalékpont'));
+  check('All 89 upgrades extend upward through Rare without adding editions below their minimum',logic.complete&&logic.upward&&logic.selective&&logic.ghost.description.includes('+10 százalékpont'));
   check('A real L1/L2/L3/L4 producer unlocks Common/Uncommon/Rare/unit relic respectively',JSON.stringify(logic.levels)===JSON.stringify([[true,false,false,false],[true,true,false,false],[true,true,true,false],[true,true,true,true]]));
   check('Mixed editions grant actual +10/+15/+20% HP while counting three acquired cards',logic.mixed.strength===4.5&&logic.mixed.count===3&&Math.abs(logic.mixed.hp/logic.mixed.before-1.45)<.01&&logic.mixed.owned.length===3);
   check('Deck variants, full snapshots, strategy messages and pick flights preserve rarity and real card counts',logic.network&&logic.deck.length===1&&logic.deck[0].count==='×3'&&logic.mixed.events.join()==='common,uncommon,rare');

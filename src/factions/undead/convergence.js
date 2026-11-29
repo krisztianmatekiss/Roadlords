@@ -42,7 +42,7 @@ export function initializeUndeadConvergence(R) {
         for(const u of R.state.units){
           if(!u.alive||u===dead||u.side!==dead.side)continue;
           const d=(u.lane-dead.lane)**2+((u.offset||0)-(dead.offset||0))**2;
-          if(d<distance||d===distance&&u.id<nearest.id){nearest=u;distance=d;}
+          if(d<=B.plagueRange*B.plagueRange&&(d<distance||d===distance&&u.id<nearest.id)){nearest=u;distance=d;}
         }
         dead.undPlagueTransferred=true;
         if(nearest){

@@ -61,6 +61,7 @@ const GROUPS = [
   [['und_rise_skeleton', 'und_rise_archer', 'und_raise_enemy'], .25, ['death', 'revive']],
   [['und_death_chain'], .45, ['death', 'kills']],
   [['und_army_leech', 'und_first_guard', 'und_ranged_adaptation'], .25, ['survival']],
+  [['und_tower_ranged_priority'], .18, ['territory','defense']],
   [['und_fast_poison', 'und_wandering_plague'], .40, ['poison']],
   [['und_grave_islands'], .25, ['poison', 'territory']],
   [['und_withered_foundations'], .25, ['territory', 'siege']],

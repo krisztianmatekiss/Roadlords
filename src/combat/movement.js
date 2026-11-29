@@ -1,17 +1,29 @@
 // Local steering uses the battle grid; no all-pairs pathfinding is needed.
+import { roadTowerRadius } from './frontiers.js';
 const gapFor = (a, b) => a.tags.includes('heavy') || b.tags.includes('heavy') || a.cat === 'cavalry' || b.cat === 'cavalry' ? 25 : 21;
 const anchored = (u, clock) => u.roadAttack && clock < u.roadAttack.launch + .09;
 
 export function installRoadMovement(R) {
-  R.roadAdvance = function advance(u, opponents, dt) {
+  R.roadClearTowerBases=u=>{
+    for(const t of R.towers){
+      if(!t.alive)continue;
+      const radius=roadTowerRadius(t),dx=u.lane-t.lane,dy=(u.offset||0)-(t.lateral||0);
+      if(Math.abs(dx)>=radius||Math.abs(dy)>=radius)continue;
+      const distance=Math.hypot(dx,dy);if(distance>=radius)continue;
+      const fallback=(u.side===t.side?1:-1)*(u.side==='player'?1:-1);
+      R.setBattleLane(u,t.lane+(distance>.001?dx/distance:fallback)*(radius+.01));
+      u.offset=R.clamp((t.lateral||0)+(distance>.001?dy/distance:0)*(radius+.01),-R.ROAD.half,R.ROAD.half);
+    }
+  };
+  R.roadAdvance = function advance(u, opponents, dt, structureTarget = null) {
     if (anchored(u, R.ROAD.clock) || u.stunTime > 0) return;
     const dir = u.side === 'player' ? 1 : -1;
     const speed = R.effectiveMoveSpeed(u, R.cityForSide(u.side));
-    let target = u.roadSeek;
+    let target = structureTarget ? null : u.roadSeek;
     const linked = u.key === 'und_lich' ? new Set((u.undBeams||[]).map(b=>b.id)) : null;
     const enemies=R.ROAD.counts[u.side==='player'?1:0];
     const firstArrival=!target&&u.roadSeekEnemies===0&&enemies>0;
-    if (firstArrival || target && (!target.alive || linked?.has(target.id) || !R.roadCanPursue(u, target)) || R.ROAD.clock >= (u.roadSeekAt || 0)) {
+    if (!structureTarget && (firstArrival || target && (!target.alive || linked?.has(target.id) || !R.roadCanPursue(u, target)) || R.ROAD.clock >= (u.roadSeekAt || 0))) {
       if (target?.alive) target.roadEngaged = Math.max(0, (target.roadEngaged || 0) - 1);
       target = null;
       let best = Infinity;
@@ -42,9 +54,17 @@ export function installRoadMovement(R) {
       aimX = target.lane - dir * Math.cos(angle) * stop;
       aimY = (target.offset || 0) + Math.sin(angle) * stop;
     } else {
-      const structure = R.targetStructure(u.side);
-      aimX = structure.lane;
-      aimY = structure.capital ? u.offset || 0 : Math.abs(structure.lane - u.lane) < 420 ? structure.lateral || 0 : u.roadHomeOffset ?? u.offset ?? 0;
+      const structure = structureTarget || R.targetStructure(u.side);
+      if(!structure.capital&&Math.abs(structure.lane-u.lane)<u.range+420){
+        const reach=roadTowerRadius(structure)+Math.max(21,u.range*(u.tags.includes('ranged')?.86:.78));
+        // Stable personal contact points along the front arc, on either team.
+        const angle=((u.id*.6180339887498949)%1-.5)*2.2;
+        aimX=structure.lane-dir*Math.cos(angle)*reach;
+        aimY=R.clamp((structure.lateral||0)+Math.sin(angle)*reach,-R.ROAD.half+12,R.ROAD.half-12);
+      }else{
+        aimX = structure.lane;
+        aimY = structure.capital ? u.offset || 0 : u.roadHomeOffset ?? u.offset ?? 0;
+      }
     }
     let dx = aimX - u.lane, dy = aimY - (u.offset || 0);
     const distance = Math.hypot(dx, dy);
@@ -73,6 +93,19 @@ export function installRoadMovement(R) {
     if (obstacle > .05) {
       vx *= 1 - obstacle * .7;
       vy += u.roadDetour * obstacle * .9;
+    }
+    // Friendly towers are solid too. Steer around their bases rather than
+    // repeatedly walking into a clamp, or fighting under the tower artwork.
+    for(const t of R.towers){
+      if(!t.alive)continue;
+      const ox=t.lane-u.lane,oy=(t.lateral||0)-(u.offset||0),radius=roadTowerRadius(t);
+      if(Math.abs(ox)>radius+65||Math.abs(oy)>radius+65)continue;
+      const ahead=ox*vx+oy*vy,cross=oy*vx-ox*vy;
+      if(ahead<=0||ahead>radius+60||Math.abs(cross)>=radius+12)continue;
+      const pressure=(1-Math.abs(cross)/(radius+12))*Math.min(1,(radius+60-ahead)/60);
+      const side=Math.abs(cross)>1?-Math.sign(cross):u.roadDetour,oldX=vx,oldY=vy;
+      vx=oldX*(1-.8*pressure)-oldY*side*pressure*1.4;
+      vy=oldY*(1-.8*pressure)+oldX*side*pressure*1.4;
     }
     vx += repelX * .85; vy += repelY * .85;
     const magnitude = Math.hypot(vx, vy) || 1;

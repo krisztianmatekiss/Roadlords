@@ -150,7 +150,7 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
    R.orcBeforeCombat13(hunter,[prey],1/30);
    const predatorBlocked=!hunter.orcPredatorMoved&&hunter.lane===1982;
    R.state.units=R.state.units.filter(x=>x!==hunter&&x!==prey);R.P.legends.delete('orc_predator');R.P.race=savedRace;
-   first.hp=1;u.stunTime=0;u.lane=1980;u.offset=-57;
+   first.hp=1;u.stunTime=0;u.lane=1948;u.offset=-57;
    const offsetTowerInRange=Math.abs(R.roadDistance(u,first)-20)<1e-8;
    R.attackStructure(u,first);const a=u.roadAttack;
    if(!a)throw Error('Tower attack was not queued');

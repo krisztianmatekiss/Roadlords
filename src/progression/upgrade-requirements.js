@@ -21,6 +21,7 @@ const targetUnits = {
   orc_glutton:['orc_troll'], orc_last_rampage:['orc_troll'], und_grave_islands:['und_zombie'],
 };
 const targetBuildings = {
+  und_tower_ranged_priority:['und_dark_tower'],
   garden_chance:['und_garden_of_dead'], und_garden_colony:['und_garden_of_dead'], orc_wood:['orc_work'], orc_stone:['orc_work'], orc_food:['orc_hunt'],
   orc_ancient_deposits:['orc_work'], orc_united_huts:['orc_hut'], orc_crowded_huts:['orc_hut'],
   supply_hub:['warehouse'], campaign_feast:['tavern','rally'], house_militia:['house'],

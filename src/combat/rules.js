@@ -343,6 +343,7 @@ export function register(runtime) {
         if (sd <= u.range) {
           if (!structureSlots[u.side].has(u.id)) continue;
           if (sacred) continue;
+          if(!s.capital)runtime.roadAdvance(u,opps,dt,s);
           if (u.cooldown <= 0) {
             runtime.attackStructure(u, s);
             u.cooldown = u.cooldownTime;

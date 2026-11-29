@@ -45,6 +45,7 @@ export const UPGRADE_EDITIONS = Object.freeze({
   lich_leg_greedy: R, lich_common_growth: R, zombie_common_burst_radius: R,
   und_death_mend: R, und_home_march: C, und_siege_force: C,
   und_spawn_ward: HALF, und_territory: C,
+  und_tower_ranged_priority: R,
 });
 
 export function upgradeEditions(id) { return UPGRADE_EDITIONS[id] || C; }

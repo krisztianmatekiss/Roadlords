@@ -72,7 +72,7 @@ export function initializeUndeadUi(R) {
     const d = defs.get(o.id);
     if (!d) return preview(c, o);
     const n = o.kind === 'normal' ? R.countNormal(c, o.id) : R.undLegendStacks(c,o.id),
-      next = o.kind === 'normal' ? n + (R.normalOptionPower?.(o) || 1) : d.repeatable ? n + 1 : Math.min(1,n+1),
+      next = o.kind === 'normal' && !d.once ? n + (R.normalOptionPower?.(o) || 1) : d.repeatable ? n + 1 : Math.min(1,n+1),
       rows = [];
     const key = Object.keys(U).find((k) => U[k].name === d.scope);
     if (key && o.kind === 'normal' && /_(hp|damage)$/.test(o.id)) {
@@ -88,6 +88,7 @@ export function initializeUndeadUi(R) {
     }
     const fmt = (v) => v.toLocaleString('hu-HU', { maximumFractionDigits: 2 });
     const modifiers = {
+      und_tower_ranged_priority: ['Célpontválasztás', n => n ? 'Távolságiak először' : 'Alapértelmezett'],
       gen_soul_frugal: ['Fenntartás az eredeti értékhez képest', (n) => fmt(n ? 60 : 100) + '%'],
       gen_soul_abundance: ['Lélekbevétel', (n) => '+' + fmt(5 * n) + '%'],
       gen_graveyard_capacity: ['Plusz helyőrségi férőhely / Temető', (n) => '+' + n],
@@ -127,7 +128,7 @@ export function initializeUndeadUi(R) {
       rows,
       context: 'Az élőhalott frakció jelenlegi fejlesztéseivel.',
       stacking:
-        o.kind === 'normal' || d.repeatable
+        o.kind === 'normal' && !d.once || d.repeatable
           ? `Halmozható · felvéve: ${n} → ${next}.`
           : 'Egyszer választható.',
       specialization: '',

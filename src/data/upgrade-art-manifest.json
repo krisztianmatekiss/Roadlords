@@ -183,6 +183,14 @@
       "columns": 2,
       "rows": 1,
       "sha256": "c558e0467c39e77751c10bdd80669961eea6b129dee0abb68956f2089918cae3"
+    },
+    "undead-dark-tower-card": {
+      "file": "cards/undead/buildings/und_dark_tower.png",
+      "width": 1024,
+      "height": 1536,
+      "columns": 1,
+      "rows": 1,
+      "sha256": "1b90dc8243f52a4b60706d997900cf963515663e22dadffc1d5a74c3bc0422f1"
     }
   },
   "scenes": {
@@ -1615,6 +1623,16 @@
     "necro_leg_quickening": {
       "source": "unit-legends-483",
       "index": 1
+    },
+    "und_tower_ranged_priority": {
+      "source": "undead-dark-tower-card",
+      "index": 0,
+      "rect": [
+        60,
+        220,
+        904,
+        950
+      ]
     }
   }
 }

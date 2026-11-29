@@ -1,6 +1,8 @@
 // A live tower owns the whole cross-section of its road stage.
 // Enforce this below all movement abilities, including knockbacks and separation.
 const STANDOFF = 18;
+// A road tower has a solid base; melee reach starts at its edge.
+export const roadTowerRadius = entity => entity?.tier && !entity.capital ? 32 : 0;
 export function installTowerFrontiers(R) {
   const capitals = {
     player: {capital:true,side:'enemy',lane:R.PATH_LENGTH},
@@ -25,7 +27,9 @@ export function installTowerFrontiers(R) {
   R.roadLimitLane = function limit(u, lane) {
     const target = R.targetStructure(u.side);
     if (target.capital) return lane;
-    return u.side === 'player' ? Math.min(lane,target.lane-STANDOFF) : Math.max(lane,target.lane+STANDOFF);
+    const dy=Math.abs((u.offset||0)-(target.lateral||0)),radius=roadTowerRadius(target);
+    const margin=Math.max(STANDOFF,dy<radius?Math.sqrt(radius*radius-dy*dy):0);
+    return u.side === 'player' ? Math.min(lane,target.lane-margin) : Math.max(lane,target.lane+margin);
   };
   R.roadCanPursue = function reachable(u, target) {
     const structure = R.targetStructure(u.side);

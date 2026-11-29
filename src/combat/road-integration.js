@@ -159,10 +159,14 @@ export function initializeCombatRoadIntegration(runtime) {
     runtime.roadReindex();
     let idleMelee = 0;
     for (const u of runtime.state.units) {
+      // Separation can change lateral position after the previous lane clamp.
+      runtime.setBattleLane(u,u.lane);
+      runtime.roadClearTowerBases(u);
       const distance = Math.hypot(u.lane - u.roadPrev, (u.offset || 0) - u.roadPrevOffset);
       u.roadMoving = distance > .08;
       // Facing follows actual travel, rather than an old navigation target.
-      if (Math.abs(u.lane-u.roadPrev)>.08) u.roadFace=Math.sign(u.lane-u.roadPrev);
+      if(u.roadAttack&&runtime.ROAD.clock<u.roadAttack.end)u.roadFace=u.roadAttack.to>=u.lane?1:-1;
+      else if (Math.abs(u.lane-u.roadPrev)>.08) u.roadFace=Math.sign(u.lane-u.roadPrev);
       u.roadWalk = (u.roadWalk || 0) + distance * .17;
       u.roadTravel = (u.roadTravel || 0) + distance;
       const engaged = u.roadAim?.alive && runtime.roadDistance(u, u.roadAim) <= u.range + 1;

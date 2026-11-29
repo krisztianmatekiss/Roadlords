@@ -7,7 +7,7 @@ export function installOrcPatch(R){
   for(let i=R.LEGENDARY.length-1;i>=0;i--)if(R.LEGENDARY[i].id==='orc_transfusion')R.LEGENDARY.splice(i,1);
   for(const d of ORC_PATCH_LEGENDS){
     const key=d.scope==='Dühöngő'?'orc_berserker':d.scope==='Ork Harcos'?'orc_warrior':null;
-    R.LEGENDARY.push({...d,eligible:c=>orc(c)&&(key?R.unitAvailable(c,key):R.hasSpawner(c))});
+    R.LEGENDARY.push({...d,eligible:c=>orc(c)&&(key?R.unitAvailable(c,key):R.hasSpawner(c))&&(d.id!=='orc_kill_glory'||orcLegendStacks(c,d.id)<100)});
     if(key)R.PICK_UNIT_IMAGES[d.id]=key;
   }
   const repeated=new Set(ORC_PATCH_LEGENDS.filter(d=>d.repeatable).map(d=>d.id));
@@ -56,8 +56,8 @@ export function installOrcPatch(R){
   R.killUnit=(u,combat=true)=>{
     const alive=u?.alive,out=kill(u,combat);
     if(alive&&!u.alive&&combat&&!(R.MP.enabled&&R.MP.role==='guest')){
-      const c=R.cityForSide(u.side==='player'?'enemy':'player'),chance=orc(c)?B.killChance*orcLegendStacks(c,'orc_kill_glory'):0;
-      const rolls=Math.floor(chance),fraction=chance-rolls,gain=rolls+(fraction>0&&Math.random()<fraction?1:0);
+      const c=R.cityForSide(u.side==='player'?'enemy':'player'),chance=orc(c)?Math.min(1,B.killChance*orcLegendStacks(c,'orc_kill_glory')):0;
+      const gain=chance>0&&Math.random()<chance?1:0;
       if(gain){c.orcKillDamageBonus=(c.orcKillDamageBonus||0)+gain;R.refreshExistingUnitsForCity(c);}
     }
     return out;
@@ -115,8 +115,8 @@ export function installOrcPatch(R){
   const preview=R.upgradeCopyPreview;
   R.upgradeCopyPreview=(c,o)=>{
     if(!repeated.has(o.id))return preview(c,o);
-    const n=orcLegendStacks(c,o.id),row=o.id==='orc_bers_abyss'?{label:'Halálküszöb',before:`−${50*n}% Max HP`,after:`−${50*(n+1)}% Max HP`}:{label:'Erősödés esélye ölésenként',before:`${n}%`,after:`${n+1}%`};
-    return {description:R.LEGENDARY.find(d=>d.id===o.id).description,rows:[row],context:'',stacking:'Korlátlanul halmozható.',specialization:''};
+    const n=orcLegendStacks(c,o.id),row=o.id==='orc_bers_abyss'?{label:'Halálküszöb',before:`−${50*n}% Max HP`,after:`−${50*(n+1)}% Max HP`}:{label:'Erősödés esélye ölésenként',before:`${Math.min(100,n)}%`,after:`${Math.min(100,n+1)}%`};
+    return {description:R.LEGENDARY.find(d=>d.id===o.id).description,rows:[row],context:'',stacking:o.id==='orc_bers_abyss'?'Korlátlanul halmozható.':'Halmozható, legfeljebb 100% esélyig.',specialization:''};
   };
   const signature=R.mpUiCitySignature;R.mpUiCitySignature=c=>signature(c)+'|'+(c.orcKillDamageBonus||0);
   const payload=R.mpFactionUnitPayload;

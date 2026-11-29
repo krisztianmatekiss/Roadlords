@@ -65,7 +65,7 @@
   "lich_leg_corpse_burst": "A robbanás a megmaradt HP-ból számol, a pajzsból nem. Célváltás és kábítás újraindítja a 10 másodpercet.",
   "vampire_leg_hunt_march": "A bejövő találatok nem állítják le a gyorsítást.",
   "orc_bers_abyss": "Felvételenként további 50% Max HP-val csökken a halálküszöb: −50%, −100%, −150%. A negatív HP is hiányzó életerőnek számít. A gyógyítás ebből az értékből indul; a közvetlen kivégzés továbbra is öl.",
-  "orc_kill_glory": "Felvételenként +1 százalékpont aktiválódási esély. Siker esetén mindig +1% sebzés jár a jelenlegi és későbbi egységeidnek, a csata végéig. Az idővel eltűnő idézet nem számít ölésnek.",
+  "orc_kill_glory": "Felvételenként +1 százalékpont aktiválódási esély, legfeljebb 100%. Halálesetenként egyszer sorsol. Siker esetén mindig +1% sebzés jár a jelenlegi és későbbi egységeidnek, a csata végéig. Az idővel eltűnő idézet nem számít ölésnek.",
   "orc_opening_bleed": "Egységenként egyszer, az első sikeres támadási találaton. A pajzson elnyelt találat is számít; a kitért vagy teljesen kivédett nem.",
   "orc_last_stand": "Az 1% Max HP alatti, még élő egységekre hat, negatív életerőn is. Pontosan 1%-nál még nincs bónusz.",
   "orc_warrior_vitality": "A maximális életerőből számol, a sérülés nem csökkenti. 500 Max HP +5 alapsebzést ad.",

@@ -16,7 +16,7 @@ A Kontár építkezés maximuma továbbra is 60%. Az általános ork életlopás
 | Név | Hatás | Halmozás |
 | --- | --- | --- |
 | Határtalan düh | A Dühöngők −50% Max HP-ig életben maradnak. | Minden példány újabb −50%: −50%, −100%, −150%… |
-| Vérrel szerzett erő | Ellenség harci halálakor 1% eséllyel minden saját egység tartósan +1% sebzést kap. | Példányonként +1 százalékpont esély; a sikeres aktiválás mindig +1% sebzés. |
+| Vérrel szerzett erő | Ellenség harci halálakor 1% eséllyel minden saját egység tartósan +1% sebzést kap. | Példányonként +1 százalékpont esély, legfeljebb 100%; halálesetenként legfeljebb +1% sebzés. |
 | Véres nyitány | Minden egység első sikeres támadási találata 10 Vérzést okoz. | Egyszer választható. |
 | Utolsó lehelet | Az 1% HP alatti saját egységek dupla sebzést okoznak. | Egyszer választható. |
 | Életerőből erő | A Harcos sebzéséhez Max HP-jának 1%-a adódik. | Egyszer választható. 500 Max HP → +5 sebzés. |

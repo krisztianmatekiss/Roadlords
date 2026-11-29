@@ -83,7 +83,7 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
     Q.state.clock=a.hit+.001;Q.impact();
     return {queued,early,damage:10000-t.hp,expected,consumed:!u.orcSpearReady};
   });report.spear=spear;console.log("SPEAR",JSON.stringify(spear));
-  check('Warg opening spear remains ranged, resolves at impact and preserves the original bonus damage',spear.queued&&spear.early&&spear.consumed&&spear.damage>0&&Math.abs(spear.damage-spear.expected)<.001);
+  check('Warg opening spear remains ranged, resolves at impact and matches its direct attack damage',spear.queued&&spear.early&&spear.consumed&&spear.damage>0&&Math.abs(spear.damage-spear.expected)<.001);
   const figures=await page.evaluate(()=>{
     const R=__ROADLORDS_RUNTIME__,Q=__ROADLORDS_ROAD__,u=R.state.units[0],clock=Q.state.clock;
     for(const key of Object.keys(R.UNITS)){

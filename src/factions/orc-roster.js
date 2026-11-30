@@ -1,3 +1,4 @@
+import { CURSE, shamanCurseStrength } from '../data/faction-cleanup.js';
 import { rangedRange, WARG_THROW_RANGE } from '../data/ranged-balance.js';
 import { assetUrl } from '../assets/urls.js';
 import { ORC_BALANCE } from '../data/combat-balance.js';
@@ -139,7 +140,7 @@ export function initializeFactionsOrcRoster(runtime) {
       description,
       race: 'orc',
       icon: runtime.UNITS[key].icon,
-      eligible: c => isOrc(c) && unlocked(c, key)
+      eligible: c => isOrc(c) && unlocked(c, key) && (id!=='orc_curse_duration'||shamanCurseStrength(runtime.countNormal(c,id))<CURSE.maximum-1e-9)
     });
     runtime.PICK_UNIT_IMAGES[id] = key;
   }
@@ -148,14 +149,14 @@ export function initializeFactionsOrcRoster(runtime) {
     common(key + '_dmg', u.name + ' · Sebzés', '+10% sebzés, a képességekre és épületsebzésre is. Halmozható.', key);
   }
   common('orc_spear_crit', 'Kritikus támadások', 'A Warglovas minden támadása +10 százalékpont kritikus esélyt kap. Minden teljes 100% garantált további duplázás; a maradék újabb duplázás esélye.', 'orc_warg');
-  common('orc_curse_duration', 'Tartós rontás', 'A Sámán újonnan kiosztott átkai +1 másodpercig tartanak. Halmozható.', 'orc_shaman');
+  common('orc_curse_duration', 'Mélyülő átok', 'A Sámán által kiosztott Átok büntetései +4 százalékponttal erősebbek, legfeljebb 60%-ig.', 'orc_shaman');
   common('orc_troll_regen', 'Trollregeneráció', 'A Trollok másodpercenként +0,5% Max HP-t gyógyulnak.', 'orc_troll');
   const curseNames = {curse: 'Átok'};
   const cursed = (u, key) => (u.orcCurses?.[key] || 0) > 0;
   const hasCurse = u => Object.values(u.orcCurses || {}).some(t => t > 0);
-  function applyCurse(u, key, duration, power = 1) {
+  function applyCurse(u, key, duration, power = 1, slowing = false) {
     if (!u?.alive || !curseNames[key]) return false;
-    runtime.auditApplyCurse(u, key, duration, power);
+    runtime.auditApplyCurse(u, key, duration, power, slowing);
     runtime.spark(u.lane, curseNames[key], '#cf95ee');
     return true;
   }
@@ -235,7 +236,7 @@ export function initializeFactionsOrcRoster(runtime) {
     } else {
       runtime.damageUnit(t, dmg, u.damageType);
       if (u.key === 'orc_shaman' && t.alive && !t.orcLastEvaded) {
-        applyCurse(t, 'curse', 4 + runtime.countNormal(c, 'orc_curse_duration'), runtime.hasBranch(c, 'orc_shaman', 'strong_curses') ? 2 : 1);
+        applyCurse(t, 'curse', CURSE.duration, shamanCurseStrength(runtime.countNormal(c, 'orc_curse_duration'))/CURSE.base, runtime.hasBranch(c, 'orc_shaman', 'strong_curses'));
       }
     }
     if(first)runtime.afterFirstAttack(u);
@@ -294,6 +295,7 @@ export function initializeFactionsOrcRoster(runtime) {
           const u = byId.get(row[0]);
           const extra={
             positive: u?.orcPositive || {},
+            curseSlowSources:u?.orcCurseSlowSources||{},
             cargo: (u?.orcCargo || []).reduce((n, e) => n + runtime.orcArmyWeight(e, runtime.cityForSide(u.side)), 0),
             feasts: u?.orcFeasts || 0,
             passengers: u?.orcCargo?.length || 0,
@@ -322,7 +324,8 @@ export function initializeFactionsOrcRoster(runtime) {
         const u = byId.get(row[0]);
         if (u) {
           u.orcCurses = Object.fromEntries((Array.isArray(row[13]) ? row[13] : []).filter(k => curseNames[k]).map(k => [k, 1]));
-          u.orcCursePower = Object.fromEntries(Object.keys(u.orcCurses).map(k => [k, row[16]?.[k] === 2 ? 2 : 1]));
+          u.orcCursePower = Object.fromEntries(Object.keys(u.orcCurses).map(k => [k, Math.max(1, Math.min(CURSE.maximum/CURSE.base, Number(row[16]?.[k]) || 1))]));
+          u.orcCurseSlowSources = {...row[17]?.curseSlowSources};
           u.orcSpearReady = !!row[14];
           u.orcDefianceTime = Number(row[15]) || 0;
           u.orcDeathDefiance = u.orcDefianceTime > 0;

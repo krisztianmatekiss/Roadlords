@@ -119,6 +119,15 @@ export function initializeUndeadConvergence(R) {
     description:R.NORMAL.find(d=>d.id===o.id).description,context:'A jelenlegi területnövelésekkel.',stacking:'Halmozható.',
     rows:[{label:'Saját térfélnövelés',before:`+${(R.undTerritoryAdvance(c)/10).toLocaleString('hu-HU')} m`,after:`+${(Math.min(R.PATH_LENGTH/2-20,R.undTerritoryAdvance(c)+120*(R.normalOptionPower?.(o)||1)*R.undTerritoryScale(c))/10).toLocaleString('hu-HU')} m`}],
   }:preview(c,o);
+  R.undPortalCooldown=c=>Math.max(0,(c.undeadState?.portalCooldownUntil||0)-R.state.time);
+  R.setPortalEnabled=(c,enabled)=>{
+    if(!undead(c)||!c.undeadState||enabled&&!active(c,'und_otherworld_portal').length)return false;
+    if(enabled&&R.undPortalCooldown(c)>1e-9)return false;
+    if(!!c.undPortalEnabled===!!enabled)return true;
+    c.undPortalEnabled=!!enabled;
+    if(!enabled){c.undeadState.portalUptime=0;c.undeadState.portalCooldownUntil=R.state.time+B.portalCooldown;}
+    R.recomputeCity(c,true);return true;
+  };
   R.undPortalOperational=c=>undead(c)&&!!c.undPortalEnabled&&active(c,'und_otherworld_portal').some(b=>!(b.undStarve>0))&&c.resources.wood>=0;
   const release=R.releaseUnit;
   R.releaseUnit=(c,e)=>{
@@ -134,7 +143,7 @@ export function initializeUndeadConvergence(R) {
     const enabled=R.undPortalOperational(c),out=produce(c,dt);
     if(undead(c)&&c.undeadState){
       if(enabled)c.undeadState.portalUptime=(c.undeadState.portalUptime||0)+dt;
-      if(c.undPortalEnabled&&(c.resources.wood<0||active(c,'und_otherworld_portal').some(b=>b.undStarve>0)))c.undPortalEnabled=false;
+      if(c.undPortalEnabled&&(c.resources.wood<0||active(c,'und_otherworld_portal').some(b=>b.undStarve>0)))R.setPortalEnabled(c,false);
     }
     return out;
   };
@@ -151,12 +160,19 @@ export function initializeUndeadConvergence(R) {
   R.initializeFactionCity=c=>{initialize(c);if(undead(c))c.undPortalEnabled=false;};
   const controls=R.redesignBuildingControls;
   R.redesignBuildingControls=(c,b)=>b.type==='und_otherworld_portal'
-    ?`<button type="button" data-und-portal-toggle>${c.undPortalEnabled?'Portál kikapcsolása':'Portál bekapcsolása'}</button>`:controls?.(c,b)||'';
+    ?`<button type="button" data-und-portal-toggle aria-disabled="${!c.undPortalEnabled&&R.undPortalCooldown(c)>0}">${c.undPortalEnabled?'Portál kikapcsolása':R.undPortalCooldown(c)>0?'Újrahasználat: '+Math.ceil(R.undPortalCooldown(c))+' mp':'Portál bekapcsolása'}</button>`:controls?.(c,b)||'';
   document.addEventListener('click',event=>{
     if(!event.target.closest?.('[data-und-portal-toggle]')||!R.hasBuilding(R.P,'und_otherworld_portal'))return;
-    R.P.undPortalEnabled=!R.P.undPortalEnabled;R.recomputeCity(R.P,true);R.renderStatic();
+    if(!R.setPortalEnabled(R.P,!R.P.undPortalEnabled)){R.toast('A portál '+Math.ceil(R.undPortalCooldown(R.P))+' mp múlva használható.');return;}R.renderStatic();
     if(R.MP.enabled){if(R.MP.role==='guest')R.mpSendStrategy(true);else R.mpSendSnapshot(true);}
   });
+  const applyGuest=R.mpApplyGuestStrategy;
+  R.mpApplyGuestStrategy=(data,...args)=>{
+    const controlled=R.MP.role==='host'&&undead(R.E)&&data&&Object.hasOwn(data,'undPortalEnabled');
+    const desired=controlled?!!data.undPortalEnabled:false,before=!!R.E.undPortalEnabled;
+    const out=applyGuest(controlled?{...data,undPortalEnabled:before}:data,...args);
+    if(controlled)R.setPortalEnabled(R.E,desired);return out;
+  };
   const definition=R.buildingDefinition;
   R.buildingDefinition=(c,type)=>{
     const d=definition(c,type);
@@ -168,7 +184,7 @@ export function initializeUndeadConvergence(R) {
     if(!undead(c))return rows(c,b);
     const upkeep=(R.undEconomy(c).upkeep.get(b.id)||0).toLocaleString('hu-HU',{maximumFractionDigits:2});
     if(b.type==='und_well')return [['Termelés',`${at(b.level,B.wellIncome)*(R.hasLeg(c,'und_compact_wells') ? .5 : 1)} Lélek/mp`],['Fenntartás',`${upkeep} Lélek/mp`]];
-    if(b.type==='und_otherworld_portal')return [['Állapot',c.undPortalEnabled?'Bekapcsolva':'Kikapcsolva'],['Aktív működés',`${Math.floor(c.undeadState?.portalUptime||0)} mp`],['Fenntartás',`${upkeep} Lélek/mp`],['Növekedés',`+${B.portalIncrease*100}% minden aktív másodpercben`]];
+    if(b.type==='und_otherworld_portal')return [['Állapot',c.undPortalEnabled?'Bekapcsolva':'Kikapcsolva'],['Aktív működés',`${Math.floor(c.undeadState?.portalUptime||0)} mp`],['Újrahasználat',`${Math.ceil(R.undPortalCooldown(c))} mp`],['Fenntartás',`${upkeep} Lélek/mp`],['Növekedés',`+${B.portalIncrease*100}% minden aktív másodpercben`]];
     return rows(c,b);
   };
   const short=R.buildCardShortDescV41004;

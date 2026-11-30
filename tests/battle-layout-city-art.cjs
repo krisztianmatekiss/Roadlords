@@ -30,7 +30,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     }
    }return rows;
   });report.views=rows;
-  check('All 36 Human, 26 Orc and 22 Undead city views place and preview with upright, independently drawn art',rows.length===84&&rows.every(r=>!r.error&&r.upright&&r.view&&r.turn===r.rotation&&r.ghost&&r.signatures===r.options),rows.filter(r=>r.error||!r.upright||!r.view||!r.ghost||r.signatures!==r.options));
+  check('All 36 Human, 25 Orc and 20 Undead city views place and preview with upright, independently drawn art',rows.length===81&&rows.every(r=>!r.error&&r.upright&&r.view&&r.turn===r.rotation&&r.ghost&&r.signatures===r.options),rows.filter(r=>r.error||!r.upright||!r.view||!r.ghost||r.signatures!==r.options));
   check('Symmetric footprints have one orientation, rectangles two and L shapes four; old placements keep equivalent cells',await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__;return R.rotationOptions('lumber').join(',')==='0'&&R.rotationOptions('orc_troll').join(',')==='0'&&R.rotationOptions('und_garden_of_dead').join(',')==='0'&&R.rotationOptions('warehouse').join(',')==='0,1'&&R.rotationOptions('orc_warg').join(',')==='0,1'&&R.rotationOptions('siegeworks').join(',')==='0,1,2,3'&&R.normalizedRotation('warehouse',3)===1&&R.normalizedRotation('warehouse',2)===0&&R.normalizedRotation('lumber',3)===0;}));
   await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__;R.roadResetCity(R.P,'human');R.P.terrain.fill(null);R.P.unlocked.add('lumber');R.P.unlocked.add('warehouse');R.state.selectedBuild='lumber';R.state.buildRotation=0;R.renderStatic();R.renderBuildList();});
   check('Square buildings show no rotation control and ignore rotation requests',await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__;R.rotateSelectedBuild();return !R.$('#rotatePlacement')&&R.state.buildRotation===0&&!R.$('#placementHint').textContent.includes('forog');}));
@@ -64,7 +64,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     return {race,expected:types,placed:R.P.buildings.map(b=>b.type),rendered:[...R.$$('#playerGrid '+selector)].map(el=>el.dataset.humanMap||el.dataset.orcMap||el.dataset.undeadMap),placements};
    },race);
    report.cities.push(city);
-   check(`The complete ${race} city uses its new map art in the actual game`,city.expected.length===(race==='human'?23:18)&&city.placed.length===city.expected.length&&city.rendered.length===city.expected.length&&city.expected.every(type=>city.placed.includes(type)&&city.rendered.includes(type)),city);
+   check(`The complete ${race} city uses its new map art in the actual game`,city.expected.length===(race==='human'?23:17)&&city.placed.length===city.expected.length&&city.rendered.length===city.expected.length&&city.expected.every(type=>city.placed.includes(type)&&city.rendered.includes(type)),city);
    await p.screenshot({path:`artifacts/city-views-481-${race}.png`});
   }
   check('The Human courtyard uses its quiet ground texture',await p.evaluate(()=>__ROADLORDS_RUNTIME__.chronicle.assets.get('human').courtyard.src.includes('human-courtyard-soft')));

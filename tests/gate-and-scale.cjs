@@ -24,7 +24,7 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
   check('All 21 registered unit types emerge only inside the correct gate opening',releases.length===105&&releases.every(u=>(u.lane===6||u.lane===u.length-6)&&u.top>=u.gateTop-.1&&u.bottom<=u.gateBottom+.1));
   check('Gate release preserves a wider destination formation without spawning on that formation',releases.some(u=>Math.abs(u.home)>200)&&releases.every(u=>Math.abs(u.offset)<100));
   const queue=await page.evaluate(()=>{
-   const R=__ROADLORDS_RUNTIME__,Q=__ROADLORDS_ROAD__;Q.state.test=false;R.state.units=[];Q.state.pending=[];for(const c of [R.P,R.E]){c.releaseQueue=[];c.garrison=[];c.releaseAcc=0;c.gateMode='closed';c.autoReleasing=false;}
+   const R=__ROADLORDS_RUNTIME__,Q=__ROADLORDS_ROAD__;Q.state.test=false;R.state.units=[];Q.state.pending=[];for(const c of [R.P,R.E]){c.releaseQueue=[];c.garrison=[];c.releaseAcc=0;delete c.l4Branches.keep;c.gateMode='closed';c.autoReleasing=false;}
    R.P.releaseQueue=[R.makeEntry(R.P,'swordsman'),R.makeEntry(R.P,'knight')];R.releaseQueues(1);const closed=R.state.units.length;
    R.P.gateMode='open';R.releaseQueues(1);const queued=R.state.units.map(u=>({lane:u.lane,offset:u.offset}));
    R.P.rallyReserve=[R.makeEntry(R.P,'swordsman')];R.releaseRally(R.P);const rally=R.state.units.at(-1);

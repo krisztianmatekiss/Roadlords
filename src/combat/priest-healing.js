@@ -27,7 +27,7 @@ export function initializeCombatPriestHealing(runtime) {
   runtime.statsFor = function (c, entry) {
     const out = v4942StatsFor(c, entry);
     if (entry?.key === 'priest') {
-      out.healCooldown = runtime.PRIEST_BASE_HEAL_CD * (runtime.hasLeg(c, 'sacred_vow') ? .70 : 1);
+      out.healCooldown = runtime.PRIEST_BASE_HEAL_CD;
       out.healRange = runtime.PRIEST_HEAL_RANGE;
     }
     return out;

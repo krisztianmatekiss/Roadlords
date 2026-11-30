@@ -256,8 +256,7 @@ export function register(runtime) {
     }
     for (const h of targets) {
       runtime.healUnit(h, u.heal);
-      if (sacred) runtime.giveTempShield(h, 10, 5);
-      if (runtime.hasLeg(c, 'holy_wave')) runtime.giveTempShield(h, h.maxHp * .25, 5);
+      if (runtime.hasLeg(c, 'holy_wave')) runtime.giveTempShield(h, h.maxHp * .10, 5);
       if (runtime.hasBranch(c, 'temple', 'war_priests')) {
         h.blessingTime = 5;
         h.cooldownTime = (h.baseCooldownTime || h.cooldownTime) / 1.5;
@@ -582,6 +581,7 @@ export function register(runtime) {
     if (u.speedBuffTime > 0) s *= u.speedMult || 1;
     if (u.slowTime > 0 && !u.lightningReady) s *= u.slowMult || 1;
     if (u.stunTime > 0) return 0;
+    s *= 1-runtime.orcCurseSlow(u);
     if (runtime.hasLeg(c, 'road_rush') && runtime.isOwnHalf(u)) s *= 1.75;
     return s;
   };
@@ -886,7 +886,7 @@ export function register(runtime) {
       as = 1,
       speed = base.speed,
       range = base.range;
-    let heal = (base.heal || 0) * (1 + .08 * magTraining + (key === 'priest' ? .15 * runtime.countNormal(c, 'priest_heal') : 0)) * (runtime.hasLeg(c, 'sacred_vow') ? 1.5 : 1);
+    let heal = (base.heal || 0) * (1 + .08 * magTraining + (key === 'priest' ? .15 * runtime.countNormal(c, 'priest_heal') : 0)) * (runtime.hasLeg(c, 'sacred_vow') ? 2 : 1);
     let buildingDamage = (base.buildingDamage || base.damage) * damageMult,
       aoe = base.aoe || 0;
     if (key === 'swordsman') as += .15 * runtime.countNormal(c, 'sword_as');
@@ -1235,8 +1235,13 @@ export function register(runtime) {
   runtime.orcCursePower = function orcCursePower(u, key) {
     return (u.orcCurses?.[key] || 0) > 0 ? u.orcCursePower?.[key] || 1 : 0;
   };
+  runtime.orcCurseSlow = u => {
+    if(!u.orcCurseSlowSources)return 0;
+    let power=0;for(const key in u.orcCurseSlowSources)if(u.orcCurseSlowSources[key]>0)power=Math.max(power,Number(key));
+    return Math.min(.6,.25*power);
+  };
   runtime.orcAttackSpeedMult13 = function orcAttackSpeedMult13(u) {
-    return 1; // Curse changes damage only; the existing Slow clock remains separate.
+    return 1 - runtime.orcCurseSlow(u);
   };
   runtime.unitStatusBadges = function unitStatusBadges(u) {
     if (!u) return [];
@@ -1249,7 +1254,7 @@ export function register(runtime) {
     if (u.orcPoison > 0) add('poison', u.orcPoison);
     if (u.burnTime > 0) add('burn');
     if (u.stunTime > 0) add('stun');
-    if (u.slowTime > 0 || u.undWitherSlow > 0) add('slow');
+    if (u.slowTime > 0 || u.undWitherSlow > 0 || runtime.orcCurseSlow(u)>0) add('slow');
     return out;
   };
   runtime.auditCurseCopy = function auditCurseCopy(u) {
@@ -1267,7 +1272,7 @@ export function register(runtime) {
   runtime.auditSetCurseSummary = function auditSetCurseSummary(u, key) {
     const sources = u.orcCurseSources?.[key] || {},
       time = Math.max(0, ...Object.values(sources)),
-      power = sources[2] > 0 ? 2 : sources[1] > 0 ? 1 : 0;
+      power = Math.max(0,...Object.entries(sources).filter(([,time])=>time>0).map(([strength])=>Number(strength)));
     u.orcCurses ||= {};
     u.orcCursePower ||= {};
     if (time > 0) {
@@ -1280,17 +1285,19 @@ export function register(runtime) {
     }
 
   };
-  runtime.auditApplyCurse = function auditApplyCurse(u, key, duration, power = 1) {
+  runtime.auditApplyCurse = function auditApplyCurse(u, key, duration, power = 1, slowing = false) {
     if (key !== 'curse' || duration <= 0) return;
-    power = power >= 2 ? 2 : 1;
+    power = Math.max(1,Math.min(2.4,Number(power)||1));
     u.orcCurseSources ||= {};
     if (!u.orcCurseSources[key]) u.orcCurseSources[key] = runtime.auditCurseCopy(u)[key] || {};
     const sources = u.orcCurseSources[key];
     sources[power] = Math.max(sources[power] || 0, duration);
+    if(slowing){u.orcCurseSlowSources ||= {};u.orcCurseSlowSources[power]=Math.max(u.orcCurseSlowSources[power]||0,duration);}
     runtime.auditSetCurseSummary(u, key);
   };
   runtime.auditTickCurses = function auditTickCurses(u, dt) {
     const sources = runtime.auditCurseCopy(u);
+    for(const power in u.orcCurseSlowSources||{}){u.orcCurseSlowSources[power]=Math.max(0,u.orcCurseSlowSources[power]-dt);if(!u.orcCurseSlowSources[power])delete u.orcCurseSlowSources[power];}
     u.orcCurseSources = sources;
     for (const [k, times] of Object.entries(sources)) {
       for (const power of Object.keys(times)) times[power] = Math.max(0, times[power] - dt);

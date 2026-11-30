@@ -40,7 +40,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     R.state.time++;R.aiGate(c);if(c.undPortalEnabled)return false;
     R.state.units=[];R.state.time++;c.aiThink=0;c.releaseQueue=[R.makeEntry(c,'und_skeleton')];R.aiStepCity(c,1);
     if(c.undPortalEnabled)return false;
-    R.state.time+=9;c.aiThink=0;R.aiStepCity(c,1);return c.undPortalEnabled;
+    R.state.time+=15;c.aiThink=0;R.aiStepCity(c,1);return c.undPortalEnabled;
    },side));
    check(side+': intact towers can absorb small early harassment while income is built',await p.evaluate(side=>{
     const R=__ROADLORDS_RUNTIME__,c=mapFixture(side,'human'),other=c===R.P?R.E:R.P;R.state.time=30;c.resources=R.C(110,30,20);

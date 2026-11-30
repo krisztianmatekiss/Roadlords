@@ -1,3 +1,5 @@
+import { RETIRED_UPGRADES, MERGED_UPGRADES } from '../data/faction-cleanup.js';
+import { REMOVED_BUILDINGS } from '../data/faction-redesign.js';
 export const CAMPAIGN_SCHEMA = 3;
 export const CAMPAIGN_SAVE_KEY = 'roadlords:campaign:v1';
 export const CAMPAIGN_LENGTH = 5;
@@ -7,16 +9,16 @@ export const CAMPAIGN_RACES = ['human', 'orc', 'undead'];
 // legendary cards, never a second reward category.
 const ENEMY_LEGENDARIES = {
   human:['specialization','wide_choice','double_choice','full_garrison_economy'],
-  orc:['orc_momentum','orc_revenge','orc_veteran_kills','orc_siege_loot'],
+  orc:['orc_momentum','orc_revenge','orc_death_attack','orc_siege_loot'],
   undead:['gen_soul_frugal','und_soul_might','und_death_chain','und_twin_training','und_first_guard','und_raise_enemy','und_fast_poison','und_elite_birth'],
 };
 const OLD_SHARED=['specialization','wide_choice','double_choice','strategic_superiority','full_garrison_economy','campaign_supplies','campaign_blueprints','campaign_pathfinder'];
 const OLD_REPLACEMENTS={
   human:['specialization','wide_choice','double_choice','strategic_superiority','full_garrison_economy','full_garrison_economy','wide_choice','strategic_superiority'],
-  orc:['orc_momentum','orc_revenge','orc_siege_loot','orc_skip_power','orc_last_stand','orc_veteran_kills','orc_veteran_kills','orc_siege_loot'],
+  orc:['orc_momentum','orc_revenge','orc_siege_loot','orc_skip_power','orc_last_stand','orc_death_attack','orc_death_attack','orc_siege_loot'],
   undead:['und_elite_birth','gen_soul_frugal','und_twin_training','und_death_chain','und_soul_might','und_first_guard','und_fast_poison','und_raise_enemy'],
 };
-const RETIRED_REWARDS={orc_transfusion:'orc_last_stand',campaign_supplies:'full_garrison_economy',campaign_blueprints:'wide_choice',campaign_pathfinder:'strategic_superiority',orc_war_banner:'orc_veteran_kills',orc_wandering_camp:'orc_siege_loot'};
+const RETIRED_REWARDS={orc_transfusion:'orc_last_stand',campaign_supplies:'full_garrison_economy',campaign_blueprints:'wide_choice',campaign_pathfinder:'strategic_superiority',orc_war_banner:'orc_death_attack',orc_wandering_camp:'orc_siege_loot'};
 
 export const CAMPAIGN_PROFILES = {
   human: [
@@ -74,7 +76,7 @@ export function readCampaignRun(text,catalog) {
     if(!rules||![1,2,CAMPAIGN_SCHEMA].includes(value.schema)||!Number.isInteger(seed)||seed<0||seed>0xffffffff||!Number.isInteger(stage)||stage<0||stage>=CAMPAIGN_LENGTH||!['ready','battle','reward','defeated','complete'].includes(status)||status==='complete'&&stage!==4||status==='reward'&&stage===4)return null;
     if(value.schema<3){
       if(!Array.isArray(value.relics)||value.relics.length!==stage||new Set(value.relics).size!==stage)return null;
-      const ids=value.relics.map(id=>value.schema===1?OLD_REPLACEMENTS[race][OLD_SHARED.indexOf(id)]:RETIRED_REWARDS[id]||id);
+      const ids=value.relics.map(id=>value.schema===1?OLD_REPLACEMENTS[race][OLD_SHARED.indexOf(id)]:RETIRED_REWARDS[id]||id).map(id=>MERGED_UPGRADES[id]||id).filter(id=>!RETIRED_UPGRADES.has(id));
       if(ids.some(id=>!rules.legends.includes(id)))return null;
       value={...newCampaignRun(race,seed,rules.basics),stage,status,results:value.results,permanent:[...new Set(ids)].map(id=>({id,kind:'legendary',count:1})),loot:status==='reward'?{unlocked:['keep',...rules.basics],cards:[]}:null,migrated:true};
     }
@@ -90,6 +92,17 @@ export function readCampaignRun(text,catalog) {
     if(Array.isArray(value.loot?.cards)&&value.loot.cards.some(c=>c?.id==='skeleton_leg_archer')){
       value.loot.cards=value.loot.cards.filter(c=>c?.id!=='skeleton_leg_archer');
     }
+    for(const entries of [value.permanent,value.loot?.cards])if(Array.isArray(entries)){
+      const merged=new Set();
+      for(const entry of entries)if(MERGED_UPGRADES[entry?.id]){entry.id=MERGED_UPGRADES[entry.id];merged.add(entry.id);}
+      const seen=new Set();
+      for(let i=0;i<entries.length;){const entry=entries[i],key=campaignCardKey(entry);if(RETIRED_UPGRADES.has(entry.id)||merged.has(entry.id)&&seen.has(key)){entries.splice(i,1);continue;}seen.add(key);i++;}
+    }
+    if(value.starters)for(const id of Object.keys(value.starters)){
+      if(REMOVED_BUILDINGS.has(id))delete value.starters[id];
+      else if(id==='mastersguild'&&value.starters[id]?.branch==='plan_council')value.starters[id].branch='grandmasters';
+    }
+    if(Array.isArray(value.loot?.unlocked))value.loot.unlocked=value.loot.unlocked.filter(id=>!REMOVED_BUILDINGS.has(id));
     const building=id=>Object.hasOwn(rules.buildings,id);
     const card=entry=>entry&&Number.isInteger(entry.count)&&entry.count>0&&entry.count<=10000&&(entry.kind==='normal'?rules.normals[entry.id]?.includes(entry.rarity):entry.kind==='legendary'&&rules.legends.includes(entry.id)&&!entry.rarity);
     if(!value.starters||Array.isArray(value.starters)||Object.keys(value.starters).length>rules.basics.length+5)return null;

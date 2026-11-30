@@ -21,7 +21,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     const editions=id=>['common','uncommon','rare'].map(r=>C.option(id,r).description);
     check('Kontár and Vérivás have 12/18/24 and 4/6/8 editions',editions('orc_refund').every((s,i)=>s.includes(String([12,18,24][i])))&&editions('orc_leech').every((s,i)=>s.includes(String([4,6,8][i]))),{refund:editions('orc_refund'),leech:editions('orc_leech')});
     check('Lich immortality editions are 2/3/4 percent',editions('lich_common_respawn').every((s,i)=>s.includes(String(i+2)))),
-    check('Five new legends are registered; retired transfusion cannot be picked',R.LEGENDARY.filter(d=>d.race==='orc').length===29&&!R.LEGENDARY.some(d=>d.id==='orc_transfusion'));
+    check('Current Orc legends are registered; retired transfusion cannot be picked',R.LEGENDARY.filter(d=>d.race==='orc').length===28&&!R.LEGENDARY.some(d=>d.id==='orc_transfusion'));
     c.levels.orc_war=4;c.l4Branches.orc_war='blood_brothers';let s=R.statsFor(c,{key:'orc_warrior'});check('Harci tábor tank branch adds 200 base HP without damage penalty',s.hp===500&&s.dmg===20,s);
     legend('orc_warrior_vitality');s=R.statsFor(c,{key:'orc_warrior'});check('Warrior vitality converts 500 Max HP into five flat damage',s.hp===500&&s.dmg===25,s);
     c.normal.orc_warrior_hp=1;s=R.statsFor(c,{key:'orc_warrior'});check('Vitality follows upgraded Max HP',near(s.dmg,20+s.hp*.01),s);

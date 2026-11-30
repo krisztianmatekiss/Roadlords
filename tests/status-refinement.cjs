@@ -56,9 +56,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     Math.random=()=>0;hit(a,b);Math.random=()=>.99;
     check('Two-target attacks resolve dodge separately without cursing the evading Ghost',b.hp===ghostHp&&!R.orcCursePower(b,'curse')&&ordinary.hp<ordinaryHp&&R.orcCursePower(ordinary,'curse')===1);
     c=reset('orc');c.levels.orc_shaman=4;c.l4Branches.orc_shaman='strong_curses';a=unit(c,'orc_shaman');b=unit(R.E,'swordsman',390);hit(a,b);const beforeStrong=b.hp;R.damageUnit(b,10,'magic');
-    check('The other Shaman L4 applies the empowered 50% incoming-damage penalty',R.orcCursePower(b,'curse')===2&&near(beforeStrong-b.hp,15));
+    check('The other Shaman L4 adds matching movement and attack-speed penalties',R.orcCursePower(b,'curse')===1&&near(beforeStrong-b.hp,12.5)&&near(R.orcCurseSlow(b),.25));
     c=reset('orc');c.legends.add('orc_curse_spread');b=unit(R.E,'swordsman',370);const survivor=unit(R.E,'swordsman',380);O.applyCurse(b,'curse',3,2);b.orcBleed=9;b.orcPoison=8;R.applyBurn(b,20);R.killUnit(b,true);
-    check('Curse Spread transfers only Curse, preserving strength and time',R.orcCursePower(survivor,'curse')===2&&survivor.orcCurses.curse===3&&!survivor.orcBleed&&!survivor.orcPoison&&!survivor.burnTime&&!survivor.stunTime);
+    check('Curse Spread transfers only Curse, preserving strength and time',R.orcCursePower(survivor,'curse')===2&&survivor.orcCurses.curse===3&&!survivor.orcBleed&&!survivor.orcPoison&&!survivor.burnTime&&survivor.stunTime===.5);
     c=reset();c.levels.temple=4;c.l4Branches.temple='war_priests';a=unit(c,'priest');b=unit(c,'swordsman',360);b.hp=1;R.priestAction(a,[b]);
     check('War Priests retain their real temporary bonuses without positive status badges',b.blessingTime===5&&!R.unitStatusBadges(b).some(([k])=>['power','haste','blessing','shield','regen'].includes(k)));
     c.legends.add('holy_retribution');const retaliationTarget=unit(R.E,'swordsman',370);O.applyCurse(a,'curse',4);const healedBefore=b.hp,enemyBefore=retaliationTarget.hp;R.priestAction(a,[b]);

@@ -201,8 +201,8 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     });
     report.data = data;
     check(
-      'The active faction registers 18 buildings, 7 unit variants, 29 normal and 42 legendary upgrades',
-      data.total === 18 && data.units === 7 && data.normal === 29 && data.legend === 42,
+      'The active faction registers 17 buildings, 7 unit variants, 29 normal and 38 legendary upgrades',
+      data.total === 17 && data.units === 7 && data.normal === 29 && data.legend === 38,
     );
     check(
       'Faction-specific draft pools do not leak Human or Orc cards; every common has a numeric preview',
@@ -286,8 +286,8 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     check(
       'The HUD budgets full training demand while actual upkeep is charged separately',
       Math.abs(economy.flow.gain.wood - 7) < 1e-6 &&
-        Math.abs(economy.flow.use.wood - (2.46 + 16 / 9.375)) < 1e-6 &&
-        Math.abs(economy.net - 4.54) < 1e-6 &&
+        Math.abs(economy.flow.use.wood - (2.5 + 16 / 9.375)) < 1e-6 &&
+        Math.abs(economy.net - 4.5) < 1e-6 &&
         economy.cost === 16,
     );
     check(
@@ -345,7 +345,7 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     );
     check(
       'Bank interest is applied at 60 seconds; unpaid buildings survive 9 seconds and disappear at 10',
-      Math.abs(deaths.interest - 1051.407) < 0.001 && deaths.survivesNine && deaths.starved,
+      Math.abs(deaths.interest - (1000 + 3 - 1 - .5) * 1.05) < 0.001 && deaths.survivesNine && deaths.starved,
     );
     check(
       'Retired economy buildings are absent and the removed Death Squad no longer rewards demolition',
@@ -526,12 +526,7 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     const recovery = await page.evaluate(() => {
       const R = __ROADLORDS_RUNTIME__;
       undReset();
-      undPut('und_bone_forge', 0, 0);
-      for (let i = 0; i < 10; i++)
-        R.killUnit(undUnit('und_skeleton', 'player', 2400, 0, { undSummoned: i % 2 === 0 }), true);
-      const forged = R.P.garrison.filter((e) => e.key === 'und_zombie').length;
-      for (let i = 0; i < 10; i++) R.killUnit(undUnit('und_skeleton'), false);
-      const noExpiryCredit = R.P.garrison.filter((e) => e.key === 'und_zombie').length === forged;
+      const forged=0,noExpiryCredit=!R.BUILDINGS.und_bone_forge;
       undReset();
       undPut('und_rebirth_tomb', 0, 0);
       const s = undUnit('und_skeleton'),
@@ -579,8 +574,8 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     });
     report.recovery = recovery;
     check(
-      'Bone Forge counts combat deaths including summons, without credit for expiration',
-      recovery.forged === 1 && recovery.noExpiryCredit,
+      'Retired Bone Forge cannot create units',
+      recovery.forged === 0 && recovery.noExpiryCredit,
     );
     check('Rebirth Tomb revives at half HP once per actor', recovery.ratio === 0.5 && recovery.once);
     check(

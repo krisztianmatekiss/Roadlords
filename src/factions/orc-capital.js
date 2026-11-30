@@ -122,16 +122,14 @@ export function initializeFactionsOrcCapital(runtime) {
     const previous = u.orcSpearRainActive;
     u.orcSpearRainActive = true;
     try {
-      let target = t;
-      while (u.alive && target?.alive) {
+      const target = t;
+      if (u.alive && target?.alive) {
         u.orcSpearReady = true;
         oldAttack(u, target, {
           ...opts,
           mult: (opts.mult || 1) * 2
         });
         u.orcSpearReady = false;
-        if (target.alive) break;
-        target = spearTarget(u);
       }
     } finally {
       u.orcSpearRainActive = previous;

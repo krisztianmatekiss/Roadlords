@@ -28,6 +28,7 @@ export const BUILDING_MECHANICS = {
 // measured by the evaluator and must not be counted a second time here.
 const GROUPS = [
   [['orc_bers_abyss','orc_last_stand'], .35, ['survival','attack']],
+  [['orc_death_attack'], .22, ['death','attack']],
   [['orc_kill_glory'], .3, ['kills','attack']],
   [['orc_opening_bleed'], .35, ['bleed','attack']],
   [['orc_warrior_vitality'], .3, ['survival','attack']],
@@ -75,7 +76,7 @@ const GROUPS = [
   [['spear_range'], .045, ['survival']],
   [['orc_bleed', 'orc_leech', 'orc_double', 'orc_crit', 'orc_spear_crit', 'orc_lifesteal'], .035, ['attack']],
   [['orc_troll_regen'], .04, ['survival']],
-  [['orc_curse_duration', 'orc_cursed_damage'], .045, ['curse']],
+  [['orc_curse_duration', 'orc_cursed_damage'], .06, ['curse']],
   [['orc_refund', 'orc_loot', 'orc_cargo'], .04, ['economy']],
   [['skeleton_common_ranged_res'], .045, ['survival']],
   [['zombie_common_poison'], .10, ['poison']],

@@ -121,7 +121,7 @@ export function register(runtime) {
           branch: opt.id,
           level: 4,
           icon: opt.icon,
-          name: opt.name,
+          name: runtime.V4_BRANCHES[type].length===1 ? `${d.name} · L4` : opt.name,
           description: opt.description,
           details: `${d.name} · L4 specializáció`
         });
@@ -316,7 +316,7 @@ export function register(runtime) {
   runtime.branchLabel = function branchLabel(c, type) {
     const id = runtime.branchOf(c, type),
       opt = (runtime.V4_BRANCHES[type] || []).find(x => x.id === id);
-    return opt?.name || '';
+    return (runtime.V4_BRANCHES[type]||[]).length>1 ? opt?.name || '' : '';
   };
   runtime.grantEnemyPick = function grantEnemyPick(source = 'timer', forceNormal = false) {
     let roll = forceNormal ? {

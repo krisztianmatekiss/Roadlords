@@ -43,7 +43,7 @@ export const UNDEAD_BUILDING_COPY = {
     description: 'Nekromantákat képez.',
     branches: [
       'A Nekromanták idézett egységei nem tűnnek el idővel.',
-      'A Nekromanták 5 egységet idéznek 10 mp-re.',
+      'A Nekromanták kétszer annyi egységet idéznek, kétszeres élettartammal.',
     ],
   },
   und_vampire_castle: {
@@ -61,7 +61,7 @@ export const UNDEAD_BUILDING_COPY = {
     ],
   },
   und_dark_tower: {
-    description: 'Saját térfeleden erősödő sugarakkal sebez. Minden további torony 25%-kal növeli az összes Sötét Őrtorony alapfenntartását.',
+    description: 'Saját térfeleden erősödő sugarakkal sebez. Minden további torony 10%-kal növeli az összes Sötét Őrtorony alapfenntartását.',
     levels: [1, 2, 3, 4].map(n => `${n} célpont. Sugaranként 1 sebzés/mp; másodpercenként +1 sebzés/mp. Célváltáskor újraindul.`),
   },
   und_soul_harvester: {

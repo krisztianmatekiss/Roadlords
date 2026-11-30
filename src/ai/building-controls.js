@@ -30,7 +30,7 @@ export function installAiBuildingControls(R){
     const room=R.fieldUnitCount(c)<c.armyCap&&(R.battlePopulationRoom?.(c)??Infinity)>0;
     const deploying=room&&(c.releaseQueue.length>0||c.gateMode==='open'&&reserve>0||reserve>=Math.min(c._aiWaveTarget||10,c.garrisonCap));
     let enabled=false;
-    if(deploying&&tactics.safe&&tactics.worthwhile&&now>=(c._aiPortalOffUntil||0)&&!(c.undPortalEnabled&&now>=s.pulseEnd)){
+    if(deploying&&tactics.safe&&tactics.worthwhile&&now>=(c._aiPortalOffUntil||0)&&R.undPortalCooldown(c)<=0&&!(c.undPortalEnabled&&now>=s.pulseEnd)){
       const on=c.undPortalEnabled?{flow:R.resourceFlowRates(c),upkeep:R.undEconomy(c).totalUpkeep}:
         R.aiPreview(c,shadow=>{shadow.undPortalEnabled=true;},shadow=>({flow:R.resourceFlowRates(shadow),upkeep:R.undEconomy(shadow).totalUpkeep}));
       const savings=c._aiSaveReason==='economy'?(c._aiSavePrice?.wood||0):0;
@@ -38,9 +38,9 @@ export function installAiBuildingControls(R){
       enabled=c.resources.wood>Math.max(30,needed);
     }
     if(enabled!==!!c.undPortalEnabled){
-      c.undPortalEnabled=enabled;
+      if(!R.setPortalEnabled(c,enabled))return;
       if(enabled)s.pulseEnd=now+(tactics.flank||tactics.split?8:12);
-      else c._aiPortalOffUntil=now+8;
+      else c._aiPortalOffUntil=now+15;
       R.recomputeCity(c,true);
     }
   }

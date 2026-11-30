@@ -496,7 +496,7 @@ export function initializeUndeadCombat(R) {
           const spirits = leg(u, 'necro_leg_spirits'),
             siege = leg(u, 'necro_leg_siege'),
             swarm = R.hasBranch(c, 'und_necro_spawner', 'skeleton_swarm');
-          const n = (swarm ? 5 : 3) + (spirits || siege ? 1 : 0),
+          const n = (3 + Number(spirits) + Number(siege)) * (swarm ? 2 : 1),
             target = siege && (u.roadAim?.alive ? u.roadAim : u.roadSeek?.alive ? u.roadSeek : null),
             center = target || u;
           for (let i = 0; i < n; i++) {
@@ -508,13 +508,13 @@ export function initializeUndeadCombat(R) {
                 (center.offset || 0) + Math.sin(a) * 24,
                 { undSummoned: true, undNoArmySlot: true, undSummonerId: u.id },
               );
-            if (spawn && !R.hasBranch(c, 'und_necro_spawner', 'eternal_army')) spawn.temporary = 10;
+            if (spawn && !R.hasBranch(c, 'und_necro_spawner', 'eternal_army')) spawn.temporary = swarm ? 20 : 10;
             if (spawn) R.undeadSummonEffect?.(u, spawn);
           }
           const zombies=R.undLegendStacks(c,'necro_leg_zombie');
-          for(let i=0;i<zombies;i++){
+          for(let i=0;i<zombies*(swarm?2:1);i++){
             const born=R.undSpawn(c,'und_zombie',center.lane+(i%3-1)*16,(center.offset||0)+16,{undSummoned:true,undNoArmySlot:true,undSummonerId:u.id});
-            if(born&&!R.hasBranch(c,'und_necro_spawner','eternal_army'))born.temporary=10;
+            if(born&&!R.hasBranch(c,'und_necro_spawner','eternal_army'))born.temporary=swarm?20:10;
             if(born)R.undeadSummonEffect?.(u,born);
           }
         }

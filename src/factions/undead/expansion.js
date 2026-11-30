@@ -52,8 +52,9 @@ export function initializeUndeadExpansion(R){
         if(isUndead(c)){
           const stacks=R.countNormal(c,'und_death_mend');
           if(stacks){const ally=nearest(u,v=>v.side===u.side&&R.undFactionUnit(v));if(ally)R.healUnit(ally,ally.maxHp*.05*stacks);}
-          if(!u.undCorpseClaim && R.undFactionUnit(u))for(const [id,key]of [['und_rise_skeleton','und_skeleton'],['und_rise_archer','und_skeleton_archer']]){
-            if(R.hasLeg(c,id)&&Math.random()<.25)spawn(c,key,u,{undSummoned:!!u.undSummoned,undNoArmySlot:!!u.undNoArmySlot});
+          if(!u.undCorpseClaim&&R.undFactionUnit(u)&&R.hasLeg(c,'und_rise_skeleton')&&Math.random()<.25){
+            const born=spawn(c,Math.random()<.5?'und_skeleton':'und_skeleton_archer',u,{undSummoned:!!u.undSummoned,undNoArmySlot:!!u.undNoArmySlot});
+            if(born)u.undCorpseClaim={kind:'risen_bones',side:u.side};
           }
         }
         for(const enemy of [R.P,R.E])if(isUndead(enemy)&&R.sideForCity(enemy)!==u.side){

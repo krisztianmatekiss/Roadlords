@@ -28,13 +28,13 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
   });report.placements=results;
   check('The rectangular Morgue and square Garden use two and one upright views with matching occupied cells and placement ghosts',results.length===3&&results.every(r=>!r.error&&r.rotation===r.art&&r.rotationMatches&&r.row&&r.col&&r.occupied&&r.free&&r.ghost&&r.clip));
   await p.screenshot({path:'artifacts/undead-directional-city.png'});
-  check('All 22 active Undead city views use the new atlas with canonical orientations and upright architecture',await p.evaluate(()=>{
+  check('All 20 active Undead city views use the new atlas with canonical orientations and upright architecture',await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__,manifest=__ROADLORDS_UNDEAD_MAP_VIEWS__;let count=0;
    return Object.keys(__ROADLORDS_UNDEAD__.buildings).every(type=>R.rotationOptions(type).every(rotation=>{
     count++;const t=document.createElement('template');t.innerHTML=R.buildingSpriteHTML(type,rotation);
     const s=t.content.querySelector('.undeadBuildingArt'),view=manifest.sprites[type].views[rotation],source=manifest.sources[view.source];
     return s?.dataset.artRotation===String(rotation)&&s.getAttribute('viewBox')===view.rect.join(' ')&&s.querySelector('image').getAttribute('href').endsWith(source.webFile)&&!t.content.querySelector('.undMapPlane').style.transform.includes('rotate');
-   }))&&count===22;
+   }))&&count===20;
   }));
   check('No description, direction-image or city-placement runtime errors',report.errors.length===0);
  }finally{fs.mkdirSync('artifacts',{recursive:true});fs.writeFileSync('artifacts/undead-art-and-copy.json',JSON.stringify(report,null,2));await browser.close()}

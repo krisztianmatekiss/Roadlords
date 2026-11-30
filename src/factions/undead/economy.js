@@ -39,7 +39,7 @@ export function initializeUndeadEconomy(R) {
         frugal *
         (R.hasBranch(c, 'keep', 'elite_dominion') ? 2 : 1) *
         (1 - reduction) *
-        (b.type === 'und_dark_tower' ? 1 + 0.25 * Math.max(0, towerCount - 1) : 1);
+        (b.type === 'und_dark_tower' ? 1 + 0.10 * Math.max(0, towerCount - 1) : 1);
       upkeep.set(b.id, cost);
       if (D[b.type].unit) {
         speed.set(b.id, {mult: production * (1 + (R.hasLeg(c, 'gen_military_speed') ? B.trainingBonus : 0))});

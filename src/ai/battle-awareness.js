@@ -71,6 +71,6 @@ export function installAiBattleAwareness(R) {
     if(!R.aiControlsCity(c)||!c.undPortalEnabled)return false;
     const battle=R.aiBattleState(c);
     if(R.aiPortalTactics?R.aiPortalTactics(c,battle).safe:!battle.portalUnsafe)return false;
-    c.undPortalEnabled=false;c._aiPortalOffUntil=R.state.time+8;R.recomputeCity(c,true);return true;
+    R.setPortalEnabled(c,false);c._aiPortalOffUntil=R.state.time+15;R.recomputeCity(c,true);return true;
   };
 }

@@ -1,8 +1,9 @@
+import { RETIRED_UPGRADES } from '../data/faction-cleanup.js';
 import { ORC_REDESIGN as O, levelValue as lv, REMOVED_BUILDINGS, undeadEliteChance, territoryPower } from '../data/faction-redesign.js';
 import { UNDEAD_BUILDINGS as D } from '../data/undead.js';
 import { initializeHumanRedesign } from '../city/human-redesign.js';
 
-const removedCards = new Set(['hospital_veterans','hospital_doomed','orc_enemy_ancestors','tavern_chain','orc_blessing','orc_curse_master','orc_inherit','orc_dispel','marking_arrow','gen_graveyard_capacity']);
+const removedCards = new Set([...RETIRED_UPGRADES,'hospital_veterans','hospital_doomed','orc_enemy_ancestors','tavern_chain','orc_blessing','orc_curse_master','orc_inherit','orc_dispel','marking_arrow','gen_graveyard_capacity']);
 const pct = n => `${(Math.round(n * 1000) / 10).toLocaleString('hu-HU')}%`;
 
 // Final catalog registration; effects themselves live in the relevant simulation modules.
@@ -17,6 +18,9 @@ export function initializeFactionRedesign(R) {
     const original=R[key];
     R[key]=(...args)=>original(...args).filter(o=>!REMOVED_BUILDINGS.has(o.id)&&!removedCards.has(o.id)&&!/^hospital|^alchemy|^alchemist|^academy_/.test(o.id));
   }
+  const hasLeg=R.hasLeg,countNormal=R.countNormal;
+  R.hasLeg=(c,id)=>!removedCards.has(id)&&hasLeg(c,id);
+  R.countNormal=(c,id)=>removedCards.has(id)?0:countNormal(c,id);
   const apply=R.applyChoice;
   R.applyChoice=(c,o,...args)=>o&&(removedCards.has(o.id)||REMOVED_BUILDINGS.has(o.id))?false:apply(c,o,...args);
   // Deleted definitions remain available only for safe inspection of older snapshots.
@@ -28,10 +32,14 @@ export function initializeFactionRedesign(R) {
     const branch=R.V4_BRANCHES[key].find(b=>b.id===id);
     R.V4_BRANCHES[key]=[{...branch,description}];
   };
+  only('mastersguild','grandmasters','90 mp-enként véletlen épületfejlesztést ad, legfeljebb L3-ig.');
   only('orc_overseer','ruthless','Csúszkával állítható: −40–80% képzési idő, 80–25% induló HP.');
   only('orc_arena','veteran_army','A szomszédos termelők 60% eséllyel elit egységeket képeznek.');
   only('orc_slave','forced_labor','Minden 10 legyőzött ellenség után +0,4 fa, +0,4 kő és +0,2 élelem/mp.');
   only('orc_raider','monsters','20% eséllyel ingyenes erősítés érkezik. Az erősítés 8% eséllyel Troll.');
+  Object.assign(R.V4_BRANCHES.orc_shaman.find(b=>b.id==='strong_curses'),{name:'Bénító átok',description:'A Sámán Átka ugyanannyival csökkenti a mozgási és támadási sebességet is, mint a sebzést.'});
+  const branchLabel=R.branchLabel;
+  R.branchLabel=(c,type)=>(c.race==='undead'?D[type]?.branches:R.V4_BRANCHES[type])?.length===1?'':branchLabel(c,type);
   const command=window.__ROADLORDS_ORCS__.keepBranches.find(b=>b.id==='orc_command');
   command.description='Kétszeres főváros-HP és helyőrségi kapacitás. A kapuhoz kötött bónuszok mindig aktívak.';
   R.V4_BRANCHES.orc_warg.find(b=>b.id==='pack').description='Közeli Warglovasonként +1,5% mozgási és támadási sebesség.';
@@ -40,8 +48,8 @@ export function initializeFactionRedesign(R) {
     {id:'dead_realm',name:'A holtak birodalma',icon:'☠',description:'Kétszeres térfélnövelés és kétszeres saját térfélhez kötött bónuszok.'},
     {id:'elite_dominion',name:'Elit légió',icon:'★',description:'A termelőid 50% eséllyel elit egységeket képeznek. Épületeid fenntartása megduplázódik.'},
   ];
-  D.und_dark_tower.description='A saját térfeleden járó ellenségeket erősödő sugarakkal sebzi. Célváltáskor a sebzés visszaáll.';
-  D.und_dark_tower.levels=[1,2,3,4].map(level=>`${level} célpont. Sugaranként 1 sebzés/mp, másodpercenként +1 sebzés/mp. Célváltáskor újra 1-ről indul.`);
+  D.und_dark_tower.description='Erősödő sugarakkal sebez. Minden további Sötét Őrtorony +10% fenntartást ad az összes saját Sötét Őrtoronynak.';
+  D.und_dark_tower.levels=[1,2,3,4].map(level=>`${level} célpont. Sugár: 1 sebzés/mp, másodpercenként +1. Célváltáskor újraindul. További saját Sötét Őrtornyonként +10% fenntartás.`);
   for(const key of ['und_dark_tower'])Object.assign(R.BUILDINGS[key],D[key]);
   R.NORMAL.push({id:'und_territory',kind:'normal',name:'Terjeszkedő sírok',icon:'↔',race:'undead',description:'Saját térfeled +12 méterrel hosszabb.',eligible:c=>c.race==='undead'});
   R.LEGENDARY.push({id:'und_elite_birth',kind:'legendary',name:'Kiválasztott holtak',icon:'★',race:'undead',description:'Egységeid +20% eséllyel elitként jelennek meg. Idézettekre és feltámasztottakra is hat.',eligible:c=>c.race==='undead'&&!R.hasLeg(c,'und_elite_birth')});
@@ -130,7 +138,7 @@ export function initializeFactionRedesign(R) {
       const out=[['Hatás',descriptions[b.type](c,b.level)]];
       if(b.type==='orc_totem')out.push(['Megölt ellenség',`${c.orcSupport?.totemProgress||0} / ${lv(b.level,O.totem)}`]);
       if(b.type==='orc_overseer'&&b.level>=4)out.push(['Csúszka','A következő képzési ciklusra érvényes.']);
-      if(D[b.type])out.push(['Fenntartás',`${(R.undEconomy(c).upkeep.get(b.id)||0).toFixed(2)} Lélek/mp`]);
+      if(D[b.type])out.push(['Fenntartás',`${(R.undEconomy(c).upkeep.get(b.id)||0).toLocaleString('hu-HU',{maximumFractionDigits:2})} Lélek/mp`]);
       return out;
     }
     return rows(c,b);

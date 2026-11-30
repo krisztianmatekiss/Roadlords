@@ -34,8 +34,8 @@ export function createCodexCards(R) {
     const meta = '';
     const price = type === 'keep' ? '' : constructionPrice(R, cost, race);
     return `<article class="rlCodexCard" data-codex-building="${type}" data-race="${race}">${face({id:type,kind:'building',race,name:race === 'orc' && type === 'keep' ? 'Ork főépület' : d.name,category:d.category,art,body,meta,price,mark:uniqueBuildingMark(R,reference,type),footprint:productionFootprint(R,reference,type),metaInBody:!!d.unit})}
-      <nav class="lexLevels" aria-label="${esc(d.name)} szintje">${Array.from({length:max},(_,i)=>`<button type="button" data-codex-level="${i+1}" aria-pressed="${level===i+1}">L${i+1}</button>`).join('')}${bs.map((b,i)=>`<button type="button" data-codex-level="4" data-codex-branch="${esc(b.id)}" title="${esc(b.name)}" aria-pressed="${level===4&&branch===b.id}">L4/${String.fromCharCode(65+i)}</button>`).join('')}</nav>
-      ${selected?`<p class="deckBuildingBranch"><b>${esc(selected.name)}</b></p>`:''}</article>`;
+      <nav class="lexLevels" aria-label="${esc(d.name)} szintje">${Array.from({length:max},(_,i)=>`<button type="button" data-codex-level="${i+1}" aria-pressed="${level===i+1}">L${i+1}</button>`).join('')}${bs.map((b,i)=>`<button type="button" data-codex-level="4" data-codex-branch="${esc(b.id)}" title="${bs.length>1?esc(b.name):'L4'}" aria-pressed="${level===4&&branch===b.id}">L4${bs.length>1?'/'+String.fromCharCode(65+i):''}</button>`).join('')}</nav>
+      ${selected&&bs.length>1?`<p class="deckBuildingBranch"><b>${esc(selected.name)}</b></p>`:''}</article>`;
   }
 
   function upgrade(item, kind, race, city = null, summary = null) {

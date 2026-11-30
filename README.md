@@ -1,4 +1,13 @@
-# Roadlords · V4.88.0
+# Roadlords · V4.94.0
+
+## V4.94.0 – Fajok és fejlesztések
+
+- Átfedő épületek és lapok törlése, új ork Búcsúcsapás, átdolgozott Sámán és Pap.
+- Újra használható Portál 15 másodperces várakozással, tiszta élőhalott alapfenntartások és javított idézési bónuszok.
+- Egyszerűbb L4 jelölések; a kampánymentések követik a törléseket és összevonásokat.
+- A három faji keretterv külön látványtervként készült, a játékban még a meglévő keretek vannak.
+
+[Részletes patchjegyzet](docs/patch-4.94.md) · [Egységek fejlesztésszámai](docs/unit-upgrades-4.94.md). Multiplayer szabályverzió: **42**.
 
 ## V4.88.0 – Állandó építősáv és élőhalott nyersanyagsáv
 

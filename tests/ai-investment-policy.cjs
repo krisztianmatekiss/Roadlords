@@ -64,14 +64,14 @@ check('The forecast inserts funding/operating income between economy and its mil
  const R=__ROADLORDS_RUNTIME__,c=policyReset();c.unlocked=new Set(['keep','lumber','stonecutter','farm','barracks']);const ctx=policyThought(c),out=R.aiForecastInvestment(c,'lumber',ctx,true);
  return out.steps.length>2&&out.steps.some((s,i)=>i>1&&R.aiBuildingMechanics(s.type).produces)&&out.steps.every(s=>s.at>=0&&s.at<=120);
 }));
-check('Abundant income cannot justify an extra Well before a funded useful support',await p.evaluate(()=>{
+check('Abundant income cannot justify an extra Well; an unneeded support is optional',await p.evaluate(()=>{
  const R=__ROADLORDS_RUNTIME__,c=policyReset('undead');R.state.time=180;
- c.unlocked=new Set(['keep','und_well','und_graveyard','und_bone_forge','und_crypt']);
+ c.unlocked=new Set(['keep','und_well','und_graveyard','und_plague_chamber','und_crypt']);
  // Five slower Graveyards provide the same supplied-army premise as the old three.
  for(let n=0;n<5;n++)policyPut(c,'und_well',4);for(let n=0;n<5;n++)policyPut(c,'und_graveyard');c.resources.wood=10000;
- const plan=R.aiPlanInvestment(c,policyThought(c));if(plan.type!=='und_bone_forge')throw Error(JSON.stringify(plan));
+ const plan=R.aiPlanInvestment(c,policyThought(c));if(plan.type==='und_well')throw Error(JSON.stringify(plan));
  c.aiThink=0;R.aiStepCity(c,1);const next=R.aiPlanInvestment(c,policyThought(c));
- return R.buildingOf(c,'und_bone_forge').length===1&&!next.goals.includes('und_bone_forge')&&next.type!=='und_well'&&next.type!=='und_bone_forge';
+ return R.buildingOf(c,'und_well').length===5&&next.type!=='und_well';
 }));
 check('Recruitment saturation does not force another core production line',await p.evaluate(()=>{
  const R=__ROADLORDS_RUNTIME__,c=policyReset();for(let n=0;n<8;n++)policyPut(c,'barracks',3);c.normal.swordsman_dmg=12;R.recomputeCity(c,true);

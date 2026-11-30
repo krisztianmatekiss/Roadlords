@@ -288,10 +288,8 @@ export function installApplicationShell(game) {
       grid.innerHTML = rows.join('') || '<div class="rlCodexEmpty">Nincs találat.</div>';
       symbolizeResources(grid,game,codexRace);
       grid.querySelectorAll('.illustratedCard').forEach(fitCardText);
-      const total = (codexTab === 'buildings' ? Object.entries(BUILDINGS) : codexTab === 'units' ? Object.entries(UNITS) : (codexTab === 'common' ? NORMAL : LEGENDARY).map(x => [x.id, x])).filter(([k, d]) => raceMatches(d, k)).length;
-      const factionCount = entries => entries.filter(([k,d])=>raceMatches(d,k)).length;
-      raceBar.querySelector('.orcNote').textContent = codexRace==='human'?'':`${factionCount(Object.entries(UNITS))} egység · ${factionCount(Object.entries(BUILDINGS))} épület · ${NORMAL.filter(d=>raceMatches(d,d.id)).length} fejlesztés és ${LEGENDARY.filter(d=>raceMatches(d,d.id)).length} legendás fejlesztés`;
-      countEl.textContent = `${rows.length} / ${total} bejegyzés`;
+      raceBar.querySelector('.orcNote').textContent = '';
+      countEl.textContent = '';
     }
     codexBody.querySelectorAll('.rlCodexTab').forEach(btn => btn.onclick = () => {
       codexTab = btn.dataset.tab;

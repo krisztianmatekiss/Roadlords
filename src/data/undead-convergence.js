@@ -7,7 +7,7 @@ export const UNDEAD_CONVERGENCE = Object.freeze({
   shadowCooldown: 8,
   plagueRange: 100, // 10 metres, including lateral distance.
   borderMetres: [5,10,15,20], borderAmplification: [.05,.1,.15,.2],
-  portalUpkeep: [3,2.5,2,1.5], portalIncreaseEvery: 1, portalIncrease: .1,
+  portalUpkeep: [3,2.5,2,1.5], portalIncreaseEvery: 1, portalIncrease: .1, portalCooldown:15,
 });
 const B=UNDEAD_CONVERGENCE,fmt=n=>n.toLocaleString('hu-HU');
 const square=[[0,0],[0,1],[1,0],[1,1]];
@@ -16,11 +16,11 @@ const building=(name,shape,souls,upkeep,category,levels,cityArtIndex,extra={})=>
   race:'undead',icon:'☠',description:levels[0],sourceId:'convergence',...extra,
 });
 export const UNDEAD_CONVERGENCE_BUILDINGS={
-  und_border_obelisk:building('Sírhatárkő',[[0,0]],140,.7,'support',
+  und_border_obelisk:building('Sírhatárkő',[[0,0]],140,.5,'support',
     B.borderMetres.map((n,i)=>`+${n} m saját térfél és +${fmt(B.borderAmplification[i]*100)}% térfélnövelés.`),1),
   und_otherworld_portal:building('Túlvilági portál',square,360,0,'support',
-    B.portalUpkeep.map(n=>`Bekapcsolva a kapuból kivonulók a saját térfélhatárra érkeznek. Fenntartás: ${fmt(n)} Lélek/mp, aktív másodpercenként +10%.`),
-    3,{unique:true,description:'Bekapcsolva a kapuból kivonuló egységeket a saját térfélhatárra küldi. Fenntartása aktív másodpercenként 10%-kal nő.'}),
+    B.portalUpkeep.map(n=>`Kivonulás a térfélhatárra. Fenntartás: ${fmt(n)} Lélek/mp, aktív mp-enként +10%. Kikapcsolva alapárra áll. Újrahasználat: 15 mp.`),
+    3,{unique:true,description:'Bekapcsolva a kapuból kivonuló egységeket a saját térfélhatárra küldi. Fenntartása aktív másodpercenként 10%-kal nő. Kikapcsolva alaphelyzetbe áll; újrahasználat: 15 mp.'}),
 };
 export const UNDEAD_CONVERGENCE_UPGRADES=[
   {id:'vampire_leg_infection',name:'Vérfertőzés',scope:'Vámpír',description:'A Vámpír által megölt ellenség helyén saját Vámpír támad fel 25% HP-val.'},

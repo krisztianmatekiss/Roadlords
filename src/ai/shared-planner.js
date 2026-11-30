@@ -404,10 +404,10 @@ export function installSharedAiPlanner(R) {
           const deficit=ctx.resources.some(r=>metrics.gain[r]<metrics.use[r]);
           if((BUILDING_MECHANICS[saved]?.produces||!deficit&&!ctx.pressure)&&invest(opportunity(saved,ctx),ctx))return;
         }
-        // Finance a required excavation before the last affordable plots are
+        // Finance required storage for the planned building or excavation before plots are
         // consumed by other growth. This is a budget prerequisite, not a
         // compulsory warehouse count or faction-specific opening sequence.
-        if(!ctx.pressure&&ctx.growth.landStorageRequired){
+        if(!ctx.pressure&&(ctx.growth.landStorageRequired||ctx.growth.storageRequired&&!ctx.growth.growing)){
           const store=available(c).find(t=>{
             if(!BUILDING_MECHANICS[t]?.storage)return false;
             if(R.findCell(c,t))return true;

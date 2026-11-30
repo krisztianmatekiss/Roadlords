@@ -7,7 +7,7 @@ export const UNDEAD_EXPANSION = [
   {id:'und_home_march',name:'Síri menet',kind:'normal',description:'Élőhalottaid +10% mozgási sebességet kapnak a saját térfélen.'},
   {id:'und_siege_force',name:'Holtak ostroma',kind:'normal',description:'Élőhalottaid +10% sebzést okoznak az ellenséges tornyoknak és fővárosnak.'},
   {id:'und_spawn_ward',name:'Lélekpáncél',kind:'normal',description:'Élőhalottaid 8% Max HP-nak megfelelő pajzzsal jelennek meg. Idézettek is megkapják.'},
-  {id:'und_rise_skeleton',name:'Csontok ébredése',kind:'legendary',description:'Harcban elesett élőhalottaid 25% eséllyel Csontvázként támadnak fel.'},
+  {id:'und_rise_skeleton',name:'Csontok ébredése',kind:'legendary',description:'Harcban elesett élőhalottaid 25% eséllyel Csontvázként vagy Csontváz Íjászként támadnak fel.'},
   {id:'und_rise_archer',name:'Síron túli íjászok',kind:'legendary',description:'Harcban elesett élőhalottaid 25% eséllyel Csontváz Íjászként támadnak fel.'},
   {id:'und_death_chain',name:'Halálkaszkád',kind:'legendary',description:'Ellenség halálakor a legközelebbi másik ellenség 20% Max HP-t sebződik. Halálával a lánc folytatódik.'},
   {id:'und_twin_training',name:'Kettős ébredés',kind:'legendary',description:'Minden kiképzett élőhalott 30% eséllyel egy ingyenes, azonos egységet is ad.'},

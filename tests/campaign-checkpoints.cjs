@@ -1,6 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{
- const D=await import('data:text/javascript;base64,'+fs.readFileSync('src/campaign/definitions.js').toString('base64'));
+ const moduleUrl=file=>{const path=require('node:path');const source=fs.readFileSync(file,'utf8').replace(/from '([^']+)'/g,(_,name)=>`from '${moduleUrl(path.resolve(path.dirname(file),name))}'`);return 'data:text/javascript;base64,'+Buffer.from(source).toString('base64');};
+ const D=await import(moduleUrl('src/campaign/definitions.js'));
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
  const report={checks:[],errors:[]},check=(name,ok,data)=>{assert(ok,name+(data?' '+JSON.stringify(data):''));report.checks.push(name);console.log('PASS',name);};
  try{
@@ -10,7 +11,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   check('New checkpoints roundtrip with their actual faction starter set',JSON.stringify(D.readCampaignRun(JSON.stringify(valid),catalog))===JSON.stringify(valid));
   const retired={...D.newCampaignRun('undead',42,catalog.undead.basics),stage:1,status:'reward',permanent:[{id:'skeleton_leg_archer',kind:'legendary',count:1}],loot:{unlocked:['keep',...catalog.undead.basics],cards:[{id:'skeleton_leg_archer',kind:'legendary',count:1},{id:'und_first_guard',kind:'legendary',count:1}]}};
   const migrated=D.readCampaignRun(JSON.stringify(retired),catalog);
-  check('Retired Archer legendary cannot invalidate a saved campaign or pending reward',migrated?.stage===1&&migrated.permanent[0].id==='und_rise_archer'&&migrated.loot.cards.length===1&&migrated.loot.cards[0].id==='und_first_guard');
+  check('Retired Archer legendary cannot invalidate a saved campaign or pending reward',migrated?.stage===1&&migrated.permanent[0].id==='und_rise_skeleton'&&migrated.loot.cards.length===1&&migrated.loot.cards[0].id==='und_first_guard');
   const retiredOrc={...D.newCampaignRun('orc',42,catalog.orc.basics),stage:1,status:'reward',permanent:[{id:'orc_transfusion',kind:'legendary',count:1}],loot:{unlocked:['keep',...catalog.orc.basics],cards:[{id:'orc_transfusion',kind:'legendary',count:1}]}};
   const migratedOrc=D.readCampaignRun(JSON.stringify(retiredOrc),catalog);
   check('Retired transfusion migrates without losing an Orc campaign or pending reward',migratedOrc?.permanent[0].id==='orc_last_stand'&&migratedOrc.loot.cards[0].id==='orc_last_stand');

@@ -76,7 +76,7 @@ export function initializeCityLibraryAndGuild(runtime) {
   function mastersInterval(c) {
     const b = runtime.buildingOf(c, MASTERS)[0];
     if (!b) return Infinity;
-    if (b.level >= 4 && runtime.hasBranch(c, MASTERS, MASTER_FAST_BRANCH)) return 90;
+    if (b.level >= 4) return 90;
     return b.level <= 1 ? 300 : b.level === 2 ? 240 : 180;
   }
   function mastersEligible(c) {
@@ -223,7 +223,7 @@ export function initializeCityLibraryAndGuild(runtime) {
       return;
     }
     c.mastersGuildProgress = 0;
-    for(let copy=0;copy<(runtime.townhallPower?.(c,b)||1);copy++) { if (b.level >= 4 && runtime.hasBranch(c, MASTERS, MASTER_CHOICE_BRANCH)) triggerMasterChoice(c);else giveRandomMasterUpgrade(c); }
+    for(let copy=0;copy<(runtime.townhallPower?.(c,b)||1);copy++) { giveRandomMasterUpgrade(c); }
   }
   const oldTickV4941 = runtime.tick;
   runtime.tick = function (dt) {

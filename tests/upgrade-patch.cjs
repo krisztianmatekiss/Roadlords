@@ -9,8 +9,8 @@ try{
   const reset=race=>{R.state.units=[];R.roadResetCity(R.P,race);R.roadResetCity(R.E,race==='undead'?'human':'undead');R.recomputeCity(R.P,false);R.recomputeCity(R.E,false);R.P.normal={};R.P.normalRarities={};R.P.legends=new Set();R.roadReindex();};
   const pick=(id,rarity='rare')=>R.applyChoice(R.P,C.option(id,rarity));
   reset('human');out.human=['spawn_speed','all_damage','frugal_training','building_discount'].every(id=>['common','uncommon','rare'].every(r=>R.normalRarityPool(R.P,r).some(o=>o.id===id)));
-  reset('orc');out.orc=['orc_move','orc_siege_damage','orc_food_discount','orc_as','orc_hp'].every(id=>R.normalRarityPool(R.P,'common').some(o=>o.id===id))&&!R.normalRarityPool(R.P,'common').some(o=>o.id==='orc_cursed_damage');
-  out.life=['orc_lifesteal','vampire_common_lifesteal'].every(id=>Object.keys(C.editions(id)).join()==='rare');
+  reset('orc');out.orc=['orc_move','orc_food_discount','orc_as','orc_hp'].every(id=>R.normalRarityPool(R.P,'common').some(o=>o.id===id))&&!R.normalRarityPool(R.P,'common').some(o=>o.id==='orc_cursed_damage');
+  out.life=!C.definition('orc_lifesteal')&&Object.keys(C.editions('vampire_common_lifesteal')).join()==='rare';
   const base=R.statsFor(R.P,{key:'orc_warrior'}).hp;for(const rarity of ['common','uncommon','rare'])pick('orc_warrior_hp',rarity);
   R.renderRelics();out.deck={ratio:R.statsFor(R.P,{key:'orc_warrior'}).hp/base,count:C.count(R.P),groups:C.grouped(R.P).length,articles:R.$$('#relicList [data-relic="orc_warrior_hp"]').length,badge:R.$('#relicList .relicOwnedCount').textContent,body:R.$('#relicList .rlCodexContent').textContent,rarities:[...R.$$('#relicList .relicRarityCounts span')].map(n=>[n.dataset.rarity,n.textContent])};
   const snap=R.mpRevive(R.mpCitySnapshot(R.P));out.snapshot=C.grouped(snap)[0].count===3&&snap.normal.orc_warrior_hp===4.5&&JSON.stringify(snap.normalRarities)===JSON.stringify(R.P.normalRarities);
@@ -37,7 +37,7 @@ try{
   R.renderStatic();return out;
  });report.logic=result;
  check('General Human and Orc cards are available before a producer; curse damage still requires a Shaman',result.human&&result.orc);
- check('Faction-wide lifesteal remains Epic-only',result.life);
+ check('Vampire lifesteal remains Epic-only and global Orc lifesteal is retired',result.life);
  check('Mixed rarities display one owned card, three picks, a real +45% effect and each rarity count',Math.abs(result.deck.ratio-1.45)<1e-8&&result.deck.count===3&&result.deck.groups===1&&result.deck.articles===1&&result.deck.badge==='×3'&&result.deck.body.includes('+45%')&&result.deck.rarities.length===3,result.deck);
  check('Opponent decks and multiplayer snapshots retain grouped counts and actual summed strength',result.enemy&&result.snapshot);
  check('Two Berserker picks heal exactly 16% of actual HP damage; Warrior bleeding stacks linearly',result.leech.damage>0&&Math.abs(result.leech.heal-result.leech.damage*.16)<1e-7&&result.bleed===2,result.leech);

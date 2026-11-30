@@ -11,9 +11,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    const reset=race=>{R.roadResetCity(R.P,race);R.P.legends=new Set();R.P.normal={};R.P.normalRarities={};R.recomputeCity(R.P,false);return R.P;};
    const add=(type,level)=>{const b={id:'rarity-'+type,type,row:0,col:0,rotation:0,level,progress:0};R.P.buildings.push(b);R.P.levels[type]=level;return b;};
    out.canonical=R.LEGENDARY.every(def=>R.upgradeCopyPreview(R.P,{...def,kind:'legendary'}).description===catalog.definition(def.id,'legendary').description);
-   out.complete=R.NORMAL.length===89&&R.NORMAL.every(d=>Object.keys(catalog.editions(d.id)).length>0);
+   out.complete=R.NORMAL.length===87&&R.NORMAL.every(d=>Object.keys(catalog.editions(d.id)).length>0);
    out.upward=R.NORMAL.every(d=>{const keys=Object.keys(catalog.editions(d.id)),all=['common','uncommon','rare'];return keys.join()===all.slice(all.indexOf(keys[0])).join();});
-   out.selective=Object.keys(catalog.editions('orc_lifesteal')).join()==='rare'&&Object.keys(catalog.editions('ghost_common_dodge')).join()==='common,uncommon,rare'&&Object.keys(catalog.editions('orc_bleed')).join()==='common,uncommon,rare';
+   out.selective=Object.keys(catalog.editions('vampire_common_lifesteal')).join()==='rare'&&Object.keys(catalog.editions('ghost_common_dodge')).join()==='common,uncommon,rare'&&Object.keys(catalog.editions('orc_bleed')).join()==='common,uncommon,rare';
    reset('human');add('barracks',1);
    out.levels=[];
    for(let level=1;level<=4;level++){
@@ -28,15 +28,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    for(const o of copies)R.applyChoice(R.P,o);
    out.mixed={hp:R.statsFor(R.P,{key:'orc_warrior'}).hp,before,strength:R.P.normal.orc_warrior_hp,count:catalog.count(R.P),owned:catalog.owned(R.P).map(x=>[x.option.rarity,x.count]),events:R.P.pickEvents?.map(e=>e.rarity)};
    const stats=R.mpStrategy(R.P),snap=R.mpRevive(R.mpCitySnapshot(R.P));
-   out.network=JSON.stringify(stats.normalRarities)===JSON.stringify(snap.normalRarities)&&catalog.count(snap)===3&&snap.normal.orc_warrior_hp===4.5&&R.gameRulesVersion===41;
+   out.network=JSON.stringify(stats.normalRarities)===JSON.stringify(snap.normalRarities)&&catalog.count(snap)===3&&snap.normal.orc_warrior_hp===4.5&&R.gameRulesVersion===42;
    R.renderRelics();out.deck=[...R.$$('#relicList [data-relic="orc_warrior_hp"]')].map(c=>({rarity:c.querySelector('.cardFace').dataset.upgradeRarity,count:c.querySelector('.relicOwnedCount').textContent}));
    R.P.rerolls=2;const options=copies.map((o,i)=>catalog.option(['orc_warrior_hp','orc_warrior_dmg','orc_warrior_hp'][i],o.rarity));
    R.state.choiceContext={source:'timer',tier:'common',subtype:null,opts:options,remaining:1};
    R.rerollCurrentChoice();out.reroll=R.state.choiceContext.opts.slice(0,3).map(o=>o.rarity);
    // Restore actual prerequisites after each sample; no simulator-only grants.
-   R.state.choiceContext.opts=[catalog.option('orc_warrior_hp','common'),catalog.option('orc_warrior_dmg','uncommon'),catalog.option('orc_lifesteal','rare')];
+   R.state.choiceContext.opts=[catalog.option('orc_warrior_hp','common'),catalog.option('orc_warrior_dmg','uncommon'),catalog.option('orc_crit','rare')];
    R.P.bans=2;R.banChoiceAt(2);
-   out.ban=R.P.banned.has('orc_lifesteal')&&R.state.choiceContext.opts[2]?.rarity==='rare'&&['common','uncommon','rare'].every(r=>!R.normalRarityPool(R.P,r).some(o=>o.id==='orc_lifesteal'));
+   out.ban=R.P.banned.has('orc_crit')&&R.state.choiceContext.opts[2]?.rarity==='rare'&&['common','uncommon','rare'].every(r=>!R.normalRarityPool(R.P,r).some(o=>o.id==='orc_crit'));
    reset('undead');R.P.legends.add('specialization');
    const savedRandom=Math.random;Math.random=()=>0;
    try{R.applyChoice(R.P,catalog.option('und_spawn_ward','common'));R.applyChoice(R.P,catalog.option('und_spawn_ward','common'));}finally{Math.random=savedRandom;}
@@ -81,7 +81,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    towers.forEach((t,i)=>t.alive=saved[i]);reset('undead');
    return out;
   });report.logic=logic;
-  check('All 89 upgrades extend upward through Rare without adding editions below their minimum',logic.complete&&logic.upward&&logic.selective&&logic.ghost.description.includes('+10 százalékpont'));
+  check('All 87 upgrades extend upward through Rare without adding editions below their minimum',logic.complete&&logic.upward&&logic.selective&&logic.ghost.description.includes('+10 százalékpont'));
   check('A real L1/L2/L3/L4 producer unlocks Common/Uncommon/Rare/unit relic respectively',JSON.stringify(logic.levels)===JSON.stringify([[true,false,false,false],[true,true,false,false],[true,true,true,false],[true,true,true,true]]));
   check('Mixed editions grant actual +10/+15/+20% HP while counting three acquired cards',logic.mixed.strength===4.5&&logic.mixed.count===3&&Math.abs(logic.mixed.hp/logic.mixed.before-1.45)<.01&&logic.mixed.owned.length===3);
   check('Deck variants, full snapshots, strategy messages and pick flights preserve rarity and real card counts',logic.network&&logic.deck.length===1&&logic.deck[0].count==='×3'&&logic.mixed.events.join()==='common,uncommon,rare');
@@ -93,7 +93,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   check('Epic training discount is exactly 20%, and mixed rarity purchases respect the building discount cap',logic.newEditions.frugal.description.includes('20%')&&logic.newEditions.frugal.after==='80%'&&logic.newEditions.discount.count===5&&logic.newEditions.discount.raw===5&&!logic.newEditions.discount.eligible);
   check('Territory editions grant and preview 12/18/24 real metres', ['common','uncommon','rare'].every((r,i)=>{const t=logic.newEditions[r].territory;return t.delta===[12,18,24][i]&&t.preview===`+${t.actual} m`&&t.description.includes(String(t.delta));}));
   check('Normal rarity distribution is 70/25/5 without changing relic progression',Object.entries({common:.7,uncommon:.25,rare:.05}).every(([k,v])=>Math.abs(logic.distribution[k]/20000-v)<.012));
-  check('Vampire base HP is 440; building relics require L4; level-granting progression cards remain obtainable',logic.vampire===440&&!logic.wellBefore&&logic.wellAfter&&logic.progression);
+  check('Vampire base HP is 440; retired compact wells stay unavailable; level-granting progression cards remain obtainable',logic.vampire===440&&!logic.wellBefore&&!logic.wellAfter&&logic.progression);
   check('Retired tower upgrades are absent and cannot affect tower stats; remaining relics are obtainable',logic.removed&&logic.retiredEffects&&logic.salvo&&logic.rebuild);
   await p.waitForFunction(()=>__ROADLORDS_RUNTIME__.menuOpening.ready);await p.locator('.menuBrand').click();await p.waitForTimeout(500);await p.locator('#rlOpenCodex').click();
   await p.locator('[data-codex-race=\"orc\"]').click();await p.locator('#rlCodexPanel [data-tab="common"]').click();
@@ -101,7 +101,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   check('Codex uses the same Epic +20% description, footer and L3 prerequisite',await hp.evaluate(c=>c.querySelector('.cardFace').dataset.upgradeRarity==='rare'&&c.querySelector('.rlCodexContent').textContent.includes('+20%')&&c.querySelector('.cardFooter').textContent==='EPIKUS'&&c.querySelector('.upgradeRequirement').textContent.includes('L3')));
   check('Every common-starting card offers all three editions in the codex',await p.locator('#rlCodexPanel [data-codex-upgrade="orc_bleed"]').evaluate(c=>[...c.querySelectorAll('[data-codex-rarity]')].map(b=>b.dataset.codexRarity).join()==='common,uncommon,rare'));
   check('Berserker lifesteal has Common, Rare and Epic editions',await p.locator('#rlCodexPanel [data-codex-upgrade="orc_leech"]').evaluate(c=>[...c.querySelectorAll('[data-codex-rarity]')].map(b=>b.dataset.codexRarity).join()==='common,uncommon,rare'));
-  check('Rare-only lifesteal has one visible edition at its actual +3-point strength',await p.locator('#rlCodexPanel [data-codex-upgrade="orc_lifesteal"]').evaluate(c=>c.querySelectorAll('[data-codex-rarity]').length===1&&c.querySelector('.rlCodexContent').textContent.includes('+3')&&c.querySelector('.cardFace').dataset.upgradeRarity==='rare'));
+  check('Retired global Orc lifesteal is absent from the codex',await p.locator('#rlCodexPanel [data-codex-upgrade="orc_lifesteal"]').count()===0);
   const appearance=[];
   for(const [race,id]of [['human','swordsman_hp'],['orc','orc_warrior_hp'],['undead','skeleton_common_hp']]){
    await p.locator('[data-codex-race="'+race+'"]').click();

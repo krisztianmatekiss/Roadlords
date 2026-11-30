@@ -20,12 +20,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  function hit(a,b){a.stunTime=0;R.roadRealAttack(a,b);}
  let c=reset();R.roadResetCity(c,'undead');check('Undead opening has 280 Souls and the well costs 220 for a full 2×2 plot',c.resources.wood===280&&R.buildPrice(c,'und_well').wood===220&&R.cityBuildingCells(c,{type:'und_well',row:0,col:0,rotation:0}).length===4);
  c=reset();const well=add(c,'und_well');check('New well has four times old production and upkeep',R.productionRates(c).wood===7&&R.undEconomy(c).upkeep.get(well.id)===2);
- c.legends.add('und_compact_wells');R.recomputeCity(c,true);check('Compact wells halve income/upkeep and footprint, preserving price',R.cityBuildingCells(c,well).length===1&&R.productionRates(c).wood===5&&R.undEconomy(c).upkeep.get(well.id)===1&&R.buildPrice(c,'und_well').wood===220);
- check('Compact footprint remains scoped to its own city',R.cityBuildingCells(R.E,{...well}).length===4);
- check('Compact well card copy matches actual production and upkeep while the base Lexicon stays unmodified',R.cardBuildingCopy.metrics('undead','und_well',1,c).description==='+2 Lélek/mp.'&&R.cardBuildingCopy.metrics('undead','und_well',1).description==='+4 Lélek/mp.');
- c=reset('undead');R.E.terrain.fill(null);R.E.legends.add('und_compact_wells');
- for(let row=0;row<R.GRID;row++)for(let col=0;col<R.GRID;col++)if(row||col)R.E.buildings.push({id:`filler-${row}-${col}`,type:'und_border_obelisk',row,col,rotation:0,level:1,inactive:true});
- check('Undead AI finds a compact enemy-city Well plot independently of the player legendary',R.findCell(R.E,'und_well')?.slice(0,2).join(',')==='0,0');R.E.legends.delete('und_compact_wells');c.legends.add('und_compact_wells');check('A player-only compact Well cannot make the AI select an illegal 1×1 plot',R.findCell(R.E,'und_well')===null);
+ check('Retired compact wells are unavailable and base wells keep their full footprint',!R.LEGENDARY.some(d=>d.id==='und_compact_wells')&&R.cityBuildingCells(c,well).length===4);
  c=reset('undead');c.legends.add('vampire_leg_infection');R.E.legends=new Set(['und_rise_skeleton','und_rise_archer']);c.legends.add('und_raise_enemy');add(R.E,'und_rebirth_tomb',4);add(c,'und_garden_of_dead',4);
  let a=unit(c,'und_vampire',4500),b=unit(R.E,'und_zombie',4520);b.hp=1;const random=Math.random;Math.random=()=>0;hit(a,b);Math.random=random;
  let born=R.state.units.filter(u=>u.alive&&u!==a&&u.side==='player');check('Vampire infection creates exactly one 25%-HP Vampire and suppresses conflicting revivals',!b.alive&&born.length===1&&born[0].key==='und_vampire'&&near(born[0].hp,born[0].maxHp*.25)&&!R.E.undeadState.freeQueue.length&&R.E.releaseQueue.length===0,{born:born.map(u=>[u.key,u.hp,u.maxHp]),enemyQueued:R.E.releaseQueue.length});
@@ -44,13 +39,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  c=reset();c.legends.add('und_grave_islands');add(c,'und_border_obelisk');a=unit(c,'und_zombie',5300);a.hp=0;R.killUnit(a,true);check('Territory amplification also scales grave-island radius',R.isOwnHalf({side:'player',lane:5383,offset:0})&&!R.isOwnHalf({side:'player',lane:5385,offset:0}));
  c=reset();check('Soul Rift is absent from definitions, choices and AI plans',!R.BUILDINGS.und_soul_rift&&!R.UNLOCKABLE.includes('und_soul_rift')&&!R.aiStrategyAnchors(c).some(p=>p.anchor.id==='und_soul_rift'));
  c=reset();let portal=add(c,'und_otherworld_portal');c.undPortalEnabled=true;R.recomputeCity(c,true);a=R.releaseUnit(c,{key:'und_skeleton'});check('Enabled portal relocates gate troops to own boundary',a.lane===R.territoryBoundary());a=R.undSpawn(c,'und_skeleton',1000,55);check('Field summons preserve their chosen point instead of using the portal',a.lane===1000&&a.offset===55);
- R.produceResources(c,30);check('Portal upkeep escalates after 30 cumulative active seconds',near(R.undEconomy(c).upkeep.get(portal.id),3*Math.pow(1.1,30)));c.undPortalEnabled=false;R.produceResources(c,30);check('Disabled portal pauses its clock, costs nothing and restores gate release',c.undeadState.portalUptime===30&&R.undEconomy(c).upkeep.get(portal.id)===0&&R.releaseUnit(c,{key:'und_skeleton'}).lane<R.PATH_LENGTH/4);
- c.undPortalEnabled=true;check('Re-enabling does not reset escalating upkeep',near(R.undEconomy(c).upkeep.get(portal.id),3*Math.pow(1.1,30)));
+ R.produceResources(c,30);check('Portal upkeep escalates after 30 cumulative active seconds',near(R.undEconomy(c).upkeep.get(portal.id),3*Math.pow(1.1,30)));R.setPortalEnabled(c,false);R.produceResources(c,30);check('Disabled portal resets its clock, costs nothing and restores gate release',c.undeadState.portalUptime===0&&R.undEconomy(c).upkeep.get(portal.id)===0&&R.releaseUnit(c,{key:'und_skeleton'}).lane<R.PATH_LENGTH/4);
+ R.state.time+=15;R.setPortalEnabled(c,true);check('Re-enabling after cooldown starts at base upkeep',near(R.undEconomy(c).upkeep.get(portal.id),3));
  let tower=R.towers.find(t=>t.id==='e1');tower.alive=true;tower.hp=tower.maxHp;R.roadRefreshFrontiers();a=R.releaseUnit(c,{key:'und_skeleton'});check('The portal cannot bypass a live enemy road tower',a.lane<tower.lane);
  c=reset();portal=add(c,'und_otherworld_portal');c.undPortalEnabled=true;c.resources.wood=0;c.undeadState.portalUptime=900;R.produceResources(c,.1);check('Unfunded portal switches off automatically',!c.undPortalEnabled);
  c=reset();check('Soul Blade is retired from definitions, unlocks and the choice pool',!R.BUILDINGS.und_soul_blade&&!R.UNLOCKABLE.includes('und_soul_blade')&&!R.buildingUnlockPool(c).some(o=>o.id==='und_soul_blade'));
  for(const type of ['und_border_obelisk','und_otherworld_portal'])check(type+' has card art and a description',R.cardBuildingImageTag(type).includes('data-undead-building')&&!!R.BUILDINGS[type].description);
- check('All five legendary cards are registered once with their own art', ['vampire_leg_infection','ghost_leg_shadow_leap','vampire_leg_night_predator','und_wandering_plague','und_compact_wells'].every(id=>R.LEGENDARY.filter(o=>o.id===id).length===1));
+ check('All four remaining legendary cards are registered once with their own art', ['vampire_leg_infection','ghost_leg_shadow_leap','vampire_leg_night_predator','und_wandering_plague'].every(id=>R.LEGENDARY.filter(o=>o.id===id).length===1));
  return out;
  });
  const packet=await page.evaluate(()=>{
@@ -63,8 +58,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const sync=await guest.evaluate(packet=>{const R=__ROADLORDS_RUNTIME__;R.MP.enabled=true;R.MP.role='guest';R.MP.started=true;R.MP.pendingStrategy=null;R.mpApplySnapshot(packet);const u=R.state.units.find(u=>u.key==='und_vampire');return {portal:R.P.undPortalEnabled,uptime:R.P.undeadState.portalUptime,unit:{side:u.side,lane:u.lane,offset:u.offset,night:u.undNightSpent,ready:u.undShadowReadyAt,temp:u.temporary},strategy:R.mpStrategy(R.P)};},packet);
  report.checks.push({name:'Real multiplayer snapshots mirror portals, temporary lifetimes and spent ability states',ok:sync.portal&&sync.uptime===61&&sync.unit.side==='enemy'&&sync.unit.lane===8600&&sync.unit.offset===-25&&sync.unit.night&&sync.unit.ready===108&&sync.unit.temp===15,details:sync.unit});
  const strategy=sync.strategy;strategy.undPortalEnabled=false;
- const hostSafe=await page.evaluate(data=>{const R=__ROADLORDS_RUNTIME__;R.mpApplyGuestStrategy(data,42);return !R.E.undPortalEnabled&&R.E.undeadState.portalUptime===61;},strategy);
- report.checks.push({name:'Guest can switch its portal but cannot reset host escalating upkeep',ok:hostSafe});
+ const hostSafe=await page.evaluate(data=>{const R=__ROADLORDS_RUNTIME__;R.mpApplyGuestStrategy(data,42);return !R.E.undPortalEnabled&&R.E.undeadState.portalUptime===0&&R.undPortalCooldown(R.E)===15;},strategy);
+ report.checks.push({name:'Guest can switch off its portal; the host resets upkeep and enforces cooldown',ok:hostSafe});
  await guest.close();
  for(const c of report.checks)console.log((c.ok?'PASS ':'FAIL ')+c.name+(c.ok?'':' '+JSON.stringify(c.details)));
  assert(report.checks.every(c=>c.ok),'Convergence integration assertions');assert.equal(report.errors.length,0,report.errors.join('\n'));

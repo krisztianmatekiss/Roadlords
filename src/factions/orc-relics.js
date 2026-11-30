@@ -351,7 +351,7 @@ export function initializeFactionsOrcRelics(runtime) {
   const oldKill = runtime.killUnit;
   runtime.killUnit = function (u, combat = true) {
     if (!u?.alive) return;
-    const savedCurseSources = runtime.auditCurseCopy(u),
+    const savedCurseSources = runtime.auditCurseCopy(u),savedCurseSlow={...u.orcCurseSlowSources},
       savedCurses = {...u.orcCurses};
     const result = oldKill(u, combat);
     if (u.alive || !combat) return result;
@@ -360,9 +360,12 @@ export function initializeFactionsOrcRelics(runtime) {
     if (orc(opponent) && Math.random() < Math.min(1, .1 * runtime.countNormal(opponent, 'orc_loot'))) gain(opponent, runtime.C(2, 2, 2));
     if (u.orcCargo?.length) unload(u);
     if (leg(opponent, 'curse_spread') && savedCurses.curse > 0) {
-      const v = near(u, u.side, 80)[0];
-      if (v) for (const [power,time] of Object.entries(savedCurseSources.curse || {}))
-        if(time > 0) O.applyCurse(v,'curse',time,+power);
+      const v = near(u, u.side, 100).sort((a,b)=>runtime.roadDistance(a,u)-runtime.roadDistance(b,u)||a.id-b.id)[0];
+      if (v) {
+        for (const [power,time] of Object.entries(savedCurseSources.curse || {}))if(time > 0) O.applyCurse(v,'curse',time,+power);
+        for (const [power,time] of Object.entries(savedCurseSlow))if(time>0)runtime.auditApplyCurse(v,'curse',time,+power,true);
+        v.stunTime=Math.max(v.stunTime||0,.5);
+      }
     }
     const amount = u.key === 'orc_warrior' && leg(c, 'last_blood') ? u.damage * 2 : u.key === 'orc_troll' && leg(c, 'last_rampage') ? u.maxHp * .25 : 0;
     if (amount) reactions.push(() => {

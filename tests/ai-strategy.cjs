@@ -49,9 +49,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    R.state.units=Array.from({length:8},(_,id)=>({id,key:'swordsman',alive:true,side:'enemy',lane:1000}));c.garrison=Array.from({length:6},()=>R.makeEntry(c,'swordsman'));c.gateMode='closed';R.enemyGateAI();return c.gateMode==='open'&&c.releaseQueue.length===6;
   }));
   check('Undead support investment receives a turn as its army grows, without a forced faction build order',await p.evaluate(()=>{
-   const R=__ROADLORDS_RUNTIME__,c=strategyReset('undead');c.unlocked.add('und_bone_forge');for(let n=0;n<5;n++)strategyPut('und_well');R.setBuildingLevel(c,'und_well',4);for(let n=0;n<3;n++)strategyPut('und_graveyard');
-   for(let n=0;n<10&&!R.hasBuilding(c,'und_bone_forge');n++){c.resources=R.C(10000,0,0);strategyTick();}
-   return R.buildingOf(c,'und_bone_forge').length===1;
+   const R=__ROADLORDS_RUNTIME__,c=strategyReset('undead');c.unlocked.add('und_plague_chamber');for(let n=0;n<5;n++)strategyPut('und_well');R.setBuildingLevel(c,'und_well',4);for(let n=0;n<3;n++)strategyPut('und_graveyard');
+   for(let n=0;n<10&&!R.hasBuilding(c,'und_plague_chamber');n++){c.resources=R.C(10000,0,0);strategyTick();}
+   return R.buildingOf(c,'und_plague_chamber').length===1;
   }));
   check('Undead AI does not buy a Hatchery that would affect only excluded Graveyards',await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__,c=strategyReset('undead');c.unlocked.add('und_corrupted_hatchery');for(let n=0;n<5;n++)strategyPut('und_well');R.setBuildingLevel(c,'und_well',4);for(let n=0;n<3;n++)strategyPut('und_graveyard');c.resources=R.C(10000,0,0);strategyTick();return !R.hasBuilding(c,'und_corrupted_hatchery');

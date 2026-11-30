@@ -48,7 +48,7 @@ export function installAiInvestmentPlan(R){
     const storageIndex=needsStorage.indexOf(true);
     if(storageIndex>=0&&stores[0])goals.splice(storageIndex,0,stores[0]);
     if(R.aiStoragePressure(c,metrics)&&stores[0]&&!goals.includes(stores[0]))goals.unshift(stores[0]);
-    return {target,budget,future,goals:[...new Set(goals)].slice(0,4),sources,expanding,landStorageRequired,growing:room>0&&R.aiResourceKeys(c).some(r=>metrics.gain[r]+.01<target[r])};
+    return {target,budget,future,goals:[...new Set(goals)].slice(0,4),sources,expanding,landStorageRequired,storageRequired:needsStorage.some(Boolean),growing:room>0&&R.aiResourceKeys(c).some(r=>metrics.gain[r]+.01<target[r])};
   };
   const operational=(c,ctx)=>{
     const flow=R.resourceFlowRates(c),use={...flow.use};

@@ -4,7 +4,7 @@ export function initializeFactionsOrcPositiveStatuses(runtime) {
   const O = window.__ROADLORDS_ORCS__;
   const defs = {
     veteran: ['Elit', '★', '#f3d577', 'Tartós rang: +50% életerő és sebzés.'],
-    curse: ['Átok', '☠', '#ce9cff', '+25% kapott és −25% kiosztott sebzés. Erősített Átoknál +50% és −50%. Azonos Átkok nem halmozódnak.'],
+    curse: ['Átok', '☠', '#ce9cff', 'Alapból +25% kapott és −25% kiosztott sebzés. Erősebb Átok felülírja a gyengébbet; maximum 60%.'],
     bleed: ['Vérzés', '♦', '#ff6b82', 'Másodpercenként az értékével sebez, majd 1-gyel csökken. Összeadódik.'],
     poison: ['Mérgezés', '☠', '#a4ed65', 'Másodpercenként az értékével sebez, majd 1-gyel csökken. Nem ölhet. −30% kapott gyógyítás.'],
     burn: ['Égés', '♨', '#ff815d', 'Az Égés sebzését 4 másodperc alatt okozza. Az új Égés hozzáadódik a megmaradt sebzéshez.'],

@@ -15,10 +15,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await p.goto(process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/');await p.waitForFunction(()=>window.__ROADLORDS_RUNTIME__);
   const inventory=await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__;return {building:Object.entries(R.BUILDINGS).filter(([id,d])=>R.factionMatches('human',d,id)).map(([id])=>id),normal:R.NORMAL.filter(d=>!d.race||d.race==='human').map(d=>d.id),legendary:R.LEGENDARY.filter(d=>!d.race||d.race==='human').map(d=>d.id)};});
   const all=Object.entries(inventory).filter(([kind])=>kind!=='building').flatMap(([kind,ids])=>ids.map(id=>manifest.scenes[`human-${kind}:${id}`]));
-  check('All 26 normal and 55 legendary cards have 81 distinct in-bounds illustrations',inventory.building.length===23&&inventory.normal.length===26&&inventory.legendary.length===55&&all.every(s=>s&&s.source.startsWith('human-cards-')&&s.rect[0]>=0&&s.rect[1]>=0&&s.rect[0]+s.rect[2]<=manifest.sources[s.source].width&&s.rect[1]+s.rect[3]<=manifest.sources[s.source].height)&&new Set(all.map(s=>s.source+':'+s.rect.join(','))).size===81);
+  check('All 26 normal and 48 legendary cards have 74 distinct in-bounds illustrations',inventory.building.length===23&&inventory.normal.length===26&&inventory.legendary.length===48&&all.every(s=>s&&s.source.startsWith('human-cards-')&&s.rect[0]>=0&&s.rect[1]>=0&&s.rect[0]+s.rect[2]<=manifest.sources[s.source].width&&s.rect[1]+s.rect[3]<=manifest.sources[s.source].height)&&new Set(all.map(s=>s.source+':'+s.rect.join(','))).size===74);
   await p.locator('.menuBrand').click();await p.waitForTimeout(900);await p.locator('#rlOpenCodex').click();await p.locator('[data-codex-race=\"human\"]').click();
-  const gallery=[];const samples={buildings:['keep','barracks','magetower','tavern'],common:['swordsman_dmg','spear_range','mage_aoe','knight_move'],legendary:['phalanx','mage_triple','glass_cannon','knight_dismount']};
-  for(const [tab,count,kind]of [['buildings',23,'building'],['common',26,'normal'],['legendary',55,'legendary']]) {
+  const gallery=[];const samples={buildings:['keep','barracks','magetower','tavern'],common:['swordsman_dmg','spear_range','mage_aoe','knight_move'],legendary:['spear_brace','mage_triple','glass_cannon','knight_dismount']};
+  for(const [tab,count,kind]of [['buildings',23,'building'],['common',26,'normal'],['legendary',48,'legendary']]) {
    await p.locator(`#rlCodexPanel [data-tab="${tab}"]`).click();await p.waitForTimeout(100);
    const result=await p.evaluate(async({kind,samples})=>{
     const cards=[...document.querySelectorAll('#rlCodexPanel [data-codex-building],#rlCodexPanel [data-codex-upgrade],#rlCodexPanel [data-codex-unit]')];
@@ -67,7 +67,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await p.locator('#humanArtGallery').screenshot({path:'artifacts/human-card-art-4.58.4.png'});await p.evaluate(()=>document.querySelector('#humanArtGallery').remove());await p.keyboard.press('Escape');
   const picks=await p.evaluate(async()=>{
    const R=__ROADLORDS_RUNTIME__;R.state.running=false;R.MP.lobby.style.display='none';R.roadResetCity(R.P,'human');document.body.classList.remove('roadlords-menu-open');
-   const definitions=[['normal','swordsman_dmg'],['normal','mage_aoe'],['legendary','phalanx'],['legendary','mage_triple']].map(([kind,id])=>({...R[kind==='normal'?'NORMAL':'LEGENDARY'].find(d=>d.id===id),kind}));
+   const definitions=[['normal','swordsman_dmg'],['normal','mage_aoe'],['legendary','spear_brace'],['legendary','mage_triple']].map(([kind,id])=>({...R[kind==='normal'?'NORMAL':'LEGENDARY'].find(d=>d.id===id),kind}));
    R.renderChoice(definitions,'EMBERI FEJLESZTÉSEK','Új kártyaképek','',false);R.$('#choiceOverlay').classList.remove('hidden');await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
    return [...document.querySelectorAll('#choiceList .choice')].map((c,i)=>({id:definitions[i].id,scene:c.querySelector('.cardScene')?.dataset.upgradeArt,frame:c.querySelector('.cardFrameImage')?.getAttribute('src'),type:c.dataset.frame,fit:c.querySelector('.choiceBody').scrollHeight<=c.querySelector('.choiceBody').clientHeight+2}));
   });

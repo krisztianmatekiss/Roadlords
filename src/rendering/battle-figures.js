@@ -234,18 +234,19 @@ function humanoid(g, style, color, p, refined = false, elite = false) {
   if(refined)refinedArm(g,style.orc,color,handX,handY);else{line(g,5,-25,handX-2,handY,style.bare?skin:color,4);line(g,handX-2,handY,handX,handY,armor,2.6);}
   weapon(g,style.weapon,handX,handY,angle,color,p,refined);ellipse(g,handX-2,handY,1.8,1.8,skin);
   if(style.weapon==='spear'&&!style.mount){line(g,-5,-25,-5,-20,armor,3);line(g,-5,-20,handX-9,handY+1,armor,2.5);ellipse(g,handX-9,handY+1,1.5,1.5,skin);}
-  if(style.dual)weapon(g,'axe',-9,-20,-2.5+ p.strike*.9,color,p);
+  if(style.dual)weapon(g,style.offhand||'axe',-9,-20,-2.5+ p.strike*.9,color,p);
   return {stride,body:[thrust,-bob],shield:style.shield?[-8,-19,shieldAngle]:null,weapon:[handX,handY,angle]};
 }
 function sprite(R, u, pose) {
   const elite=unitIsElite(u),status=pose.state==='death'?0:unitBodyStatus(R,u);
   const undead=paintedUndead(R,u),skeleton=paintedSkeleton(R,u),orc=paintedOrcWarrior(R,u),knight=paintedKnight(R,u),catapult=paintedCatapult(R,u),human=paintedHumanInfantry(R,u),archer=paintedArcher(R,u),caster=paintedCaster(R,u),raider=paintedOrcRaider(R,u),mystic=paintedOrcMystic(R,u),siege=paintedOrcSiege(R,u),painted=undead||siege||mystic||raider||caster||archer||skeleton||orc||knight||catapult||human;
   const summonKey=undead&&Number.isInteger(pose.summonFrame)?':summon:'+pose.summonFrame:'';
+  const dual=u.key==='swordsman'&&R.hasBranch(R.cityForSide(u.side),'barracks','dual_blades');
   const variant=raider?orcRaiderVariant(R,u):siege?orcSiegeVariant(u,pose):'';
   const kind=caster?shotKind(R,u):'',healKey=caster&&Number.isInteger(pose.healFrame)?':healing:'+pose.healFrame:'';
-  const color=R.unitTeamFill(u),refined=R.ROAD.figureStyle==='refined'&&REFINED_UNITS.has(u.key),key=`figure:${u.key}:${color}:${pose.state}:${pose.frame}${refined?":refined":""}${undead?':painted-undead':skeleton?':painted-skeleton':orc?':painted-orc':knight?':painted-knight':catapult?':painted-catapult':human?':painted-human':archer?':painted-archer':caster?':painted-caster:'+kind:raider?':painted-raider:'+variant:mystic?':painted-mystic':siege?':painted-siege:'+variant:''}${elite?":elite":""}${healKey}${summonKey}${R.ROAD.lowDetail?':crowd':''}${status?':status:'+status:''}`;
+  const color=R.unitTeamFill(u),refined=R.ROAD.figureStyle==='refined'&&REFINED_UNITS.has(u.key),key=`figure:${u.key}:${color}:${pose.state}:${pose.frame}${refined?":refined":""}${undead?':painted-undead':skeleton?':painted-skeleton':orc?':painted-orc':knight?':painted-knight':catapult?':painted-catapult':human?':painted-human':archer?':painted-archer':caster?':painted-caster:'+kind:raider?':painted-raider:'+variant:mystic?':painted-mystic':siege?':painted-siege:'+variant:''}${elite?":elite":""}${dual?':dual':''}${healKey}${summonKey}${R.ROAD.lowDetail?':crowd':''}${status?':status:'+status:''}`;
   let canvas=R.ROAD.sprites.get(key);if(canvas){R.ROAD.sprites.delete(key);R.ROAD.sprites.set(key,canvas);return canvas;}
-  const style=FIGURES[u.key];if(!style)return null;
+  const style=dual?{...FIGURES[u.key],shield:false,dual:true,offhand:'sword'}:FIGURES[u.key];if(!style)return null;
   canvas=document.createElement('canvas');canvas.width=canvas.height=undead?256:mystic&&u.key==='orc_troll'?384:mystic||siege?320:knight||catapult||human||archer||caster||raider||mystic?256:refined||painted?192:128;
   if(R.ROAD.lowDetail)canvas.width=canvas.height=canvas.width/2;
   const bounds=undead?[-58,-88,128,128]:siege?(u.key==='orc_warg'?[-68,-86,148,148]:[-60,-70,136,136]):mystic?(u.key==='orc_troll'?[-112,-144,240,240]:[-82,-116,168,168]):raider?[-48,-80,112,112]:human||archer||caster?[-44,-76,112,112]:catapult?[-54,-78,112,112]:knight?[-54,-84,124,124]:orc?[-46,-70,92,92]:[-40,-66,80,80];canvas.figureBounds=bounds;
@@ -255,7 +256,7 @@ function sprite(R, u, pose) {
   if(siege)canvas.figureRig=u.key==='orc_warg'?drawWargRider(g,R,color,p,elite,pose,variant):drawOrcRam(g,R,color,p,elite,pose);
   else if(catapult)canvas.figureRig=drawCatapult(g,R,color,p,elite,pose);
   else if(style.machine){machine(g,style,color,p);if(elite){line(g,-16,-18,16,-18,'#ebc66f',2.5);poly(g,[[-4,-26],[4,-26],[4,-21],[0,-18],[-4,-21]],'#d8ad50');}}
-  else canvas.figureRig=undead?drawUndead(g,R,color,p,elite,pose,u.key):mystic?drawOrcMystic(g,R,color,p,elite,pose,u.key):raider?drawOrcRaider(g,R,color,p,elite,pose,u.key,variant):caster?drawHumanCaster(g,R,color,p,elite,pose,u.key,kind):archer?drawArcher(g,R,color,p,elite,pose):human?drawHumanInfantry(g,R,color,p,elite,pose.state==='walk',u.key):skeleton?drawSkeleton(g,R,color,p,elite,pose.state==='walk'):orc?drawOrcWarrior(g,R,color,p,elite,pose.state==='walk'):knight?drawKnight(g,R,color,p,elite,pose.state==='walk'):humanoid(g,style,color,p,refined,elite);g.restore();
+  else canvas.figureRig=undead?drawUndead(g,R,color,p,elite,pose,u.key):mystic?drawOrcMystic(g,R,color,p,elite,pose,u.key):raider?drawOrcRaider(g,R,color,p,elite,pose,u.key,variant):caster?drawHumanCaster(g,R,color,p,elite,pose,u.key,kind):archer?drawArcher(g,R,color,p,elite,pose):human?drawHumanInfantry(g,R,color,p,elite,pose.state==='walk',u.key,dual):skeleton?drawSkeleton(g,R,color,p,elite,pose.state==='walk'):orc?drawOrcWarrior(g,R,color,p,elite,pose.state==='walk'):knight?drawKnight(g,R,color,p,elite,pose.state==='walk'):humanoid(g,style,color,p,refined,elite);g.restore();
   if(status)paintBodyStatus(canvas,status,resolution);
   g.save();g.globalCompositeOperation='destination-over';ellipse(g,1,2,style.mount||style.machine?18:style.size>1?15:10,3.5,'#18251e66');g.restore();
   // Keep the full cached pose for its rig/previews, but transfer only painted

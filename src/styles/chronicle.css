@@ -36,8 +36,9 @@ html body.chronicle #app #gateControls [data-gate="closed"]{background:#a14b3b!i
 html body.chronicle #app #gateControls [data-gate="auto"]{background:#b68a32!important}
 html body.chronicle #app #gateControls button.active{outline:3px solid #ffecaa;outline-offset:2px;filter:brightness(1.12)!important}
 html body.chronicle #app #gateControls svg{width:28px!important;height:31px!important}
-html body.chronicle #uiTrialDrawer{position:relative!important;grid-column:1;grid-row:2;align-self:stretch;margin:68px 12px calc(var(--chronicle-overview-height) + 82px);width:auto;max-height:none;display:flex;padding:10px 7px 5px;background:#f3dfb0fa;border:2px solid #303a30;border-radius:5px 9px 6px 3px;box-shadow:4px 6px 0 #2a342944;z-index:38}
+html body.chronicle #uiTrialDrawer{position:relative!important;grid-column:1;grid-row:2;align-self:stretch;margin:68px 12px 8px;width:auto;max-height:none;display:flex;padding:10px 7px 5px;background:#f3dfb0fa;border:2px solid #303a30;border-radius:5px 9px 6px 3px;box-shadow:4px 6px 0 #2a342944;z-index:38}
 html body.chronicle #uiTrialDrawer[hidden]{display:none!important}
+html body.chronicle #app #uiTrialOverview{left:calc(var(--trial-sidebar-width) + 10px)!important}
 html body.chronicle #app #uiTrialDrawer .tabs{grid-template-columns:repeat(4,minmax(0,43px))!important;grid-template-rows:auto!important;height:auto!important;gap:8px!important;padding:0 0 10px!important}
 html body.chronicle #app #uiTrialDrawer .tab{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1;border:2px solid #303b32!important;box-shadow:none!important;padding:8px!important;filter:none}
 html body.chronicle #uiTrialDrawer .tabHotkey{background:#f0d79c;color:#26322f;border-color:#29342e}

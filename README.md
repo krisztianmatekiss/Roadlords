@@ -1,4 +1,12 @@
-# Roadlords · V4.94.0
+# Roadlords · V4.95.0
+
+## V4.95.0 – Kardos és Halálőrség
+
+- Új elit és kétkardos Kaszárnya-ág, Összehangolt csapások legendás és rövid Kivégzés-szöveg.
+- Nekromanta Halálőrség: közeli szövetségesek helyben feltámasztása, egységes holttestkezeléssel.
+- Egész m/s alapmozgás, rendezett ritkasági százalékok és teljes magasságú, névsávos építőmenü.
+
+[Részletes patchjegyzet](docs/patch-4.95.md). Multiplayer szabályverzió: **43**.
 
 ## V4.94.0 – Fajok és fejlesztések
 

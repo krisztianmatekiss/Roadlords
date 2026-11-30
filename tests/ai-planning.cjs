@@ -76,23 +76,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    const after=R.aiStrategy(c,planContext(c)).primary;
    if(!after.features.includes('poison')||before.key===after.key)throw Error(JSON.stringify({before,after,alternatives:R.aiStrategyFor(c).alternatives.map(p=>({key:p.key,features:p.features,score:p.score,evidence:p.evidence}))}));return true;
   }));
-  check('A human cavalry Barracks plan builds a real adjacent Stable to activate its L4',await p.evaluate(()=>{
+  check('A dual-blade Barracks plan remains a Kardos plan without a Stable prerequisite',await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__,c=planReset('human');for(const type of ['lumber','stonecutter','farm']){planPut(c,type);R.setBuildingLevel(c,type,4);}
-   const barracks=planPut(c,'barracks');R.setBuildingLevel(c,'barracks',4,'cavalry_barracks');c.normal.knight_dmg=6;c.legends.add('cavalry_charge');c.resources=R.C(1500,1500,1500);
-   const s=R.aiStrategy(c,planContext(c));if(!s.primary?.units.includes('knight'))throw Error(JSON.stringify(s.primary));
-   for(let n=0;n<45&&!R.hasBuilding(c,'stable');n++){R.produceResources(c,1);c.aiThink=0;R.aiStepCity(c,1);R.state.time++;}
-   return R.buildingOf(c,'stable').some(b=>R.aiBuildingsTouch(c,b,barracks))&&R.effectiveUnitKey(c,barracks)==='knight';
+   const b=planPut(c,'barracks');R.setBuildingLevel(c,'barracks',4,'dual_blades');c.normal.swordsman_dmg=6;c.legends.add('sword_coordination');
+   const s=R.aiStrategy(c,planContext(c));return s.primary?.units.includes('swordsman')&&R.effectiveUnitKey(c,b)==='swordsman'&&!s.primary.needs?.includes('stable');
   }));
   check('Orc Warg upgrades and legendary effects produce a cavalry-focused plan',await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__,c=planReset('orc');planPut(c,'orc_work');planPut(c,'orc_hunt');planPut(c,'orc_warg');R.setBuildingLevel(c,'orc_warg',3);c.normal.orc_warg_dmg=8;c.legends.add('orc_predator');
    return R.aiStrategy(c,planContext(c)).primary.units.includes('orc_warg');
   }));
-  check('A known cavalry combo can softly reserve the footprint of its still-locked Stable',await p.evaluate(()=>{
-   const R=__ROADLORDS_RUNTIME__,c=planReset('human');planPut(c,'barracks');R.setBuildingLevel(c,'barracks',4,'cavalry_barracks');c.unlocked.delete('stable');c.normal.knight_dmg=8;c.legends.add('cavalry_charge');
-   const s=R.aiStrategy(c,planContext(c)),reserved=s.reservation,cell=R.findCell(c,'house');
-   if(reserved?.type!=='stable'||!cell)throw Error(JSON.stringify(s));
-   const cells=R.cityBuildingCells(c,{type:'house',row:cell[0],col:cell[1],rotation:cell[2]});
-   return !cells.some(([r,k])=>reserved.cells.some(([rr,kk])=>r===rr&&k===kk));
+  check('A Kardos L4 does not reserve plots for an unrelated locked Stable',await p.evaluate(()=>{
+   const R=__ROADLORDS_RUNTIME__,c=planReset('human');planPut(c,'barracks');R.setBuildingLevel(c,'barracks',4,'dual_blades');c.unlocked.delete('stable');c.normal.swordsman_dmg=8;
+   return R.aiStrategy(c,planContext(c)).reservation?.type!=='stable';
   }));
   check('A fresh match has no gate hold or reserved plots inherited from the previous faction',await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__;vampirePlan('enemy');R.aiStrategy(R.E,planContext(R.E));const c=planReset('orc');

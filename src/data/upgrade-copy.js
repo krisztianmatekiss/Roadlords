@@ -96,7 +96,7 @@ export const LEGENDARY_COPY = Object.freeze({
   "holy_retribution": "A Pap gyógyítása a célpont körül ugyanannyi mágikus sebzést okoz, mint amennyit gyógyít.",
   "catapult_range_as": "A Katapultok +50% támadási hatótávot és +50% támadási sebességet kapnak.",
   "catapult_knockback": "A Katapult találata hátralöki a célpontot, amely további ellenségeket is hátratolhat.",
-  "sword_execute": "A Kardos találatonként +4 százalékpont eséllyel kivégzi célpontját. Maximum: 20%. Épületekre nem hat.",
+  "sword_execute": "A Kardos támadásai 4% eséllyel halálosak.",
   "sword_whirlwind": "A Kardosok minden 3. támadása az összes közeli ellenséget eltalálja teljes sebzéssel.",
   "spear_pierce": "A Lándzsás a célpont mögött, egy vonalban álló ellenségeket is teljes sebzéssel találja el.",
   "spear_brace": "A Lándzsás azonnal ingyen támad, amikor egy ellenség először belép a hatótávjába.",

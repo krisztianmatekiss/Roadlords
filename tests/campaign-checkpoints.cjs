@@ -9,6 +9,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   const url=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';await p.goto(url);await p.waitForFunction(()=>window.__ROADLORDS_RUNTIME__?.menuOpening.ready);
   const catalog=await p.evaluate(()=>__ROADLORDS_RUNTIME__.campaign.catalog),valid=D.newCampaignRun('human',42,catalog.human.basics);
   check('New checkpoints roundtrip with their actual faction starter set',JSON.stringify(D.readCampaignRun(JSON.stringify(valid),catalog))===JSON.stringify(valid));
+  for(const [oldBranch,newBranch]of [['conscription','elite_swordsmen'],['cavalry_barracks','dual_blades']]){
+   const old=structuredClone(valid);old.starters.barracks={level:4,branch:oldBranch};const migrated=D.readCampaignRun(JSON.stringify(old),catalog);
+   check('Old Barracks branch survives checkpoint migration: '+oldBranch,migrated?.starters.barracks.level===4&&migrated.starters.barracks.branch===newBranch);
+  }
   const retired={...D.newCampaignRun('undead',42,catalog.undead.basics),stage:1,status:'reward',permanent:[{id:'skeleton_leg_archer',kind:'legendary',count:1}],loot:{unlocked:['keep',...catalog.undead.basics],cards:[{id:'skeleton_leg_archer',kind:'legendary',count:1},{id:'und_first_guard',kind:'legendary',count:1}]}};
   const migrated=D.readCampaignRun(JSON.stringify(retired),catalog);
   check('Retired Archer legendary cannot invalidate a saved campaign or pending reward',migrated?.stage===1&&migrated.permanent[0].id==='und_rise_skeleton'&&migrated.loot.cards.length===1&&migrated.loot.cards[0].id==='und_first_guard');
@@ -49,7 +53,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   });
   check('Inherited Strategic Superiority gives exactly four starter picks and three extra offers with no replayed starters',bonus.sources.length===7&&bonus.sources.slice(0,4).every(s=>s==='start')&&bonus.sources.slice(4).every(s=>s==='strategic_superiority_bonus')&&bonus.picks===7&&bonus.pending===0,bonus);
   const inherited=await p.evaluate(async()=>{const R=__ROADLORDS_RUNTIME__,C=R.campaign;C.newRun('human');C.run.stage=2;C.run.permanent=[{id:'specialization',kind:'legendary',count:1},{id:'all_damage',kind:'normal',rarity:'rare',count:2}];const random=Math.random;Math.random=()=>0;try{await C.startBattle();await C.startBattle();}finally{Math.random=random;}return {power:R.P.normal.all_damage,copies:R.upgradeCatalog.count(R.P,'all_damage'),loot:C.battleCards.length,legend:R.P.legends.has('specialization')};});
-  check('Specialization cannot duplicate inherited normal cards when loading or restarting',inherited.power===4&&inherited.copies===2&&inherited.loot===0&&inherited.legend,inherited);
+  check('Specialization cannot duplicate inherited normal cards when loading or restarting',inherited.power===3.2&&inherited.copies===2&&inherited.loot===0&&inherited.legend,inherited);
   await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__,C=R.campaign;R.applyChoice(R.P,R.upgradeCatalog.option('all_damage','common'));R.applyChoice(R.P,R.upgradeCatalog.option('all_damage','common'));R.applyChoice(R.P,R.upgradeCatalog.option('all_damage','common'));R.applyChoice(R.P,{...R.upgradeCatalog.definition('wide_choice','legendary'),kind:'legendary'});R.finish(true);});
   const snapshot=await p.evaluate(()=>structuredClone(__ROADLORDS_RUNTIME__.campaign.run));
   for(const viewport of [{width:1267,height:587},{width:800,height:900},{width:1920,height:1080}]){

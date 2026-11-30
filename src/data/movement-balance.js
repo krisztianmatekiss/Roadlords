@@ -11,7 +11,7 @@ const PREVIOUS_MOVEMENT = {
 };
 export const GLOBAL_MOVEMENT_MULTIPLIER = 1.25;
 export const MOVEMENT_BALANCE=Object.freeze(Object.fromEntries(Object.entries(PREVIOUS_MOVEMENT)
-  .map(([key,speed])=>[key,speed*(['knight','orc_warg'].includes(key)?1:ARMY_TEMPO.movement)*GLOBAL_MOVEMENT_MULTIPLIER])));
+  .map(([key,speed])=>[key,10*Math.round(speed*(['knight','orc_warg'].includes(key)?1:ARMY_TEMPO.movement)*GLOBAL_MOVEMENT_MULTIPLIER/10)])));
 export function installUnitMovementBalance(R){
   for(const [key,speed]of Object.entries(MOVEMENT_BALANCE))R.UNITS[key].speed=speed;
 }

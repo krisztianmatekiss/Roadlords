@@ -28,6 +28,10 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
   const textures=await page.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__,Q=__ROADLORDS_ROAD__,out={};
    Q.state.figureStyle='refined';
+   // This retained A/B fixture measures the unbranched base model. The live
+   // two-sword variant is covered by swordsman-review.
+   delete R.P.l4Branches.barracks;delete R.E.l4Branches.barracks;
+   for(const u of R.state.units)if(u.key==='swordsman')u.veteran=false;
    for(const key of ['swordsman','orc_warrior']){
     const unit=R.state.units.find(u=>u.key===key),city=unit.side==='player'?R.P:R.E,savedColor=city.unitColor,variants={};let skinReference,metalReference;
     for(const [color] of window.__ROADLORDS_UNIT_COLORS__.palette){
@@ -73,7 +77,11 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
      results.push({key,state,frame,same:JSON.stringify(variants[0])===JSON.stringify(variants[1]),actual:variants[1].pose.frame});
     }
    }
-   Q.state.figureStyle='refined';return results;
+   Q.state.figureStyle='refined';
+   // This retained A/B fixture measures the unbranched base model. The live
+   // two-sword variant is covered by swordsman-review.
+   delete R.P.l4Branches.barracks;delete R.E.l4Branches.barracks;
+   for(const u of R.state.units)if(u.key==='swordsman')u.veteran=false;return results;
   });report.rig=rig;
   check('Every idle, walk, attack and death frame shares the established rig and physical scale',rig.length===54&&rig.every(v=>v.same&&v.frame===v.actual));
   const beforeStyle=await page.evaluate(()=>({time:__ROADLORDS_ROAD__.snapshot().time,units:__ROADLORDS__.state.units.map(u=>[u.id,u.hp,u.lane,u.offset])}));
@@ -107,7 +115,11 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
       const attackDraw=drawSign(u);
       results.push({style,side,forward,forwardDraw,backward,turnDraw,attackDraw,dir});
     }
-    Q.state.figureStyle='refined';return results;
+    Q.state.figureStyle='refined';
+   // This retained A/B fixture measures the unbranched base model. The live
+   // two-sword variant is covered by swordsman-review.
+   delete R.P.l4Branches.barracks;delete R.E.l4Branches.barracks;
+   for(const u of R.state.units)if(u.key==='swordsman')u.veteran=false;return results;
   });report.facing=facing;
   check('Current and new graphics face actual forward travel despite a stale opposite target',facing.every(x=>x.forward*x.dir>0&&x.forwardDraw===x.dir));
   check('Current and new graphics turn toward reverse travel on either team',facing.every(x=>x.backward*x.dir<0&&x.turnDraw===-x.dir));

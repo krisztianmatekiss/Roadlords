@@ -27,6 +27,8 @@ export const BUILDING_MECHANICS = {
 // These are AI valuation weights, never combat/balance changes. Stat buffs are
 // measured by the evaluator and must not be counted a second time here.
 const GROUPS = [
+  [['sword_coordination'], .25, ['attack']],
+  [['necro_leg_death_watch'], .35, ['death','revive']],
   [['orc_bers_abyss','orc_last_stand'], .35, ['survival','attack']],
   [['orc_death_attack'], .22, ['death','attack']],
   [['orc_kill_glory'], .3, ['kills','attack']],

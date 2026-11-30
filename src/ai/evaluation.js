@@ -63,7 +63,7 @@ export function installAiEvaluation(R) {
   R.aiUnitQuality = (c, key, b = null, combat=R.aiCombatContext(c)) => {
     const base = R.UNITS[key];
     if (!base) return 0;
-    const entry = { key, originBuildingId: b?.id, firstMult: 1, firstHits: 0, shieldPct: 0, veteran: R.monoVeteran(c) };
+    const entry = { key, originBuildingId: b?.id, firstMult: 1, firstHits: 0, shieldPct: 0, veteran: R.monoVeteran(c)||key==='swordsman'&&b?.type==='barracks'&&R.hasBranch(c,'barracks','elite_swordsmen') };
     R.applyArmorSmithEntry?.(c, b, entry);
     const stats = R.statsFor(c, entry), features = UNIT_FEATURES[key] || base.tags || [];
     const ranged = base.tags.includes('ranged');

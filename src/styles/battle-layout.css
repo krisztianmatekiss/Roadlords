@@ -35,6 +35,13 @@ html body.ui-trial #app #buildList .buildSlot{position:relative;display:grid!imp
 html body.ui-trial #app #buildList .buildSlot:last-child{height:calc(var(--trial-card-width,194px)*1.5 + 20px)!important}
 html body.ui-trial #app #buildList .buildSlot>.buildcard.gamecard{width:100%!important;height:calc(var(--trial-card-width,194px)*1.5)!important;max-height:none!important;min-height:0!important}
 html body.ui-trial #app #buildList .buildSlotBadges{position:relative;z-index:4;background:#15251b}
+html body.ui-trial #app #buildList .buildSlot{display:block!important;height:44px!important;overflow:hidden!important;margin:0 0 4px!important;border-radius:4px}
+html body.ui-trial #app #buildList .buildSlot>.buildcard.gamecard{position:absolute!important;left:0;top:0!important;height:44px!important;aspect-ratio:auto!important;background-size:100% auto!important}
+html body.ui-trial #app #buildList .buildSlot .cardname{top:4px!important;height:30px!important;line-height:1!important;--card-title-size:15px}
+html body.ui-trial #app #buildList .buildSlot .buildcard>:is(.cardart,.cardinfo,.cardFooter,.constructionPrice,.uniqueCardBadge,.cardScene,.cardTextBackdrop,.cardPortraitTraits,.uniqueBuildingMark){display:none!important}
+html body.ui-trial #app #buildList .buildSlot .buildcard>:is(.humanFrameAccent,.factionFrameAccent,.cardFrameImage){height:calc(var(--trial-card-width,194px)*1.5)!important;bottom:auto!important}
+html body.ui-trial #app #buildList .buildSlotBadges{position:absolute!important;right:2px;bottom:2px;width:auto!important;height:12px!important;font-size:9px!important;gap:2px;pointer-events:none}
+html body.ui-trial #app #buildList .buildSlotBadges>*{font-size:9px!important;min-height:0!important;height:12px!important;line-height:12px!important;padding:0 3px!important}
 html body.ui-trial .buildCardPreview.buildcard.gamecard{pointer-events:auto!important}
 .uiTrialDrawerFoot{flex-shrink:0;padding-top:7px;border-top:1px solid #72603a}
 .uiTrialScale{display:grid;grid-template-columns:1fr 1fr;gap:5px;align-items:end;font:10px system-ui;color:#c5cdb9}

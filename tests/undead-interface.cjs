@@ -47,7 +47,7 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     for (const [tab, count] of [
       ['units', 7],
       ['common', 29],
-      ['legendary', 38],
+      ['legendary', 39],
     ]) {
       await p.locator('#rlCodexPanel [data-tab="' + tab + '"]').click();
       check(

@@ -5,7 +5,8 @@ import manifest from '../data/upgrade-art-manifest.json';
 import { assetUrl } from '../assets/urls.js';
 
 // Reuse existing illustrations for cards without dedicated art.
-const sceneFor = id => manifest.scenes[UNDEAD_PATCH_ART[id]||ORC_PATCH_ART[id]||({und_elite_birth:'und_first_guard',und_territory:'und_home_march'})[id]||id];
+const sceneFor = id => manifest.scenes[UNDEAD_PATCH_ART[id]||ORC_PATCH_ART[id]||({und_elite_birth:'und_first_guard',und_territory:'und_home_march',
+  'human-legendary:sword_coordination':'human-legendary:sword_whirlwind',necro_leg_death_watch:'necro_leg_quickening'})[id]||id];
 
 export const commonFrameUrl = race => assetUrl(race==='human' ? manifest.sources['human-frame'].file : race==='orc' ? 'cards/orc/upgrades/orc_as.webp' : manifest.sources['common-frame'].file);
 export function upgradeScene(R, id, kind, race) {

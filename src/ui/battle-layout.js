@@ -63,13 +63,8 @@ export function installBattleLayout(R) {
   function layoutCards(){
     cardLayoutFrame=0;const list=R.$('#buildList');if(!state.active||list.clientWidth<=8)return;
     list.style.setProperty('--trial-card-width',`${list.querySelector('.buildcard')?.getBoundingClientRect().width||list.clientWidth-8}px`);
-    // Frame designs have different text-box positions. Measure the real face
-    // rather than hard-coding the Human box position for every faction.
-    const slots=[...list.querySelectorAll('.buildSlot')],heights=slots.map((slot,i)=>{
-      const card=slot.querySelector('.buildcard'),text=card?.querySelector('.cardinfo');
-      return i===slots.length-1?20+card.getBoundingClientRect().height:Math.max(80,text.getBoundingClientRect().top-slot.getBoundingClientRect().top);
-    });
-    slots.forEach((slot,i)=>slot.style.setProperty('height',heights[i]+'px','important'));
+    // Keep the full face for the preview; the drawer clips it to its title strip.
+    for(const slot of list.querySelectorAll('.buildSlot'))slot.style.setProperty('height','44px','important');
   }
   const scheduleCards=()=>{if(!cardLayoutFrame)cardLayoutFrame=requestAnimationFrame(layoutCards);};
   new ResizeObserver(scheduleCards).observe(R.$('#buildList'));

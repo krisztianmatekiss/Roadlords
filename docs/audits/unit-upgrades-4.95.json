@@ -1,0 +1,818 @@
+{
+  "version": "4.95.0",
+  "units": [
+    {
+      "race": "human",
+      "key": "swordsman",
+      "name": "Kardos",
+      "normal": [
+        {
+          "id": "swordsman_dmg",
+          "name": "Kardos – Sebzés",
+          "description": "Kardos: +10% sebzés."
+        },
+        {
+          "id": "swordsman_hp",
+          "name": "Kardos – Életerő",
+          "description": "Kardos: +10% életerő."
+        },
+        {
+          "id": "sword_as",
+          "name": "Kardforgatás",
+          "description": "A Kardosok támadási sebessége +10%."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "sword_execute",
+          "name": "Kivégzés",
+          "description": "A Kardos támadásai 4% eséllyel halálosak."
+        },
+        {
+          "id": "sword_whirlwind",
+          "name": "Forgószél",
+          "description": "A Kardosok minden 3. támadása az összes közeli ellenséget eltalálja teljes sebzéssel."
+        },
+        {
+          "id": "sword_coordination",
+          "name": "Összehangolt csapások",
+          "description": "Kardosaid +1 sebzést okoznak minden másik, ugyanazt az ellenfelet támadó Kardosod után."
+        }
+      ]
+    },
+    {
+      "race": "human",
+      "key": "spearman",
+      "name": "Lándzsás",
+      "normal": [
+        {
+          "id": "spear_dmg",
+          "name": "Lándzsás – Sebzés",
+          "description": "Lándzsás: +10% sebzés."
+        },
+        {
+          "id": "spear_hp",
+          "name": "Lándzsás – Életerő",
+          "description": "Lándzsás: +10% életerő."
+        },
+        {
+          "id": "spear_range",
+          "name": "Szívós lándzsások",
+          "description": "Lándzsásaid közelharcból kapott sebzése −4%, legfeljebb −75%."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "spear_brace",
+          "name": "Kitámasztott lándzsa",
+          "description": "A Lándzsás azonnal ingyen támad, amikor egy ellenség először belép a hatótávjába."
+        }
+      ]
+    },
+    {
+      "race": "human",
+      "key": "archer",
+      "name": "Íjász",
+      "normal": [
+        {
+          "id": "archer_dmg",
+          "name": "Íjász – Sebzés",
+          "description": "Íjász: +10% sebzés."
+        },
+        {
+          "id": "archer_hp",
+          "name": "Íjász – Életerő",
+          "description": "Íjász: +10% életerő."
+        },
+        {
+          "id": "archer_range",
+          "name": "Erősebb íj",
+          "description": "Az Íjászok hatótávja +10%."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "archer_skirmish",
+          "name": "Portyázó íjászok",
+          "description": "Az Íjászok +50% mozgási sebességet kapnak, és közelharci veszély elől hátrálva lőnek."
+        }
+      ]
+    },
+    {
+      "race": "human",
+      "key": "knight",
+      "name": "Lovag",
+      "normal": [
+        {
+          "id": "knight_dmg",
+          "name": "Lovag – Sebzés",
+          "description": "Lovag: +10% sebzés."
+        },
+        {
+          "id": "knight_hp",
+          "name": "Lovag – Életerő",
+          "description": "Lovag: +10% életerő."
+        },
+        {
+          "id": "knight_move",
+          "name": "Harci mén",
+          "description": "A Lovagok mozgási sebessége +14%."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "cavalry_charge",
+          "name": "Elsöprő roham",
+          "description": "A Lovag minden megtett 100 m után +25% sebzést gyűjt a következő támadására. Maximum: +200%."
+        },
+        {
+          "id": "momentum",
+          "name": "Lendület",
+          "description": "A Lovagok az aktuális mozgásisebesség-bónuszukkal megegyező mértékű sebzésbónuszt kapnak."
+        },
+        {
+          "id": "knight_dismount",
+          "name": "Leszáll a nyeregből",
+          "description": "Harcban elesett Lovagod helyén teljes életerejű Kardos jelenik meg."
+        }
+      ]
+    },
+    {
+      "race": "human",
+      "key": "priest",
+      "name": "Pap",
+      "normal": [
+        {
+          "id": "priest_dmg",
+          "name": "Pap – Harci szolgálat",
+          "description": "A Pap sebzése és gyógyítása +10%."
+        },
+        {
+          "id": "priest_hp",
+          "name": "Pap – Életerő",
+          "description": "Pap: +10% életerő."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "sacred_vow",
+          "name": "Szent fogadalom",
+          "description": "A Papok nem támadnak. Gyógyításuk kétszeres."
+        },
+        {
+          "id": "holy_wave",
+          "name": "Szent pajzs",
+          "description": "A Pap gyógyítása 5 mp-re a célpont maximális életerejének 10%-ával egyenlő pajzsot is ad."
+        },
+        {
+          "id": "holy_retribution",
+          "name": "Szent visszacsapás",
+          "description": "A Pap gyógyítása a célpont körül ugyanannyi mágikus sebzést okoz, mint amennyit gyógyít."
+        }
+      ]
+    },
+    {
+      "race": "human",
+      "key": "catapult",
+      "name": "Katapult",
+      "normal": [
+        {
+          "id": "catapult_dmg",
+          "name": "Katapult – Sebzés",
+          "description": "Katapult egységek és épületek elleni: +10% sebzés."
+        },
+        {
+          "id": "catapult_hp",
+          "name": "Katapult – Életerő",
+          "description": "Katapult: +10% életerő."
+        },
+        {
+          "id": "cat_build",
+          "name": "Nehéz lövedék",
+          "description": "Katapult: +24% épületek elleni sebzésbónusz."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "catapult_range_as",
+          "name": "Távolsági ostrom",
+          "description": "A Katapultok +50% támadási hatótávot és +50% támadási sebességet kapnak."
+        },
+        {
+          "id": "catapult_knockback",
+          "name": "Ostromlökés",
+          "description": "A Katapult találata hátralöki a célpontot, amely további ellenségeket is hátratolhat."
+        },
+        {
+          "id": "artillery_sighting",
+          "name": "Tüzérségi bemérés",
+          "description": "Ugyanazt az épületet lőve a Katapult találatonként +50% sebzést gyűjt, legfeljebb +200%-ig."
+        }
+      ]
+    },
+    {
+      "race": "human",
+      "key": "mage",
+      "name": "Mágus",
+      "normal": [
+        {
+          "id": "mage_dmg",
+          "name": "Mágus – Sebzés",
+          "description": "Mágus: +10% sebzés."
+        },
+        {
+          "id": "mage_hp",
+          "name": "Mágus – Életerő",
+          "description": "Mágus: +10% életerő."
+        },
+        {
+          "id": "mage_aoe",
+          "name": "Szélesebb tűzgolyó",
+          "description": "A Mágusok tűzgolyóinak területi sugara +14%."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "mage_ward",
+          "name": "Mágikus oltalom",
+          "description": "Minden tűzgolyó elsütése 15 ideiglenes pajzsot ad az összes közeli szövetségesnek."
+        },
+        {
+          "id": "mage_proliferation",
+          "name": "Mágikus sokszorosítás",
+          "description": "A Mágustorony többé nem egyedi: korlátlanul építhető."
+        },
+        {
+          "id": "mage_triple",
+          "name": "Háromszoros varázslat",
+          "description": "A Mágus 3 célpontra lő tűzgolyót, egyenként 50% sebzéssel és teljes területi hatással."
+        }
+      ]
+    },
+    {
+      "race": "orc",
+      "key": "orc_warrior",
+      "name": "Ork Harcos",
+      "normal": [
+        {
+          "id": "orc_warrior_hp",
+          "name": "Ork Harcos · Életerő",
+          "description": "Ork Harcos: +10% életerő."
+        },
+        {
+          "id": "orc_warrior_dmg",
+          "name": "Ork Harcos · Sebzés",
+          "description": "Ork Harcos: +10% sebzés."
+        },
+        {
+          "id": "orc_bleed",
+          "name": "Vérző sebek",
+          "description": "A Harcosok találatai +1 Vérzést okoznak."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "orc_last_blood",
+          "name": "Utolsó vérig",
+          "description": "A Harcos halálakor sebzése 2×-ével sújtja a közelharci hatótávján belüli ellenségeket."
+        },
+        {
+          "id": "orc_horde_heart",
+          "name": "Hordaszív",
+          "description": "A Harcos +3% életerőt kap minden másik, 80 távolságon belüli Harcos után."
+        },
+        {
+          "id": "orc_warrior_vitality",
+          "name": "Életerőből erő",
+          "description": "A Harcos sebzése maximális életerejének 1%-ával nő."
+        }
+      ]
+    },
+    {
+      "race": "orc",
+      "key": "orc_berserker",
+      "name": "Dühöngő",
+      "normal": [
+        {
+          "id": "orc_berserker_hp",
+          "name": "Dühöngő · Életerő",
+          "description": "Dühöngő: +10% életerő."
+        },
+        {
+          "id": "orc_berserker_dmg",
+          "name": "Dühöngő · Sebzés",
+          "description": "Dühöngő: +10% sebzés."
+        },
+        {
+          "id": "orc_leech",
+          "name": "Vérivás",
+          "description": "Dühöngő: +4 százalékpont életlopás."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "orc_bers_rage",
+          "name": "Fájdalomból erő",
+          "description": "A Dühöngő minden 1% hiányzó életerőért +1% sebzést kap."
+        },
+        {
+          "id": "orc_bers_blood",
+          "name": "Vérszagra gyűlnek",
+          "description": "A Dühöngő dupla sebzést okoz Vérző ellenfeleknek."
+        },
+        {
+          "id": "orc_bers_abyss",
+          "name": "Határtalan düh",
+          "description": "A Dühöngők −50% Max HP-ig életben maradnak."
+        }
+      ]
+    },
+    {
+      "race": "orc",
+      "key": "orc_goblin",
+      "name": "Goblin",
+      "normal": [
+        {
+          "id": "orc_goblin_hp",
+          "name": "Goblin · Életerő",
+          "description": "Goblin: +10% életerő."
+        },
+        {
+          "id": "orc_goblin_dmg",
+          "name": "Goblin · Sebzés",
+          "description": "Goblin: +10% sebzés."
+        },
+        {
+          "id": "orc_double",
+          "name": "Kettős parittya",
+          "description": "Goblin: +4 százalékpont esély dupla támadásra, legfeljebb 100%."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "orc_gob_bow",
+          "name": "Goblin íjászok",
+          "description": "A Goblin íjat kap: +100% sebzés, +40% hatótáv és −25% támadási sebesség."
+        },
+        {
+          "id": "orc_gob_blood",
+          "name": "Vérszomjas lövedékek",
+          "description": "A Goblin találatai 1 Vérzést okoznak. A már Vérző ellenfeleknek +25% sebzést okoz."
+        },
+        {
+          "id": "orc_volley",
+          "name": "Goblin össztűz",
+          "description": "Goblin találatakor a közeli Goblinok 3% eséllyel ingyen támadják ugyanazt a célpontot."
+        }
+      ]
+    },
+    {
+      "race": "orc",
+      "key": "orc_warg",
+      "name": "Warglovas",
+      "normal": [
+        {
+          "id": "orc_warg_hp",
+          "name": "Warglovas · Életerő",
+          "description": "Warglovas: +10% életerő."
+        },
+        {
+          "id": "orc_warg_dmg",
+          "name": "Warglovas · Sebzés",
+          "description": "Warglovas: +10% sebzés."
+        },
+        {
+          "id": "orc_spear_crit",
+          "name": "Kritikus támadások",
+          "description": "Warglovas: +10 százalékpont kritikus esély minden támadásra."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "orc_warg_instinct",
+          "name": "Halálos ösztön",
+          "description": "A Warglovas lándzsadobásainak kritikus sebzése +100%."
+        },
+        {
+          "id": "orc_warg_hunt",
+          "name": "Vérszomjas vadászat",
+          "description": "Amikor a Warglovas megöl egy egységet, eldob egy lándzsát."
+        },
+        {
+          "id": "orc_predator",
+          "name": "Ragadozóösztön",
+          "description": "A Warglovas a látótávolságában álló vagy őt támadó távolsági egységeket részesíti előnyben."
+        },
+        {
+          "id": "orc_warg_all_spears",
+          "name": "Lándzsamesterek",
+          "description": "A Warglovasok minden támadása lándzsadobás."
+        }
+      ]
+    },
+    {
+      "race": "orc",
+      "key": "orc_shaman",
+      "name": "Sámán",
+      "normal": [
+        {
+          "id": "orc_shaman_hp",
+          "name": "Sámán · Életerő",
+          "description": "Sámán: +10% életerő."
+        },
+        {
+          "id": "orc_shaman_dmg",
+          "name": "Sámán · Sebzés",
+          "description": "Sámán: +10% sebzés."
+        },
+        {
+          "id": "orc_curse_duration",
+          "name": "Mélyülő átok",
+          "description": "A Sámán által kiosztott Átok büntetései +4 százalékponttal erősebbek, legfeljebb 60%-ig."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "orc_curse_spread",
+          "name": "Átokterjesztés",
+          "description": "Átkozott ellenség halálakor az Átok a legközelebbi, hatótávon belüli ellenségre száll."
+        }
+      ]
+    },
+    {
+      "race": "orc",
+      "key": "orc_ram",
+      "name": "Faltörő kos",
+      "normal": [
+        {
+          "id": "orc_ram_hp",
+          "name": "Faltörő kos · Életerő",
+          "description": "Faltörő kos: +10% életerő."
+        },
+        {
+          "id": "orc_ram_dmg",
+          "name": "Faltörő kos · Sebzés",
+          "description": "Faltörő kos: +10% sebzés."
+        },
+        {
+          "id": "orc_cargo",
+          "name": "Tágasabb ostromgépek",
+          "description": "A Trójai kos +4 gyalogost szállíthat."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "orc_siege_shield",
+          "name": "Élő ostrompajzs",
+          "description": "A kos +100% életerőt, de −50% sebzést kap. Átveszi a közeli szövetségeseket érő sebzés felét."
+        },
+        {
+          "id": "orc_trojan",
+          "name": "Trójai kos",
+          "description": "Legfeljebb 10 helyőrségi gyalogos száll a kosba. Toronynál vagy a kos halálakor kiszállnak. Sereghelyet foglalnak."
+        }
+      ]
+    },
+    {
+      "race": "orc",
+      "key": "orc_troll",
+      "name": "Troll",
+      "normal": [
+        {
+          "id": "orc_troll_hp",
+          "name": "Troll · Életerő",
+          "description": "Troll: +10% életerő."
+        },
+        {
+          "id": "orc_troll_dmg",
+          "name": "Troll · Sebzés",
+          "description": "Troll: +10% sebzés."
+        },
+        {
+          "id": "orc_troll_regen",
+          "name": "Trollregeneráció",
+          "description": "A Troll regenerációja +0,4% Max HP másodpercenként."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "orc_last_rampage",
+          "name": "Utolsó tombolás",
+          "description": "A Troll halálakor maximális életereje 25%-ával sebzi a közeli ellenségeket."
+        }
+      ]
+    },
+    {
+      "race": "undead",
+      "key": "und_skeleton",
+      "name": "Csontváz",
+      "normal": [
+        {
+          "id": "skeleton_common_hp",
+          "name": "Csontváz · Életerő +10%",
+          "description": "Csontváz: +10% maximális életerő."
+        },
+        {
+          "id": "skeleton_common_damage",
+          "name": "Csontváz · Sebzés +10%",
+          "description": "Csontváz: +10% sebzés."
+        },
+        {
+          "id": "skeleton_common_ranged_res",
+          "name": "Csontkeménység",
+          "description": "Csontváz: +4 százalékpont távolsági ellenállás. Maximum: 90%."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "skeleton_leg_guard",
+          "name": "Csontpajzs",
+          "description": "A Csontvázak magukra vonják a 40 távolságon belüli szövetségeseket célzó távolsági fegyveres támadásokat."
+        }
+      ]
+    },
+    {
+      "race": "undead",
+      "key": "und_skeleton_archer",
+      "name": "Csontváz Íjász",
+      "normal": [
+        {
+          "id": "skeleton_common_hp",
+          "name": "Csontváz · Életerő +10%",
+          "description": "Csontváz: +10% maximális életerő."
+        },
+        {
+          "id": "skeleton_common_damage",
+          "name": "Csontváz · Sebzés +10%",
+          "description": "Csontváz: +10% sebzés."
+        },
+        {
+          "id": "skeleton_common_ranged_res",
+          "name": "Csontkeménység",
+          "description": "Csontváz: +4 százalékpont távolsági ellenállás. Maximum: 90%."
+        }
+      ],
+      "legendary": []
+    },
+    {
+      "race": "undead",
+      "key": "und_zombie",
+      "name": "Zombi",
+      "normal": [
+        {
+          "id": "zombie_common_hp",
+          "name": "Zombi · Életerő +10%",
+          "description": "Zombi: +10% maximális életerő."
+        },
+        {
+          "id": "zombie_common_damage",
+          "name": "Zombi · Sebzés +10%",
+          "description": "Zombi: +10% sebzés."
+        },
+        {
+          "id": "zombie_common_poison",
+          "name": "Fertőző hulla",
+          "description": "Zombi: halálakor +1 méregpontot okoz."
+        },
+        {
+          "id": "zombie_common_burst_radius",
+          "name": "Terjedő rothadás",
+          "description": "A Zombi méregkitörésének sugara +1 méter."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "zombie_leg_retribution",
+          "name": "Fertőző hús",
+          "description": "A Zombit közelharcban eltaláló ellenség 2 méregpontot kap."
+        },
+        {
+          "id": "zombie_leg_poisoned_hunt",
+          "name": "Mérgezett vérszomj",
+          "description": "A Zombik mérgezett ellenségek ellen +100% sebzést és támadási sebességet kapnak."
+        },
+        {
+          "id": "und_grave_islands",
+          "name": "Sírszigetek",
+          "description": "Az ellenséges térfélen eleső Zombik 6 mp-re 8 m sugarú saját területet hagynak hátra."
+        },
+        {
+          "id": "zombie_leg_half_poison",
+          "name": "Repedő rothadás",
+          "description": "A Zombi egyszer, 50% életerőre csökkenve is kibocsátja halálkori mérgét."
+        },
+        {
+          "id": "zombie_leg_cursed_flesh",
+          "name": "Átkozott hús",
+          "description": "A Zombit eltaláló ellenségek 5 mp-re Átkozottak lesznek."
+        }
+      ]
+    },
+    {
+      "race": "undead",
+      "key": "und_ghost",
+      "name": "Szellem",
+      "normal": [
+        {
+          "id": "ghost_common_hp",
+          "name": "Szellem · Életerő +10%",
+          "description": "Szellem: +10% maximális életerő."
+        },
+        {
+          "id": "ghost_common_damage",
+          "name": "Szellem · Sebzés +10%",
+          "description": "Szellem: +10% sebzés."
+        },
+        {
+          "id": "ghost_common_dodge",
+          "name": "Kísérteties mozgás",
+          "description": "Szellem: +4 százalékpont kitérési esély."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "ghost_leg_intangible",
+          "name": "Megfoghatatlan",
+          "description": "Szellem: +20 százalékpont kitérési esély. Új maximum: 80%."
+        },
+        {
+          "id": "ghost_leg_mirror",
+          "name": "Tükörkísértet",
+          "description": "Kitéréskor a Szellem 10 mp-es másolatot idéz. Nem foglal sereghelyet, újabb másolatot nem idéz."
+        },
+        {
+          "id": "ghost_leg_shadow_leap",
+          "name": "Árnyékugrás",
+          "description": "Sikeres kitéréskor a Szellem a támadó mögé ugrik és visszatámad. Újratöltés: 8 mp."
+        }
+      ]
+    },
+    {
+      "race": "undead",
+      "key": "und_necromancer",
+      "name": "Nekromanta",
+      "normal": [
+        {
+          "id": "necromancer_common_hp",
+          "name": "Nekromanta · Életerő +10%",
+          "description": "Nekromanta: +10% maximális életerő."
+        },
+        {
+          "id": "necromancer_common_damage",
+          "name": "Nekromanta · Sebzés +10%",
+          "description": "Nekromanta: +10% sebzés."
+        },
+        {
+          "id": "necro_common_summon_stats",
+          "name": "Erősített idézés",
+          "description": "A Nekromanták idézett egységei +10% életerőt és sebzést kapnak."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "necro_leg_siege",
+          "name": "Csontostrom",
+          "description": "A Nekromanták a célpontjuk mellé idéznek, alkalmanként +1 egységet."
+        },
+        {
+          "id": "necro_leg_spirits",
+          "name": "Kísértetidézés",
+          "description": "A Nekromanták Csontvázak helyett Szellemeket idéznek, alkalmanként +1-et."
+        },
+        {
+          "id": "necro_leg_zombie",
+          "name": "Rothadó kíséret",
+          "description": "A Nekromanta minden idézéskor +1 Zombit is idéz."
+        },
+        {
+          "id": "necro_leg_war_caster",
+          "name": "Harci nekromancia",
+          "description": "Nekromanta: +200% sebzés, +100% támadási sebesség, +100% idézési idő."
+        },
+        {
+          "id": "necro_leg_cursed_blast",
+          "name": "Átokrobbanás",
+          "description": "A Nekromanta támadása 3 m sugarú területen sebez, és 5 mp-re megátkozza az eltaláltakat."
+        },
+        {
+          "id": "necro_leg_quickening",
+          "name": "Gyorsított rítus",
+          "description": "A Nekromanták idézési ideje megfeleződik."
+        },
+        {
+          "id": "necro_leg_death_watch",
+          "name": "Halálőrség",
+          "description": "A Nekromanta 10 méteres körzetében eleső saját egységek 25% eséllyel, 25% életerővel feltámadnak."
+        }
+      ]
+    },
+    {
+      "race": "undead",
+      "key": "und_vampire",
+      "name": "Vámpír",
+      "normal": [
+        {
+          "id": "vampire_common_hp",
+          "name": "Vámpír · Életerő +10%",
+          "description": "Vámpír: +10% maximális életerő."
+        },
+        {
+          "id": "vampire_common_damage",
+          "name": "Vámpír · Sebzés +10%",
+          "description": "Vámpír: +10% sebzés."
+        },
+        {
+          "id": "vampire_common_lifesteal",
+          "name": "Vérszomj",
+          "description": "Vámpír: +5 százalékpont életlopás."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "vampire_leg_shield",
+          "name": "Vérpajzs",
+          "description": "A Vámpír életlopásából megmaradó túlgyógyítás korlátlan pajzzsá alakul."
+        },
+        {
+          "id": "vampire_leg_dual",
+          "name": "Kettős harapás",
+          "description": "A vámpír mostantól 2 célpontot támad"
+        },
+        {
+          "id": "vampire_leg_frenzy",
+          "name": "Vérőrület",
+          "description": "A Vámpír ölésenként +10% támadási sebességet kap haláláig, korlátlanul."
+        },
+        {
+          "id": "vampire_leg_infection",
+          "name": "Vérfertőzés",
+          "description": "A Vámpír által megölt ellenség helyén saját Vámpír támad fel 25% HP-val."
+        },
+        {
+          "id": "vampire_leg_night_predator",
+          "name": "Éjszakai ragadozó",
+          "description": "A Vámpírok az első támadásukig sebezhetetlenek, és +20% mozgási sebességet kapnak."
+        },
+        {
+          "id": "vampire_leg_home_return",
+          "name": "A sír visszahív",
+          "description": "A saját térfélen eleső Vámpír 50% eséllyel újraéled 50% életerővel."
+        },
+        {
+          "id": "vampire_leg_hunt_march",
+          "name": "Vérszagra",
+          "description": "A Vámpír +100% mozgási sebességet kap, amíg nem támad."
+        }
+      ]
+    },
+    {
+      "race": "undead",
+      "key": "und_lich",
+      "name": "Lich",
+      "normal": [
+        {
+          "id": "lich_common_hp",
+          "name": "Lich · Életerő +10%",
+          "description": "Lich: +10% maximális életerő."
+        },
+        {
+          "id": "lich_common_damage",
+          "name": "Lich · Sebzés +10%",
+          "description": "Lich: +10% sebzés."
+        },
+        {
+          "id": "lich_common_respawn",
+          "name": "Halhatatlanság",
+          "description": "Lich: halálakor +2 százalékpont eséllyel újjáéled a saját kapunál, teljes életerővel."
+        },
+        {
+          "id": "lich_leg_greedy",
+          "name": "Mohó kötelék",
+          "description": "A Lich támadásonként +1 új célpontra kapcsol sugarat."
+        },
+        {
+          "id": "lich_common_growth",
+          "name": "Erősödő sorvasztás",
+          "description": "A Lich sugarainak sebzésnövekedése +50%."
+        }
+      ],
+      "legendary": [
+        {
+          "id": "lich_leg_shield",
+          "name": "Élő pajzs",
+          "description": "A Lichet érő sebzés felét a sugaraival összekötött ellenségek kapják."
+        },
+        {
+          "id": "lich_leg_corpse_burst",
+          "name": "Lélekroppantás",
+          "description": "10 mp folyamatos támadás után a célpont meghal. Megmaradt HP-jával megegyező sebzést okoz 3 m sugarú körben."
+        },
+        {
+          "id": "lich_leg_far_reach",
+          "name": "Távoli sorvasztás",
+          "description": "A Lichek hatótávja +50%."
+        }
+      ]
+    }
+  ]
+}

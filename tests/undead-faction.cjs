@@ -201,8 +201,8 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     });
     report.data = data;
     check(
-      'The active faction registers 17 buildings, 7 unit variants, 29 normal and 38 legendary upgrades',
-      data.total === 17 && data.units === 7 && data.normal === 29 && data.legend === 38,
+      'The active faction registers 17 buildings, 7 unit variants, 29 normal and 39 legendary upgrades',
+      data.total === 17 && data.units === 7 && data.normal === 29 && data.legend === 39,
     );
     check(
       'Faction-specific draft pools do not leak Human or Orc cards; every common has a numeric preview',

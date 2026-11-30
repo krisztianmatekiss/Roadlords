@@ -16,11 +16,14 @@ export function initializeHumanRedesign(R) {
     {id:'bulwark',name:'Bástyaőrség',icon:'🛡',description:'+100% életerő. Harc közben nem lökhető el, és az ellenség nem haladhat át rajta.'},
     {id:'piercing_spears',name:'Nyársalók',icon:'🔱',description:'A döfés a célpont mögötti legfeljebb 2 ellenfelet is eltalálja, 50% sebzéssel.'},
   ];
-  R.V4_BRANCHES.barracks.find(b=>b.id==='cavalry_barracks').description='Istálló mellett Lovagot képez Kardos helyett, 30%-kal kisebb képzési sebességgel.';
+  R.V4_BRANCHES.barracks=[
+    {id:'elite_swordsmen',name:'Elit kardosok',icon:'★',description:'Dupla képzési idő. A kiképzett Kardosok elitek.'},
+    {id:'dual_blades',name:'Kétkardosok',icon:'⚔',description:'Kardosok: dupla alap támadási sebesség, +60% mozgási sebesség, −30% életerő.'},
+  ];
   const defense=R.NORMAL.find(o=>o.id==='spear_range');
   Object.assign(defense,{name:'Szívós lándzsások',description:'Lándzsásaid közelharcból kapott sebzése −5%, legfeljebb −75%.',eligible:c=>human(c)&&R.unitAvailable(c,'spearman')&&R.countNormal(c,'spear_range')<15});
   const training=R.trainingTime;
-  R.trainingTime=(c,b)=>training(c,b)/(human(c)&&b.type==='barracks'&&R.effectiveUnitKey(c,b)==='knight'?.7:1);
+  R.trainingTime=(c,b)=>training(c,b)*(human(c)&&b.type==='barracks'&&R.hasBranch(c,'barracks','elite_swordsmen')?2:1);
   const stats=R.statsFor;
   R.statsFor=(c,e)=>{const s=stats(c,e);if(e.key==='spearman'&&R.hasBranch(c,'spearhall','bulwark'))s.hp*=2;return s;};
   R.spearBastion=u=>!!u?.alive&&u.key==='spearman'&&R.hasBranch(R.cityForSide(u.side),'spearhall','bulwark');

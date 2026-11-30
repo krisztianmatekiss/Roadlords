@@ -21,7 +21,7 @@ export function installBuildCardDeck(R) {
     preview?.remove(); preview = null; key = null; keyboard = false;
   }
   function position(card) {
-    const rect = card.getBoundingClientRect();
+    const rect = (R.battleLayout?.active?card.closest('.buildSlot'):card).getBoundingClientRect();
     const scale = window.__ROADLORDS_UI_SCALE__?.effective() || 1;
     const width = Math.min(Math.max(310 * scale,rect.width), innerWidth - 16, (innerHeight - R.$('.topbar').getBoundingClientRect().bottom - 24) / 1.5);
     preview.style.width = `${width}px`;
@@ -75,7 +75,7 @@ export function installBuildCardDeck(R) {
       else {
       // The lower, click-through part is still visually part of the large card.
       // Don't dismiss it just because its hitbox no longer receives pointer events.
-      const large=preview.getBoundingClientRect(),small=cardFor(key)?.getBoundingClientRect();
+      const source=cardFor(key),large=preview.getBoundingClientRect(),small=(R.battleLayout?.active?source?.closest('.buildSlot'):source)?.getBoundingClientRect();
       const bridge=R.battleLayout?.active&&small&&e.clientX>=small.right&&e.clientX<=large.left&&e.clientY>=Math.min(small.top,large.top)&&e.clientY<=Math.max(small.bottom,large.bottom);
       if (inside(large) || inside(small) || bridge) return;
       close();

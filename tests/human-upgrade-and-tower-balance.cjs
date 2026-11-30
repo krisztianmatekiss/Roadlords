@@ -15,13 +15,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     return R.P;
    }
    const pick=(c,id,rarity='common')=>R.applyChoice(c,R.upgradeCatalog.option(id,rarity));
-   for(const [rarity,speed,discount,slots]of [['common',.05,.1,10],['uncommon',.075,.15,15],['rare',.1,.2,20]]){
+   for(const [rarity,speed,discount,slots]of [['common',.04,.1,10],['uncommon',.06,.15,15],['rare',.08,.2,20]]){
     const c=reset(),b={type:'barracks',level:1,row:0,col:0},time=R.trainingTime(c,b),cost=R.unitCost(c,'swordsman');
     pick(c,'spawn_speed',rarity);pick(c,'frugal_training',rarity);pick(c,'gate_discipline',rarity);pick(c,'building_discount',rarity);R.recomputeCity(c,false);
     const after=R.unitCost(c,'swordsman'),round=n=>Math.round(n*10)/10;
     check(`${rarity}: real training time, unit cost, construction cost and garrison match the card`,close(R.trainingTime(c,b),time/(1+speed))&&R.RES.every(r=>after[r]===round(cost[r]*(1-discount)))&&R.v4915ApplyBuildingDiscount(c,R.C(100,100,100)).wood===100*(1-discount)&&c.garrisonCap===30+slots,{time,after,slots:c.garrisonCap});
    }
-   let c=reset();for(let i=0;i<12;i++){pick(c,'spawn_speed');pick(c,'frugal_training');pick(c,'building_discount');}
+   let c=reset();for(let i=0;i<13;i++){pick(c,'spawn_speed');pick(c,'frugal_training');pick(c,'building_discount');}
    const b={type:'barracks',level:1,row:0,col:0};
    check('Forced repeated choices cannot exceed any of the three 50% caps',close(R.trainingSpeedBonus(c,b,'swordsman'),1.5)&&R.v4915ApplyBuildingDiscount(c,R.C(100,100,100)).wood===50&&R.RES.every(r=>R.unitCost(c,'swordsman')[r]===Math.round((R.UNITS.swordsman.cost[r]||0)*5)/10));
    check('Capped effects disappear from offers and the deck displays their effective capped values',['spawn_speed','frugal_training','building_discount'].every(id=>!R.NORMAL.find(o=>o.id===id).eligible(c)&&R.upgradeCatalog.summary(c,{id,kind:'normal'}).rows.every(row=>row.before===row.after)));

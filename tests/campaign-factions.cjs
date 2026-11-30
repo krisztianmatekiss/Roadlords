@@ -29,7 +29,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    check(`${race}: all current starter types are available and only the capital is prebuilt`,JSON.stringify(result.basics)===JSON.stringify(result.expected)&&result.buildings===1,result);
    check(`${race}: every guaranteed legendary offer contains only legendary cards`,result.rolls.every(r=>r.tier==='legendary'&&r.kinds.length>=3&&r.kinds.every(k=>k==='legendary'))&&result.reroll.every(k=>k==='legendary'),result.rolls[0]);
    check(`${race}: the four reward categories are distinct and foreign picks cannot be kept`,result.types.length===4&&result.foreign===false&&result.pick===true&&result.double===false,result.types);
-   check(`${race}: three chosen editions keep exactly three copies and 4.5 base strength, not the whole six-pick stack`,result.saved.length===3&&result.saved.every(c=>c.count===1)&&result.power===4.5&&result.copies===3,result);
+   check(`${race}: three chosen editions keep exactly three copies and their balanced base strength, not the whole six-pick stack`,result.saved.length===3&&result.saved.every(c=>c.count===1)&&Math.abs(result.power-(race==='undead'?4.5:3.6))<1e-8&&result.copies===3,result);
    check(`${race}: inheritance is neither a fresh pick nor fresh reward loot`,result.inheritedLoot.length===0&&result.freshLegend&&result.replay===0&&result.serial===0,result);
    check(`${race}: only this battle's one new copy can be kept; inherited copies cannot fill three slots`,result.newLoot.length===1&&result.newLoot[0].count===1&&!result.disabled,result.newLoot);
    // Keep one real legendary and make sure restart applies it exactly once.
@@ -38,7 +38,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   }
   await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__;R.campaign.active=false;R.campaign.view.hide();R.$('#rlOpenCodex').click();});
   check('The separate relic tab is removed',await p.locator('[data-tab="relics"]').count()===0);
-  for(const [race,count]of [['human',48],['orc',28],['undead',38]]){
+  for(const [race,count]of [['human',49],['orc',28],['undead',39]]){
    await p.locator('[data-codex-race="'+race+'"]').click();await p.locator('[data-tab="legendary"]').click();
    check(`${race}: all former relics are ordinary illustrated legendary cards in the codex`,await p.locator('#rlCodexPanel [data-codex-upgrade]').count()===count&&await p.locator('#rlCodexPanel [data-codex-upgrade]').evaluateAll(cs=>cs.every(c=>c.dataset.cardType==='legendary'&&c.querySelector('.cardFooter').textContent==='LEGENDÁS'&&c.querySelector('.cardFrameImage'))));
   }

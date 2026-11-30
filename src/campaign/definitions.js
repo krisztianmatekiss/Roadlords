@@ -22,7 +22,7 @@ const RETIRED_REWARDS={orc_transfusion:'orc_last_stand',campaign_supplies:'full_
 
 export const CAMPAIGN_PROFILES = {
   human: [
-    {name:'Kardtestvériség',building:'barracks',branch:'conscription'},
+    {name:'Kardtestvériség',building:'barracks',branch:'elite_swordsmen'},
     {name:'Lándzsaőrség',building:'spearhall',branch:'bulwark'},
     {name:'Erdei íjászok',building:'archery',branch:'longbowmen'},
     {name:'Vaslovasok',building:'stable',branch:'armored_knights'},
@@ -101,6 +101,8 @@ export function readCampaignRun(text,catalog) {
     if(value.starters)for(const id of Object.keys(value.starters)){
       if(REMOVED_BUILDINGS.has(id))delete value.starters[id];
       else if(id==='mastersguild'&&value.starters[id]?.branch==='plan_council')value.starters[id].branch='grandmasters';
+      else if(id==='barracks'&&value.starters[id]?.branch==='conscription')value.starters[id].branch='elite_swordsmen';
+      else if(id==='barracks'&&value.starters[id]?.branch==='cavalry_barracks')value.starters[id].branch='dual_blades';
     }
     if(Array.isArray(value.loot?.unlocked))value.loot.unlocked=value.loot.unlocked.filter(id=>!REMOVED_BUILDINGS.has(id));
     const building=id=>Object.hasOwn(rules.buildings,id);

@@ -3,8 +3,8 @@ import { BUILDING_MECHANICS, CONDITIONAL_EFFECTS, UNIT_FEATURES, cardTargets } f
 // Mechanical links, not faction build orders. Ordinary producer branches inherit
 // their unit; only transformations and cross-unit effects need explicit edges.
 const BRANCH_LINKS = {
-  cavalry_barracks: {units:['knight'],features:['charge'],needs:['stable']},
-  conscription:{features:['training']}, bulwark:{features:['survival']}, piercing_spears:{features:['area']},
+  elite_swordsmen:{features:['elite','survival']},dual_blades:{features:['attack','speed']},
+  bulwark:{features:['survival']}, piercing_spears:{features:['area']},
   longbowmen:{features:['ranged']}, arrow_rain:{features:['area']},
   charge_cavalry:{features:['charge','burst']}, armored_knights:{features:['survival']},
   trebuchet:{features:['siege']},shrapnel:{features:['area','control']},

@@ -11,7 +11,7 @@ const targetUnits = {
   orc_warg_all_spears:['orc_warg'],necro_leg_quickening:['und_necromancer'],
   sacred_vow:['priest'], holy_wave:['priest'], holy_retribution:['priest'],
   cavalry_charge:['knight'], momentum:['knight'], phalanx:['spearman'], bloodlust:['swordsman'],
-  artillery_sighting:['catapult'],
+  artillery_sighting:['catapult'], mage_fire_arrows:['mage','archer'], cavalry_breakthrough:['knight'],
   orc_bleed:['orc_warrior'], orc_leech:['orc_berserker'], orc_double:['orc_goblin'],
   orc_spear_crit:['orc_warg'], orc_curse_duration:['orc_shaman'], orc_troll_regen:['orc_troll'],
   orc_cargo:['orc_ram'], orc_bers_rage:['orc_berserker'], orc_bers_blood:['orc_berserker'],

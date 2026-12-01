@@ -109,5 +109,5 @@ export function drawArcherShot(R,u,a,t) {
   a.archerFace??=a.to>=a.lane?1:-1;
   const p=archerProjectilePoint(R,a,t);if(p.x< -30||p.x>R.ROAD.w+30)return true;
   const g=R.ctx,r=manifest.parts.arrow,w=ARROW*p.scale,h=w*r[3]/r[2];
-  g.save();g.translate(p.x,p.y);g.rotate(p.angle);g.drawImage(R.archerTexture,...r,-w/2,-h/2,w,h);g.restore();return true;
+  g.save();g.translate(p.x,p.y);g.rotate(p.angle);if(a.fireArrow){g.fillStyle='#ff9c40b0';g.beginPath();g.moveTo(12*p.scale,0);g.lineTo(-14*p.scale,-4*p.scale);g.lineTo(-8*p.scale,0);g.lineTo(-14*p.scale,4*p.scale);g.closePath();g.fill();g.fillStyle='#ffe1a0';g.beginPath();g.arc(12*p.scale,0,2.4*p.scale,0,TAU);g.fill();}g.drawImage(R.archerTexture,...r,-w/2,-h/2,w,h);g.restore();return true;
 }

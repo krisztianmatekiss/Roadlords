@@ -1633,6 +1633,116 @@
         904,
         950
       ]
+    },
+    "human-normal:priest_heal_speed": {
+      "source": "human-cards-03",
+      "index": 6,
+      "rect": [
+        772,
+        260,
+        376,
+        248
+      ]
+    },
+    "human-normal:mage_burn": {
+      "source": "human-cards-03",
+      "index": 13,
+      "rect": [
+        388,
+        772,
+        376,
+        248
+      ]
+    },
+    "human-legendary:spear_shield_pierce": {
+      "source": "human-cards-06",
+      "index": 5,
+      "rect": [
+        388,
+        260,
+        376,
+        248
+      ]
+    },
+    "human-legendary:spear_shield_discipline": {
+      "source": "human-cards-04",
+      "index": 13,
+      "rect": [
+        388,
+        772,
+        376,
+        248
+      ]
+    },
+    "human-legendary:archer_fire_alone": {
+      "source": "human-cards-06",
+      "index": 10,
+      "rect": [
+        772,
+        516,
+        376,
+        248
+      ]
+    },
+    "human-legendary:archer_close_quarters": {
+      "source": "human-cards-06",
+      "index": 7,
+      "rect": [
+        1156,
+        260,
+        376,
+        248
+      ]
+    },
+    "human-legendary:mage_fire_arrows": {
+      "source": "human-cards-03",
+      "index": 11,
+      "rect": [
+        1156,
+        516,
+        376,
+        248
+      ]
+    },
+    "human-legendary:cavalry_breakthrough": {
+      "source": "human-cards-07",
+      "index": 6,
+      "rect": [
+        772,
+        260,
+        376,
+        248
+      ]
+    },
+    "human-legendary:catapult_double": {
+      "source": "human-cards-06",
+      "index": 11,
+      "rect": [
+        1156,
+        516,
+        376,
+        248
+      ]
+    },
+    "human-legendary:mage_fierce_burn": {
+      "source": "human-cards-03",
+      "index": 13,
+      "rect": [
+        388,
+        772,
+        376,
+        248
+      ]
+    },
+    "human-legendary:mage_fire_aura": {
+      "source": "human-cards-04",
+      "index": 14,
+      "rect": [
+        772,
+        772,
+        376,
+        248
+      ]
     }
   }
 }

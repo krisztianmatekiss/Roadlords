@@ -140,9 +140,9 @@ export function installRoadMovement(R) {
       for (const u of R.state.units) {
         if (!u.alive) continue;
         const ownPass=!!R.unitPassesEnemies?.(u),ownBastion=!!R.spearBastion?.(u);
-        if(ownPass&&!ownBastion)continue;
+        if((ownPass&&!ownBastion)||R.humanCharging?.(u))continue;
         R.roadVisit(u, 28, v => {
-          if(v.id<=u.id)return;
+          if(v.id<=u.id||R.humanCharging?.(v))return;
           let dx=v.lane-u.lane,dy=(v.offset||0)-(u.offset||0);
           const gap=gapFor(u,v);
           if(Math.abs(dx)>=gap||Math.abs(dy)>=gap)return;

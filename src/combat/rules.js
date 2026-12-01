@@ -161,7 +161,6 @@ export function register(runtime) {
   runtime.preferredTarget = function preferredTarget(u, opps) {
     const c = runtime.cityForSide(u.side),
       range = u.spearVolleyReady ? Math.max(u.range, SPEAR_VOLLEY_RANGE) : u.range;
-    const longbow = u.key === 'archer' && runtime.hasBranch(c, 'archery', 'longbowmen');
     let best = null,
       bestPriority = -1,
       bestDist = Infinity,
@@ -170,7 +169,7 @@ export function register(runtime) {
       if (!x.alive) continue;
       const dist = runtime.roadDistance(x, u);
       if (dist > range) continue;
-      const priority = longbow && (x.tags && x.tags.includes('ranged') || x.cat === 'magic') ? 1 : 0,
+      const priority = 0,
         order = runtime.battleOrder(x);
       if (priority > bestPriority || priority === bestPriority && (dist < bestDist || dist === bestDist && order < bestOrder)) {
         best = x;
@@ -306,19 +305,15 @@ export function register(runtime) {
         if (u.key === 'priest') u.healCooldown = Math.max(0, (Number.isFinite(u.healCooldown) ? u.healCooldown : 0) - dt);
         const opps = u.side === 'player' ? enemies : players,
           allies = u.side === 'player' ? players : enemies;
-        runtime.checkSpearBrace(u, opps);
+        runtime.updateHumanSpells?.(u, opps, dt);
         if (u.stunTime > 0) continue;
+        runtime.checkSpearBrace(u, opps);
+        if(u.key==='spearman'&&u.roadPending)continue;
+        if (runtime.humanUnitAction?.(u,opps,dt,structures[u.side])) continue;
         runtime.orcBeforeCombat13(u, opps, dt);
         if (u.orcPredatorMoved||u.orcActionQueued) continue;
         if (u.key === 'priest' && u.healCooldown <= 0 && runtime.priestAction(u, allies)) {
           u.healCooldown = u.healCooldownTime || runtime.PRIEST_BASE_HEAL_CD;
-        }
-        if (u.key === 'archer' && runtime.hasLeg(c, 'archer_skirmish')) {
-          const threat = runtime.nearbyMeleeThreat(u, opps);
-          if (threat && runtime.roadDistance(threat, u) < 85) {
-            if (u.stationaryShotStep !== runtime.state.combatStep) runtime.setBattleLane(u, runtime.clamp(u.lane + (u.side === 'player' ? -1 : 1) * runtime.effectiveMoveSpeed(u, c) * dt, 0, runtime.PATH_LENGTH));
-            continue;
-          }
         }
         const sacred = u.key === 'priest' && runtime.hasLeg(c, 'sacred_vow');
         const s = structures[u.side],
@@ -434,12 +429,13 @@ export function register(runtime) {
     }, runtime.projectileKindFor(u.key));
   };
   runtime.longbowMult = function longbowMult(u, targetLane) {
-    if (u.key !== 'archer' || runtime.hasLeg(runtime.cityForSide(u.side), 'archer_close_combat')) return 1;
-    return Math.abs(targetLane - u.lane) <= 35 ? .25 : 1;
+    if(u.key!=='archer')return 1;
+    const distance=typeof targetLane==='object'?runtime.roadDistance(u,targetLane):Math.abs(targetLane-u.lane);
+    return distance<=35?(runtime.hasLeg(runtime.cityForSide(u.side),'archer_close_quarters')?2:.25):1;
   };
   runtime.momentumMult = function momentumMult(u) {
     if (u.key !== 'knight' || !runtime.hasLeg(runtime.cityForSide(u.side), 'momentum')) return 1;
-    return Math.max(1, runtime.effectiveMoveSpeed(u, runtime.cityForSide(u.side)) / runtime.UNITS.knight.speed);
+    return 1 + .5*Math.max(0,runtime.effectiveMoveSpeed(u,runtime.cityForSide(u.side))/runtime.UNITS.knight.speed-1);
   };
   runtime.pushUnitChain = function pushUnitChain(target, dir, amount = 72) {
     if (!target.alive || target.phalanx || runtime.spearBastion?.(target)) return;
@@ -469,13 +465,14 @@ export function register(runtime) {
     const c = runtime.cityForSide(u.side);
     if (u.key !== 'spearman' || !runtime.hasLeg(c, 'spear_brace')) return;
     u.braceSeen = u.braceSeen || new Set();
+    if(u.stunTime>0||u.roadPending)return;
     for (const e of opps) {
       if (!e.alive || runtime.roadDistance(e, u) > u.range || u.braceSeen.has(e.id)) continue;
-      u.braceSeen.add(e.id);
       runtime.attackUnit(u, e, {
         mult: 1,
         free: true
       });
+      if(u.roadPending){u.braceSeen.add(e.id);break;}
     }
   };
   runtime.structureAttackSlots = function structureAttackSlots(alive, structures) {
@@ -562,12 +559,7 @@ export function register(runtime) {
     if (type === 'physical' && target.key === 'knight' && runtime.hasBranch(c, 'stable', 'armored_knights')) amount *= .5;
     // Reached only after faction dodges and complete damage wards resolve.
     amount = runtime.undSuccessfulHitDamage?.(target, amount, type) ?? amount;
-    let hit = Math.min(target.tempShield || 0, amount);
-    target.tempShield -= hit;
-    amount -= hit;
-    hit = Math.min(target.shield || 0, amount);
-    target.shield -= hit;
-    amount -= hit;
+    amount=runtime.absorbHumanShields(target,amount);
     target.hp -= amount;
     const deathFloor=runtime.unitDeathFloor?.(target)||0;
     if (target.hp <= deathFloor) {
@@ -644,21 +636,21 @@ export function register(runtime) {
   };
   runtime.mageHit = function mageHit(u, t, dmg) {
     const c = runtime.cityForSide(u.side);
-    runtime.addProjectile(u, t, runtime.hasBranch(c, 'magetower', 'frost_mages') ? 'holy' : 'fireball');
+    runtime.addProjectile(u,t,'fireball');
     runtime.damageUnit(t, dmg, u.damageType);
-    if (runtime.hasBranch(c, 'magetower', 'fire_mages')) runtime.applyBurn(t, dmg);
+    if (runtime.hasBranch(c, 'magetower', 'fire_mages')) runtime.applyBurn(t, dmg, u);
     if (runtime.hasBranch(c, 'magetower', 'frost_mages')) runtime.applyFreeze(t);
-    for (const v of runtime.state.units) if (v.alive && v.side !== u.side && v.id !== t.id && runtime.roadDistance(v, t) <= u.aoe) {
+    for (const v of runtime.state.units) if (v.alive && v.side !== u.side && v.id !== t.id && runtime.roadDistance(v, t) <= u.aoe*(runtime.hasLeg(c,'mage_triple')?Math.SQRT1_2:1)) {
       runtime.damageUnit(v, dmg * MAGE_SECONDARY_DAMAGE, u.damageType);
-      if (runtime.hasBranch(c, 'magetower', 'fire_mages')) runtime.applyBurn(v, dmg * MAGE_SECONDARY_DAMAGE);
+      if (runtime.hasBranch(c, 'magetower', 'fire_mages')) runtime.applyBurn(v, dmg * MAGE_SECONDARY_DAMAGE, u);
       if (runtime.hasBranch(c, 'magetower', 'frost_mages')) runtime.applyFreeze(v);
     }
   };
   runtime.attackUnit = function attackUnit(u, t, opts = {}) {
     if (!attackSourceCanResolve(runtime,u) || !t?.alive) return;
     const c = runtime.cityForSide(u.side),
-      opening = runtime.consumeOpeningAttack(u);
-    u.attackCount = (u.attackCount || 0) + 1;
+      opening = opts.humanVolley ? (opts.humanVolley.opening ??= runtime.consumeOpeningAttack(u)) : runtime.consumeOpeningAttack(u);
+    if(!opts.humanSecondary)u.attackCount = (u.attackCount || 0) + 1;
     u.executionPrimaryId = t.id;
     u.executionRolled = false;
     if (u.chargeReady) {
@@ -682,38 +674,18 @@ export function register(runtime) {
     if (u.key === 'mage') {
       const triple = runtime.hasLeg(c, 'mage_triple'),
         dmg = runtime.attackBaseDamage(u, t, (opts.mult || 1) * opening * (triple ? .5 : 1)),
-        targets = triple ? runtime.state.units.filter(v => v.alive && v.side !== u.side && runtime.roadDistance(v, u) <= u.range).sort((a, b) => runtime.roadDistance(a, u) - runtime.roadDistance(b, u)).slice(0, 3) : [t];
+        targets = [t];
       for (const v of targets) runtime.mageHit(u, v, dmg);
-      if (runtime.hasLeg(c, 'mage_ward')) for (const v of runtime.state.units) if (v.alive && v.side === u.side && runtime.roadDistance(v, u) <= 120) runtime.giveTempShield(v, 15, 5);
       runtime.afterFirstAttack(u);
       return;
     }
     if (u.key === 'catapult') {
-      runtime.addProjectile(u, t, 'rock');
-      const dmg = runtime.attackBaseDamage(u, t, (opts.mult || 1) * opening);
-      if (runtime.hasBranch(c, 'siegeworks', 'shrapnel')) {
-        runtime.damageUnit(t, dmg, u.damageType);
-        for (const v of runtime.state.units) if (v.alive && v.side !== u.side && v.id !== t.id && runtime.roadDistance(v, t) <= 95) {
-          runtime.damageUnit(v, dmg * .75, u.damageType);
-          v.slowTime = Math.max(v.slowTime || 0, 2);
-          v.slowMult = Math.min(v.slowMult || 1, .6);
-        }
-      } else if (runtime.hasLeg(c, 'catapult_aoe')) {
-        for (const v of runtime.state.units) if (v.alive && v.side !== u.side && runtime.roadDistance(v, t) <= 58) runtime.damageUnit(v, dmg, u.damageType);
-      } else {
-        runtime.damageUnit(t, dmg, u.damageType);
-      }
-      if (runtime.hasLeg(c, 'catapult_knockback')) runtime.pushUnitChain(t, u.side === 'player' ? 1 : -1, 72);
-      runtime.afterFirstAttack(u);
-      return;
+      return runtime.resolveHumanRocks(u,t,runtime.attackBaseDamage(u,t,(opts.mult||1)*opening),false,opts.rockVolley);
     }
     if (u.key === 'archer') {
       let targets = [t],
         factor = 1;
-      if (runtime.hasBranch(c, 'archery', 'arrow_rain')) {
-        targets = runtime.state.units.filter(v => v.alive && v.side !== u.side && runtime.roadDistance(v, u) <= u.range).sort((a, b) => runtime.roadDistance(a, u) - runtime.roadDistance(b, u)).slice(0, 3);
-        factor = .6;
-      } else if (runtime.hasLeg(c, 'archer_volley') && u.attackCount % 5 === 0) targets = runtime.state.units.filter(v => v.alive && v.side !== u.side && runtime.roadDistance(v, u) <= u.range).sort((a, b) => runtime.roadDistance(a, u) - runtime.roadDistance(b, u)).slice(0, 5);
+      if(runtime.hasBranch(c,'archery','arrow_rain')){targets=[t];factor=.6;}
       for (const v of targets) {
         runtime.addProjectile(u, v, 'arrow');
         runtime.damageUnit(v, runtime.attackBaseDamage(u, v, (opts.mult || 1) * opening * factor), u.damageType);
@@ -894,7 +866,6 @@ export function register(runtime) {
     if (key === 'knight') speed *= 1 + .15 * runtime.countNormal(c, 'knight_move');
     if (key === 'archer') {
       range *= 1 + .10 * runtime.countNormal(c, 'archer_range');
-      if (runtime.hasLeg(c, 'archer_skirmish')) speed *= 1.5;
       if (runtime.hasBranch(c, 'archery', 'longbowmen')) {
         range += rangedRange(75);
         dmg *= 2;
@@ -911,25 +882,23 @@ export function register(runtime) {
       if (runtime.hasBranch(c, 'stable', 'charge_cavalry')) speed *= 1.5;
       if (runtime.hasBranch(c, 'stable', 'armored_knights')) {
         hp *= 2;
-        speed *= .75;
+        speed *= .5;
       }
     }
     if (key === 'catapult') {
-      buildingDamage *= 1 + .25 * runtime.countNormal(c, 'cat_build');
-      if (runtime.hasLeg(c, 'catapult_range_as')) {
-        range *= 1.5;
-        as *= 1.5;
-      }
+      aoe = 30*(1+.1*runtime.countNormal(c,'cat_build'));
+      if(runtime.hasLeg(c,'catapult_range_as'))speed*=2;
       if (runtime.hasBranch(c, 'siegeworks', 'trebuchet')) {
         range *= 2;
         buildingDamage *= 4;
         as *= .6;
-        speed *= .75;
+        speed *= .6;
       }
     }
     if (key === 'mage') {
       aoe *= 1 + .15 * runtime.countNormal(c, 'mage_aoe');
       if (runtime.hasBranch(c, 'magetower', 'fire_mages')) aoe *= 2;
+      if (runtime.hasBranch(c, 'magetower', 'flamethrower'))range*=.5;
     }
     if (entry.veteran || entry.undElite) {
       hp *= 1.5;
@@ -975,12 +944,9 @@ export function register(runtime) {
       if (u.phalanx && runtime.hasLeg(c, 'phalanx')) counter *= 2;
       dmg *= counter;
     }
-    if (u.key === 'knight' && runtime.hasLeg(c, 'cavalry_charge')) {
-      dmg *= 1 + Math.min(2, .25 * Math.floor(u.chargeDist / (100 * WORLD_UNITS_PER_METRE)));
-      u.chargeDist = 0;
-    }
+
     dmg *= runtime.momentumMult(u);
-    dmg *= runtime.longbowMult(u, t.lane);
+    dmg *= runtime.longbowMult(u, t);
     return dmg;
   };
   runtime.applyDirectHit = function applyDirectHit(u, t, dmg, opts = {}) {
@@ -999,7 +965,7 @@ export function register(runtime) {
       runtime.spark(u.lane, 'VÉRSZOMJ', '#ff876f');
     }
   };
-  runtime.attackStructure = function attackStructure(u, s) {
+  runtime.attackStructure = function attackStructure(u, s, opts = {}) {
     const c = runtime.cityForSide(u.side);
     if (u.key === 'priest' && runtime.hasLeg(c, 'sacred_vow')) return;
     const opening = runtime.consumeOpeningAttack(u);
@@ -1011,20 +977,11 @@ export function register(runtime) {
       dmg *= 5;
       u.chargeReady = false;
     }
-    if (u.key === 'knight' && runtime.hasLeg(c, 'cavalry_charge')) {
-      dmg *= 1 + Math.min(2, .25 * Math.floor(u.chargeDist / (100 * WORLD_UNITS_PER_METRE)));
-      u.chargeDist = 0;
-    }
-    if (u.key === 'catapult' && runtime.hasLeg(c, 'artillery_sighting')) {
-      const id = s.capital ? `capital:${s.side}` : `tower:${s.side}:${s.tier}`;
-      if (u.lastStructureTarget === id) u.structureSight = Math.min(4, (u.structureSight || 0) + 1);else {
-        u.lastStructureTarget = id;
-        u.structureSight = 0;
-      }
-      dmg *= 1 + .5 * u.structureSight;
-    }
+
+
     dmg *= u.blessingTime > 0 ? 2 : 1;
     dmg *= runtime.momentumMult(u) * runtime.longbowMult(u, s.lane) * opening;
+    if(u.key==='catapult'){runtime.resolveHumanRocks(u,s,dmg,true,u.roadAttack?.rocks);runtime.afterFirstAttack(u);return;}
     if (['archer', 'mage', 'catapult', 'priest'].includes(u.key)) runtime.projectileToStructure(u, s);else runtime.addMeleeFx(u, {
       lane: s.lane,
       offset: 0

@@ -2,12 +2,10 @@ import { assetUrl } from '../assets/urls.js';
 import { attackSourceCanResolve } from './target-budget.js';
 export function initializeCombatCurseDamage(runtime) {
   const O = window.__ROADLORDS_ORCS__;
-  runtime.applyBurn = function (u, damage) {
+  runtime.applyBurn = function (u, damage, source = runtime.combatDamageContext?.source) {
     const remaining = runtime.auditBurnCopy(u).reduce((n, x) => n + x.time * x.dps, 0);
-    u.burnParts = [{
-      time: 4,
-      dps: (remaining + Math.max(0, damage)) / 4
-    }];
+    const effect=runtime.humanBurnEffect?.(source,damage)||{damage:Math.max(0,damage),duration:4};
+    u.burnParts=[{time:effect.duration,dps:(remaining+effect.damage)/effect.duration}];
     runtime.auditBurnSummary(u);
   };
   const oldStatus = runtime.updateUnitStatuses;

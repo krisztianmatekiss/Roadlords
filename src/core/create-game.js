@@ -1,4 +1,5 @@
 import { installOrcLastAttack } from '../combat/orc-last-attack.js';
+import { installHumanUnitReview } from '../combat/human-unit-review.js';
 import { installSwordsmanReview } from '../combat/swordsman-review.js';
 import { installOrcPatch } from '../factions/orc-patch.js';
 import { installUndeadFactionPatch } from '../factions/undead/faction-patch.js';
@@ -316,6 +317,7 @@ export function createGame() {
   installOrcPatch(runtime);
   installOrcLastAttack(runtime);
   installSwordsmanReview(runtime);
+  installHumanUnitReview(runtime);
   installUpgradeCatalog(runtime);
   installSharedAiPlanner(runtime);
   return runtime;

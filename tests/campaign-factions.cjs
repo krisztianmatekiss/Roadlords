@@ -38,7 +38,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   }
   await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__;R.campaign.active=false;R.campaign.view.hide();R.$('#rlOpenCodex').click();});
   check('The separate relic tab is removed',await p.locator('[data-tab="relics"]').count()===0);
-  for(const [race,count]of [['human',49],['orc',28],['undead',39]]){
+  for(const [race,count]of [['human',56],['orc',28],['undead',39]]){
    await p.locator('[data-codex-race="'+race+'"]').click();await p.locator('[data-tab="legendary"]').click();
    check(`${race}: all former relics are ordinary illustrated legendary cards in the codex`,await p.locator('#rlCodexPanel [data-codex-upgrade]').count()===count&&await p.locator('#rlCodexPanel [data-codex-upgrade]').evaluateAll(cs=>cs.every(c=>c.dataset.cardType==='legendary'&&c.querySelector('.cardFooter').textContent==='LEGENDÁS'&&c.querySelector('.cardFrameImage'))));
   }

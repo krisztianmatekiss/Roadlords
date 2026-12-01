@@ -91,6 +91,8 @@ export function register(runtime) {
       radius: u.aoe || (u.key === 'catapult' ? 32 : 20),
       key: u.key
     };
+    if(u.key==='mage'&&runtime.hasLeg(runtime.cityForSide(u.side),'mage_triple'))a.radius*=Math.SQRT1_2;
+    if(u.key==='catapult')a.rocks=runtime.makeHumanRocks?.(u);
     if(u.key==='orc_goblin')a.goblinBow=runtime.hasLeg(runtime.cityForSide(u.side),'orc_gob_bow');
     const reserved = !structure && ranged ? incomingDamageEstimate(runtime,u,t,opts) : 0;
     u.roadFace = t.lane >= u.lane ? 1 : -1;
@@ -108,6 +110,8 @@ export function register(runtime) {
       reserved
     });
     runtime.ROAD.metrics.attacks++;
+    if(!structure&&(u.key==='archer'&&runtime.hasBranch(runtime.cityForSide(u.side),'archery','arrow_rain')||u.key==='mage'&&runtime.hasLeg(runtime.cityForSide(u.side),'mage_triple'))){opts.humanVolley={opening:null};runtime.queueHumanVolley(u,t,a,opts);}
+    if(u.key==='catapult')opts.rockVolley=a.rocks;
     if(!structure&&u.key==='orc_shaman'&&runtime.hasBranch(runtime.cityForSide(u.side),'orc_shaman','double_curse')){
       const candidates=[];
       runtime.roadVisit(u,u.range,v=>{if(v!==t&&v.side!==u.side&&runtime.roadDistance(u,v)<=u.range)candidates.push(v);},u.side==='player'?'enemy':'player');
@@ -149,7 +153,7 @@ export function register(runtime) {
       try {
         if(p.towerShot){
           if(p.t.side!==p.u.side)runtime.resolveTowerProjectile(p.t,p.damage);
-        }else if (p.structure) runtime.roadRealStructure(p.u, p.t);else runtime.roadRealAttack(p.u, p.t, p.opts);
+        }else if (p.structure) runtime.roadRealStructure(p.u, p.t, p.opts);else runtime.roadRealAttack(p.u, p.t, p.opts);
         p.a.resolved = true;
         runtime.roadImpactEffect?.(p.u, p.a);
       } finally {

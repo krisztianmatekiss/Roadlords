@@ -5,7 +5,7 @@ import { ORC_BALANCE } from '../data/combat-balance.js';
 import { ORC_EXPANSION as B } from '../data/orc-expansion.js';
 
 const NORMAL_LIMITS = { building_discount: 5, spawn_speed: 10, frugal_training: TRAINING_DISCOUNT_STRENGTH_LIMIT, orc_double: 20, orc_refund: 5, orc_loot: 10, orc_food_discount: 7, orc_curse_duration:8.75 };
-const LEGEND_LIMITS = { sword_execute: 5, magic_order: 4, tavern_chain: Infinity, strategic_superiority: Infinity };
+const LEGEND_LIMITS = { mage_fierce_burn: 2, sword_execute: 5, magic_order: 4, tavern_chain: Infinity, strategic_superiority: Infinity };
 const UNIT_PREFIXES = { sword: 'swordsman', swordsman: 'swordsman', spear: 'spearman', archer: 'archer', knight: 'knight', priest: 'priest', catapult: 'catapult', cat: 'catapult', mage: 'mage' };
 const METRICS = {
   hp: ['Életerő', ''], dmg: ['Sebzés', ''], heal: ['Gyógyítás', ''], cooldown: ['Két támadás között', ' mp'],
@@ -30,6 +30,8 @@ const MODIFIERS = {
   frugal_training: n => ({ label: 'Ár e lap kedvezményével', value: percent(100 * trainingCostMultiplier(n)) }),
   building_discount: n => ({ label: 'Ár e lap kedvezményével', value: percent(100 - 10 * Math.min(5, n)) }),
   gate_discipline: n => ({ label: 'Kiengedés / plusz helyőrségi férőhely', value: `${bonus(10 * n)} / +${HUMAN_UPGRADES.garrisonSlots * n}` }),
+  mage_burn: scalar('Plusz Égés', n => 2*n),
+  priest_heal_speed: n=>({label:'Gyógyítási sebesség',value:bonus(4*n)}),
   orc_bleed: scalar('Vérzés találatonként', n => n),
   orc_leech: n => ({ label: 'Életlopás e lapból', value: percent(4*n) }),
   orc_double: n => ({ label: 'Második támadás esélye', value: percent(Math.min(100, 5 * n)) }),

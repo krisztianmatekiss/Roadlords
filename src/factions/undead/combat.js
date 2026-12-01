@@ -53,12 +53,14 @@ export function initializeUndeadCombat(R) {
   const withSource = (ctx, fn) => {
     const prev = context;
     context = ctx;
+    const previousDamageContext = R.combatDamageContext; R.combatDamageContext = ctx;
     try {
       return fn();
     } finally {
-      context = prev;
+      context = prev; R.combatDamageContext = previousDamageContext;
     }
   };
+  R.withCombatSource=(source,options,fn)=>withSource({source,attack:true,ranged:!!source?.tags?.includes('ranged'),...options},()=>{try{return fn();}finally{for(const u of context?.ghostEvaded?.keys()||[])restoreGhost(context,u);}});
   R.resolveTowerProjectile=(target,damage)=>{
     if(R.MP.enabled&&R.MP.role==='guest')return 0;
     return withSource({source:null,attack:true,ranged:true,kind:'tower'},()=>R.damageUnit(target,damage,'physical'));
@@ -187,7 +189,7 @@ export function initializeUndeadCombat(R) {
       source = ctx?.source,
       hostile = source && source.side !== target.side;
     const direct=R.redesignAttackContext;
-    const melee=ctx?.attack ? hostile&&!ctx.ranged&&!ctx.secondary : direct?.melee&&direct.source.side!==target.side;
+    const melee=ctx?.attack ? hostile&&!ctx.ranged : direct?.melee&&direct.source.side!==target.side;
     if(target.key==='spearman'&&melee)amount*=1-Math.min(.75,.05*R.countNormal(own(target),'spear_range'));
     if(hostile&&!ctx.guarded){amount *= R.undDamageMultiplier?.(source,ctx)||1;amount *= 1-.25*R.orcCursePower(source,'curse');}
     if (
@@ -237,7 +239,7 @@ export function initializeUndeadCombat(R) {
     }
     const beforeHp = target.hp, beforeShields=(target.shield||0)+(target.tempShield||0), actual=damage(target, amount, type);
     halfPoison(target,beforeHp);
-    if(hostile&&!target.orcLastEvaded&&(actual>0||(target.shield||0)+(target.tempShield||0)<beforeShields))R.orcAfterSuccessfulHit?.(source,target,ctx);
+    if(hostile&&!target.orcLastEvaded&&(actual>0||(target.shield||0)+(target.tempShield||0)<beforeShields)){R.orcAfterSuccessfulHit?.(source,target,ctx);R.humanAfterSuccessfulHit?.(source,target,ctx);}
     if(hostile&&amount>0&&(ctx?.attack||ctx?.kind==='beam')){
       const O=window.__ROADLORDS_ORCS__;
       if(source.key==='und_necromancer'&&leg(source,'necro_leg_cursed_blast')&&ctx.attack)O.applyCurse(target,'curse',PATCH.curseDuration);
@@ -364,7 +366,7 @@ export function initializeUndeadCombat(R) {
   };
   const preferred = R.preferredTarget;
   R.preferredTarget = (u, opps) => {
-    if (R.unitPassesEnemies(u)) {
+    if (u.key==='und_ghost'&&R.unitPassesEnemies(u)) {
       const target = phaseTarget(u, opps);
       if (target) {
         u.undPhaseTargetId = target.id;
@@ -389,8 +391,8 @@ export function initializeUndeadCombat(R) {
     return preferred(u, opps);
   };
   const advance = R.roadAdvance;
-  R.roadAdvance = (u, opps, dt) => {
-    if (!R.unitPassesEnemies(u)) return advance(u, opps, dt);
+  R.roadAdvance = (u, opps, dt, structureTarget=null) => {
+    if (u.key!=='und_ghost'||!R.unitPassesEnemies(u)||structureTarget) return advance(u,opps,dt,structureTarget);
     const target = phaseTarget(u, opps);
     if (!target) return advance(u, opps, dt);
     if (u.stunTime > 0 || u.roadPending) return;

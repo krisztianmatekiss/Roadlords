@@ -59,7 +59,7 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     // Compare preview against the real choice application, including existing upgrades and relics.
     check('Previewed values match actual choices for upgraded, specialized human and orc cities', await page.evaluate(() => {
       const R = __ROADLORDS_RUNTIME__, original = R.P;
-      const cases = [['swordsman_dmg', 'swordsman', 'dmg', 'human'], ['priest_dmg', 'priest', 'heal', 'human'], ['sword_as', 'swordsman', 'cooldown', 'human'], ['cat_build', 'catapult', 'buildingDamage', 'human'], ['orc_warrior_hp', 'orc_warrior', 'hp', 'orc'], ['orc_warrior_dmg', 'orc_warrior', 'dmg', 'orc']];
+      const cases = [['swordsman_dmg', 'swordsman', 'dmg', 'human'], ['priest_dmg', 'priest', 'heal', 'human'], ['sword_as', 'swordsman', 'cooldown', 'human'], ['cat_build', 'catapult', 'aoe', 'human'], ['orc_warrior_hp', 'orc_warrior', 'hp', 'orc'], ['orc_warrior_dmg', 'orc_warrior', 'dmg', 'orc']];
       const format = x => new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 2 }).format(x);
       try {
         return cases.every(([id, key, metric, race]) => {

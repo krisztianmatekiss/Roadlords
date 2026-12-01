@@ -8,7 +8,9 @@ export function incomingDamageEstimate(R, u, t, opts = {}) {
   if (u.spearVolleyReady) damage *= 3.5;
   if (u.orcSpearReady&&R.hasBranch(c,'orc_warg','spear_rain')) damage *= 2;
   if (R.hasLeg(c, 'melee_doctrine')) damage *= u.tags.includes('melee') ? 2 : 0;
-  damage *= R.longbowMult(u, t.lane);
+  if(u.key==='mage'&&R.hasLeg(c,'mage_triple'))damage*=.5;
+  if(u.key==='archer'&&R.hasBranch(c,'archery','arrow_rain'))damage*=.6;
+  damage *= R.longbowMult(u, t);
   if (R.orcCursePower) damage *= (1 - .25 * R.orcCursePower(u, 'curse')) * (1 + .25 * R.orcCursePower(t, 'curse'));
   if (u.damageType === 'physical') {
     if (t.key === 'knight' && R.hasBranch(enemy, 'stable', 'armored_knights')) damage *= .5;

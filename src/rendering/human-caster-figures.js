@@ -15,6 +15,7 @@ export function installHumanCastersArt(R) {
     const image=new Image();R.humanCastersTexture=image;image.src=assetUrl(manifest.file);
     return R.humanCastersArtReady=image.decode().then(()=>true,()=>false);
   };
+  R.casterFlamePoint=()=>staffTip('mage',[12.5,-25],1.12);
   R.casterLaunchPoint=key=>launchPoint(key);
   R.casterProjectilePoint=(a,t)=>casterProjectilePoint(R,a,t);
   R.roadPriestHealEffect=(u,target)=>{
@@ -98,7 +99,7 @@ export function drawHumanCaster(g,R,color,p,elite,pose,key,kind) {
   const cast=p.strike*(1-rest),wind=p.wind*(1-p.strike),healing=Number.isInteger(pose.healFrame),heal=healing?1-pose.healFrame/6:0;
   // Match the approved concepts: Priest holds the staff in the far arm;
   // Mage holds it in the near arm. These roles never swap during a cast.
-  const staffHand=priest?[-14+2*cast,-28]:[12.5,-25],angle=priest?1.12*cast:.10-walk*.025;
+  const staffHand=priest?[-14+2*cast,-28]:[12.5,-25],angle=priest?1.12*cast:pose.flame?1.12:.10-walk*.025;
   const staffWrist=[staffHand[0]+(priest?1.4:-1.4),staffHand[1]+.2];
   const hand=priest?[mix(12,13,heal),mix(-28.5,-31,heal)]:[mix(-11-3*wind,-13,cast),mix(-22-2*wind,-25,cast)];
   const palmMirror=priest?1:-1,tip=staffTip(key,staffHand,angle),palm=palmPoint(hand,palmMirror),orbLoaded=key==='mage'&&pose.state==='attack'&&!recovering;

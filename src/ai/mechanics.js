@@ -27,6 +27,11 @@ export const BUILDING_MECHANICS = {
 // These are AI valuation weights, never combat/balance changes. Stat buffs are
 // measured by the evaluator and must not be counted a second time here.
 const GROUPS = [
+  [['mage_fire_arrows','mage_burn','mage_fierce_burn','mage_fire_aura'],.3,['burn']],
+  [['spear_shield_pierce','spear_shield_discipline'],.3,['survival','attack']],
+  [['archer_fire_alone','archer_close_quarters','catapult_double'],.3,['attack']],
+  [['cavalry_breakthrough'],.3,['charge']],
+  [['priest_heal_speed'],.2,['heal']],
   [['sword_coordination'], .25, ['attack']],
   [['necro_leg_death_watch'], .35, ['death','revive']],
   [['orc_bers_abyss','orc_last_stand'], .35, ['survival','attack']],

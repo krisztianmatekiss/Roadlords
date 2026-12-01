@@ -38,7 +38,7 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
   });report.hit=effects;
   check('Mage fireball and blast share the real attack clock and updated target position',effects.early&&effects.once&&effects.damage>0&&effects.kind==='fire'&&effects.resolved&&effects.position);
   await p.screenshot({path:'artifacts/mage-fireball.png'});
-  check('Frost specialisation queues the ice visual and still resolves a real hit',await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__,u=R.state.units.find(u=>u.key==='mage'),v=R.state.units.find(u=>u.key==='orc_troll');R.P.levels.magetower=4;R.P.l4Branches.magetower='frost_mages';R.ROAD.clock=20;u.cooldown=0;u.roadPending=false;R.attackUnit(u,v);const a=u.roadAttack,hp=v.hp;R.ROAD.clock=a.hit+.001;R.roadImpacts();R.renderBattle(0);return a.effect==='frost'&&v.hp<hp&&R.roadEffects.impacts.some(f=>f.kind==='frost')}));
+  check('Flamethrower specialisation queues the ice visual and still resolves a real hit',await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__,u=R.state.units.find(u=>u.key==='mage'),v=R.state.units.find(u=>u.key==='orc_troll');R.P.levels.magetower=4;R.P.l4Branches.magetower='flamethrower';R.ROAD.clock=20;u.cooldown=0;u.roadPending=false;R.attackUnit(u,v);const a=u.roadAttack,hp=v.hp;R.ROAD.clock=a.hit+.001;R.roadImpacts();R.renderBattle(0);return a.effect==='fire'&&v.hp<hp&&R.roadEffects.impacts.some(f=>f.kind==='fire')}));
   // All three factions use one common veteran/elite presentation, including engines.
   const rank=await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__;R.state.units=[];R.ROAD.clock=30;R.roadWar.scrollLeft=R.ROAD.city+2050;R.ROAD.pending=[];

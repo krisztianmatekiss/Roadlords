@@ -1,4 +1,15 @@
-# Roadlords · V4.95.0
+# Roadlords · V4.96.0
+
+## V4.96.0 – Emberi egységek és új varázslatok
+
+- Lándzsás pajzsátütés és megerősített pajzs; javított ingyenes támadás és másodlagos döfés.
+- Íjász távolságtartás, valódi háromnyilas sorozat, új legendások és Mágussal közös tüzes nyilak.
+- Lovag áttörő roham, gyalogosokat ellökő támadás és visszafogottabb mozgási bónuszok.
+- Területsebző Katapult, változatos Kőzápor és dupla lövedékszám.
+- Mágus Lángszóró, Tűzaura és egységes Égés-fejlesztések; Szent robbanás és gyorsabb Pap-gyógyítás.
+- Olvasható állapotpanelek a lexikonban, közös kártyakatalógus és multiplayer-effektek.
+
+[Részletes patchjegyzet](docs/human-unit-update-4.96.md). Multiplayer szabályverzió: **44**.
 
 ## V4.95.0 – Kardos és Halálőrség
 

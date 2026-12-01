@@ -7,7 +7,7 @@ export const UNIT_COPY = {
   archer: {role:'Távolsági gyalogos', ability:'Távolról lő; közelről kevesebbet sebez.', details:['Közelről gyengébben sebez.']},
   knight: {role:'Lovasság', ability:'Gyors, nagy életerejű közelharcos.'},
   priest: {role:'Gyógyító', ability:'A közeli sérült szövetségeseket gyógyítja.'},
-  catapult: {role:'Ostromgép', ability:'Messziről rombolja az épületeket.'},
+  catapult: {role:'Ostromgép', ability:'Sziklái területen sebeznek, épületek ellen különösen erősek.'},
   mage: {role:'Területsebző mágus', ability:'Tűzgolyója a célpont körüli ellenségeket is sebzi.',details:[`A környező célpontok az elsődleges sebzés ${MAGE_SECONDARY_DAMAGE*100}%-át kapják.`]},
   orc_warrior: {role:'Nehéz közelharcos', ability:'Nagy életerejével tartja a frontot.'},
   orc_berserker: {role:'Rohamgyalogos', ability:'Minden 2% hiányzó életerőért +1% támadási sebesség.', details:['Minden 2% hiányzó életerőért +1% támadási sebesség.']},

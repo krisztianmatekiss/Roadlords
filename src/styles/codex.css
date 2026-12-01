@@ -37,3 +37,11 @@ html body :is(#rlCodexPanel,#codexCardPreview) .codexBranchEffect { padding-top:
 }
 @media(prefers-reduced-motion:reduce){#rlCodexPanel .rlCodexCard{transition:none!important}}
 html body #rlCodexPanel .cardFace .rlCodexContent { overflow:hidden; }
+/* State rules are readable panels, independent of illustrated card ink. */
+html body #rlCodexPanel .rlStatusCard{box-sizing:border-box;max-width:none!important;min-height:170px;padding:18px;border:1px solid #aa956d;border-top:4px solid var(--status-color);border-radius:10px;background:linear-gradient(145deg,#fff8e8,#eaddbc);color:#293a30;box-shadow:0 3px 8px #49351c22}
+html body #rlCodexPanel .rlStatusCard .rlCodexCardHead{display:flex;align-items:center;gap:12px;padding:0 0 12px;background:none;border:0}
+html body #rlCodexPanel .rlStatusCard .rlCodexIcon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#25382e;border:2px solid var(--status-color);font-size:25px}
+html body #rlCodexPanel .rlStatusCard :is(h3,.rlCodexContent,p){color:#293a30!important;text-shadow:none!important;background:none;font-family:Georgia,serif}
+html body #rlCodexPanel .rlStatusCard h3{margin:0;font-size:21px}
+html body #rlCodexPanel .rlStatusCard .rlCodexContent{padding:0;font-size:15px;line-height:1.5}
+html body #rlCodexPanel .rlStatusCard p{margin:0}

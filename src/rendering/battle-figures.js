@@ -243,7 +243,7 @@ function sprite(R, u, pose) {
   const summonKey=undead&&Number.isInteger(pose.summonFrame)?':summon:'+pose.summonFrame:'';
   const dual=u.key==='swordsman'&&R.hasBranch(R.cityForSide(u.side),'barracks','dual_blades');
   const variant=raider?orcRaiderVariant(R,u):siege?orcSiegeVariant(u,pose):'';
-  const kind=caster?shotKind(R,u):'',healKey=caster&&Number.isInteger(pose.healFrame)?':healing:'+pose.healFrame:'';
+  const kind=caster?shotKind(R,u)+(pose.flame?':flame':''):'',healKey=caster&&Number.isInteger(pose.healFrame)?':healing:'+pose.healFrame:'';
   const color=R.unitTeamFill(u),refined=R.ROAD.figureStyle==='refined'&&REFINED_UNITS.has(u.key),key=`figure:${u.key}:${color}:${pose.state}:${pose.frame}${refined?":refined":""}${undead?':painted-undead':skeleton?':painted-skeleton':orc?':painted-orc':knight?':painted-knight':catapult?':painted-catapult':human?':painted-human':archer?':painted-archer':caster?':painted-caster:'+kind:raider?':painted-raider:'+variant:mystic?':painted-mystic':siege?':painted-siege:'+variant:''}${elite?":elite":""}${dual?':dual':''}${healKey}${summonKey}${R.ROAD.lowDetail?':crowd':''}${status?':status:'+status:''}`;
   let canvas=R.ROAD.sprites.get(key);if(canvas){R.ROAD.sprites.delete(key);R.ROAD.sprites.set(key,canvas);return canvas;}
   const style=dual?{...FIGURES[u.key],shield:false,dual:true,offhand:'sword'}:FIGURES[u.key];if(!style)return null;

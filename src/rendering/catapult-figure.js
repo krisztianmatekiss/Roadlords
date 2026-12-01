@@ -89,7 +89,12 @@ export function catapultProjectilePoint(R,a,t) {
 export function drawCatapultShot(R,u,a,t) {
   if(!paintedCatapult(R,u))return false;
   a.catapultFace??=a.to>=a.lane?1:-1;
-  const p=catapultProjectilePoint(R,a,t);if(p.x< -30||p.x>R.ROAD.w+30)return true;
-  const g=R.ctx,r=manifest.parts.rock,w=7.2*p.scale,h=w*r[3]/r[2];
-  g.save();g.translate(p.x,p.y);g.rotate(t*TAU*p.face);g.drawImage(R.catapultTexture,...r,-w/2,-h/2,w,h);g.restore();return true;
+  const g=R.ctx,r=manifest.parts.rock;
+  for(const rock of a.rocks||[{dx:0,dy:0,size:1}]){
+    const p=catapultProjectilePoint(R,{...a,to:a.to+rock.dx,toOffset:(a.toOffset||0)+rock.dy},t);
+    if(p.x< -60||p.x>R.ROAD.w+60)continue;
+    const w=7.2*p.scale*rock.size,h=w*r[3]/r[2];
+    g.save();g.translate(p.x,p.y);g.rotate(t*TAU*p.face);g.drawImage(R.catapultTexture,...r,-w/2,-h/2,w,h);g.restore();
+  }
+  return true;
 }

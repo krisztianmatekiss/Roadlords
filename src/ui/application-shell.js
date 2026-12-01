@@ -279,7 +279,7 @@ export function installApplicationShell(game) {
       let rows = [];
       if (codexTab === 'statuses') {
         const defs = window.__ROADLORDS_STATUSES__.defs;
-        grid.innerHTML = Object.entries(defs).filter(([k, d]) => matches(d[0], d[3])).map(([k, d]) => `<article class="rlCodexCard"><header class="rlCodexCardHead"><span class="rlCodexIcon" style="color:${d[2]}">${d[1]}</span><div class="rlCodexTitle"><h3>${d[0]}</h3></div></header><div class="rlCodexContent"><p>${d[3]}</p></div></article>`).join('');
+        grid.innerHTML = Object.entries(defs).filter(([k, d]) => matches(d[0], d[3])).map(([k, d]) => `<article class="rlCodexCard rlStatusCard" style="--status-color:${d[2]}"><header class="rlCodexCardHead"><span class="rlCodexIcon" style="color:${d[2]}">${d[1]}</span><div class="rlCodexTitle"><h3>${d[0]}</h3></div></header><div class="rlCodexContent"><p>${d[3]}</p></div></article>`).join('');
         countEl.textContent = 'Közös állapotok · minden faj';
         raceBar.querySelector('.orcNote').textContent = '';
         return;

@@ -42,6 +42,7 @@ export function initializeHumanRedesign(R) {
   const hit=R.applyDirectHit;
   R.applyDirectHit=(u,t,damage,opts={})=>{
     const dx=t.lane-u.lane,dy=(t.offset||0)-(u.offset||0),distance=Math.hypot(dx,dy)||1;
+    const hitScale=damage/Math.max(1e-9,R.attackBaseDamage(u,t));
     const previous=R.redesignAttackContext;
     R.redesignAttackContext={source:u,melee:!u.tags?.includes('ranged')&&!u.orcSpearReady&&!u.orcUsingSpear&&!u.roadAttack?.orcSpear};
     let out;
@@ -54,7 +55,7 @@ export function initializeHumanRedesign(R) {
         if(along>distance&&along<=distance+u.range&&across<=13)candidates.push({v,along});
       },u.side==='player'?'enemy':'player');
       candidates.sort((a,b)=>a.along-b.along||a.v.id-b.v.id);
-      for(const {v}of candidates.slice(0,2))R.applyDirectHit(u,v,R.attackBaseDamage(u,v)*.5,{...opts,redesignSecondary:true});
+      for(const {v}of candidates.slice(0,2))R.applyDirectHit(u,v,R.attackBaseDamage(u,v)*hitScale*.5,{...opts,redesignSecondary:true});
     }
     return out;
   };

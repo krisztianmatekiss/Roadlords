@@ -67,7 +67,7 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
           const choice = { ...R.NORMAL.find(x => x.id === id), kind: 'normal' };
           const p = R.upgradeCopyPreview(c, choice); R.applyChoice(c, choice);
           const actual = R.statsFor(c, { key, veteran: false })[metric];
-          return p.rows.some(row => row.after === format(actual) + (metric === 'cooldown' ? ' mp' : ''));
+          return p.rows.some(row => row.after === (metric==='aoe'?format(actual/10)+' m':format(actual)+(metric==='cooldown'?' mp':'')));
         });
       } finally { R.P = original; }
     }));

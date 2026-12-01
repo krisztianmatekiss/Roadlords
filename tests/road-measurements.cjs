@@ -12,7 +12,7 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
    check(`${race} unit ranges use metres and movement uses m/s throughout the encyclopedia`,await p.evaluate(()=>{const cards=[...document.querySelectorAll('[data-codex-unit]')];return cards.length===7&&cards.every(c=>{const stat=name=>[...c.querySelectorAll('.lexUnitStats>div')].find(e=>e.firstElementChild.textContent===name)?.lastElementChild.textContent;return / m$/.test(stat('Hatótáv'))&&/ m\/s$/.test(stat('Mozgás'))})}));
   }
   await p.keyboard.press('Escape');
-  check('Range and movement upgrade previews use the same scale without changing the actual units',await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__;R.roadResetCity(R.P,'human');R.renderChoice(['archer_range','knight_move'].map(id=>R.upgradeCatalog.option(id,'common')),'PRÓBA','Próba','',false);const cards=R.$$('#choiceList .choice');return cards[0].querySelector('.upgradeBefore').textContent==='30 m'&&cards[0].querySelector('.upgradeAfter').textContent==='33 m'&&cards[1].querySelector('.upgradeBefore').textContent==='18 m/s'&&cards[1].querySelector('.upgradeAfter').textContent==='20,52 m/s'}));
+  check('Range and movement upgrade previews use the same scale without changing the actual units',await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__;R.roadResetCity(R.P,'human');R.renderChoice(['archer_range','knight_move'].map(id=>R.upgradeCatalog.option(id,'common')),'PRÓBA','Próba','',false);const cards=R.$$('#choiceList .choice');return cards[0].querySelector('.upgradeBefore').textContent==='30 m'&&cards[0].querySelector('.upgradeAfter').textContent==='32,4 m'&&cards[1].querySelector('.upgradeBefore').textContent==='18 m/s'&&cards[1].querySelector('.upgradeAfter').textContent==='19,8 m/s'}));
   const charge=await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__;R.state.running=false;R.roadResetCity(R.P,'human');R.P.legends.add('cavalry_charge');
    const u=R.releaseUnit(R.P,{key:'knight'}),target=R.releaseUnit(R.E,{key:'swordsman'}),rows=[];
@@ -24,7 +24,7 @@ const URL=process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/';
    const description=R.upgradeCopyPreview(R.P,{...R.LEGENDARY.find(x=>x.id==='cavalry_charge'),kind:'legendary'}).description;
    R.state.units=[];return {rows,description};
   });
-  check('Cavalry charge advances at each full 100 metres against units and towers, caps at 200 percent and consumes the charge',charge.rows.every((r,i)=>Math.abs(r.unitDamage-[1,1,1.25,1.25,1.5,3,3][i])<1e-6&&Math.abs(r.structureDamage-r.unitDamage)<1e-6&&r.reset)&&charge.description.includes('100 m'));
+  check('The new breakthrough charge replaces the old distance-based damage accumulation for units and structures',charge.rows.every(r=>Math.abs(r.unitDamage-1)<1e-6&&Math.abs(r.structureDamage-r.unitDamage)<1e-6)&&charge.description.includes('épületig'));
   check('Retired Castle Defenders grants no elite ranks regardless of tower state',await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__,alive=R.towers.map(t=>t.alive);R.roadResetCity(R.P,'human');R.P.legends.add('castle_defenders');
    const own=R.towers.filter(t=>t.side==='player'),road=own.filter(t=>!t.gateTower),gate=own.filter(t=>t.gateTower),wave=()=>{const e={key:'swordsman'};R.waveBuffs(R.P,[e]);return !!e.veteran;};

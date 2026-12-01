@@ -42,12 +42,13 @@ export function initializeHumanRedesign(R) {
   const hit=R.applyDirectHit;
   R.applyDirectHit=(u,t,damage,opts={})=>{
     const dx=t.lane-u.lane,dy=(t.offset||0)-(u.offset||0),distance=Math.hypot(dx,dy)||1;
-    const hitScale=damage/Math.max(1e-9,R.attackBaseDamage(u,t));
+    const piercing=u.key==='spearman'&&!opts.redesignSecondary&&R.hasBranch(R.cityForSide(u.side),'spearhall','piercing_spears');
+    const hitScale=piercing?damage/Math.max(1e-9,R.attackBaseDamage(u,t)):1;
     const previous=R.redesignAttackContext;
     R.redesignAttackContext={source:u,melee:!u.tags?.includes('ranged')&&!u.orcSpearReady&&!u.orcUsingSpear&&!u.roadAttack?.orcSpear};
     let out;
     try{out=hit(u,t,damage,opts);}finally{R.redesignAttackContext=previous;}
-    if(u.key==='spearman'&&!opts.redesignSecondary&&R.hasBranch(R.cityForSide(u.side),'spearhall','piercing_spears')){
+    if(piercing){
       const candidates=[];
       R.roadVisit(u,distance+u.range,v=>{
         if(v===t||!v.alive||v.side===u.side)return;

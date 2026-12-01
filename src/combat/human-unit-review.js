@@ -170,7 +170,7 @@ export function installHumanUnitReview(R) {
         if(v.alive&&!v.orcLastEvaded&&has(u,'catapult_knockback'))R.pushUnitChain(v,u.side==='player'?1:-1,72);
       }
       if((s.capital||s.alive)&&R.roadDistance(center,s)<=rock.radius)R.damageHumanStructure(u,s,u.buildingDamage*factor*rock.weight);
-      R.roadImpactEffect?.(u,{...(u.roadAttack||{}),effect:'rock',to:center.lane,toOffset:center.offset,hit:R.ROAD.clock,radius:rock.radius,rockImpact:true});
+      R.roadImpactEffect?.(u,{...(u.roadAttack||{}),effect:'rock',to:center.lane,toOffset:center.offset,hit:u.roadAttack?.hit??R.ROAD.clock,radius:rock.radius,rockImpact:true});
     }
     if(!structure)R.afterFirstAttack(u);
   };

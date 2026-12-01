@@ -15,12 +15,13 @@ export function installHumanSpellEffects(R){
         for(let i=0;i<4;i++){const phase=(now*1.5+i*.25)%1,x=p.x+Math.cos(i*Math.PI/2+now)*12*scale,y=p.y-phase*22*scale;g.fillStyle=i%2?'#ffcd6d':'#f67d32';g.fillRect(x,y,2*scale,(3+phase*3)*scale);}g.restore();
       }
       if(u.humanFlameUntil>now&&u.stunTime<=0){
-        const target=R.pointAt(u.humanFlameLane,u.humanFlameOffset),face=target.x>=p.x?1:-1,tip=R.casterFlamePoint?.()||[40,-38];
-        const x=p.x+tip[0]*scale*face,y=p.y+tip[1]*scale,dx=target.x-x,dy=target.y-12*scale-y,len=Math.hypot(dx,dy)||1;
-        const reach=(u.humanFlameRange||u.range||120)*R.ROAD.zoom;
-        const endX=x+dx/len*Math.min(len,reach),endY=y+dy/len*Math.min(len,reach),width=(12+Math.sin(now*23)*3)*scale;
-        g.save();g.globalAlpha=.82;const fill=g.createLinearGradient(x,y,endX,endY);fill.addColorStop(0,'#fff0aa');fill.addColorStop(.3,'#ffb13b');fill.addColorStop(1,'#e9512590');g.fillStyle=fill;
-        g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+endX)/2-dy/len*width*.4,(y+endY)/2+dx/len*width*.4,endX-dy/len*width,endY+dx/len*width);g.lineTo(endX+dy/len*width,endY-dx/len*width);g.quadraticCurveTo((x+endX)/2+dy/len*width*.4,(y+endY)/2-dx/len*width*.4,x,y);g.fill();
+        const wx=u.humanFlameLane-u.lane,wy=u.humanFlameOffset-(u.offset||0),distance=Math.hypot(wx,wy)||1,reach=u.humanFlameRange||u.range||120;
+        const nx=wx/distance,ny=wy/distance,endLane=u.lane+nx*reach,endOffset=(u.offset||0)+ny*reach,halfWidth=10+reach*.35;
+        const end=R.pointAt(endLane,endOffset),left=R.pointAt(endLane-ny*halfWidth,endOffset+nx*halfWidth),right=R.pointAt(endLane+ny*halfWidth,endOffset-nx*halfWidth);
+        const face=wx>=0?1:-1,tip=R.casterFlamePoint?.()||[40,-38],x=p.x+tip[0]*scale*face,y=p.y+tip[1]*scale,endX=end.x,endY=end.y-12*scale,wave=Math.sin(now*23)*2*scale;
+        left.y-=12*scale;right.y-=12*scale;
+        g.save();g.globalAlpha=.68;const fill=g.createLinearGradient(x,y,endX,endY);fill.addColorStop(0,'#fff0aa');fill.addColorStop(.3,'#ffb13b');fill.addColorStop(1,'#e9512590');g.fillStyle=fill;
+        g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+left.x)/2,(y+left.y)/2+wave,left.x,left.y);g.lineTo(right.x,right.y);g.quadraticCurveTo((x+right.x)/2,(y+right.y)/2-wave,x,y);g.fill();
         g.strokeStyle='#ffe2a0';g.lineWidth=3*scale;g.beginPath();g.moveTo(x,y);g.lineTo(endX,endY);g.stroke();g.restore();
       }
     }

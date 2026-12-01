@@ -96,7 +96,7 @@ export function installHumanUnitReview(R) {
     if(!ctx?.attack)return;
     if(t.alive&&u.key==='archer'&&u.humanFireArrow)R.applyBurn(t,3,u);
     if(u.key==='knight'&&t.alive&&t.cat==='infantry'&&has(u,'cavalry_breakthrough')&&(ctx.kind==='charge'?u.knightTravel>=100:u.knightStrikeReady)){
-      t.stunTime=Math.max(t.stunTime||0,1);R.setBattleLane(t,t.lane+(u.side==='player'?1:-1)*40);
+      t.stunTime=Math.max(t.stunTime||0,1);if(!t.phalanx&&!R.spearBastion?.(t))R.setBattleLane(t,t.lane+(u.side==='player'?1:-1)*40);
     }
     if(u.alive&&(t.humanAuraUntil||0)>R.ROAD.clock&&t.humanAuraSide)R.applyBurn(u,4,{side:t.humanAuraSide,key:'mage'});
   };

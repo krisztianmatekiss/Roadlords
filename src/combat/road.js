@@ -144,7 +144,7 @@ export function register(runtime) {
       p.u.roadPending = false;
       runtime.roadReleaseReservation(p);
       if (!p.structure && !p.t.alive) continue;
-      if (!p.a.ranged && runtime.roadDistance(p.u, p.t) > p.u.range + 12) continue;
+      if (!p.a.ranged && runtime.roadDistance(p.u, p.t) > (p.opts?.orcFreeMelee?runtime.wargMeleeRange(p.u):p.u.range) + 12) continue;
       if (p.structure && !p.t.capital && !p.t.alive) continue;
       runtime.roadResolving = true;
       runtime.roadProjectileSource = launched ? p.u : null;

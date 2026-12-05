@@ -21,7 +21,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     const editions=id=>['common','uncommon','rare'].map(r=>C.option(id,r).description);
     check('Kontár and Vérivás have 12/18/24 and 4/6/8 editions',editions('orc_refund').every((s,i)=>s.includes(String([12,18,24][i])))&&editions('orc_leech').every((s,i)=>s.includes(String([4,6,8][i]))),{refund:editions('orc_refund'),leech:editions('orc_leech')});
     check('Lich immortality editions are 2/3/4 percent',editions('lich_common_respawn').every((s,i)=>s.includes(String(i+2)))),
-    check('Current Orc legends are registered; retired transfusion cannot be picked',R.LEGENDARY.filter(d=>d.race==='orc').length===28&&!R.LEGENDARY.some(d=>d.id==='orc_transfusion'));
+    check('Current Orc legends are registered; retired transfusion cannot be picked',R.LEGENDARY.filter(d=>d.race==='orc').length===41&&!R.LEGENDARY.some(d=>d.id==='orc_transfusion'));
     c.levels.orc_war=4;c.l4Branches.orc_war='blood_brothers';let s=R.statsFor(c,{key:'orc_warrior'});check('Harci tábor tank branch adds 200 base HP without damage penalty',s.hp===500&&s.dmg===20,s);
     legend('orc_warrior_vitality');s=R.statsFor(c,{key:'orc_warrior'});check('Warrior vitality converts 500 Max HP into five flat damage',s.hp===500&&s.dmg===25,s);
     c.normal.orc_warrior_hp=1;s=R.statsFor(c,{key:'orc_warrior'});check('Vitality follows upgraded Max HP',near(s.dmg,20+s.hp*.01),s);
@@ -40,7 +40,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     c=reset();legend('orc_kill_glory');w=unit(c,'orc_warg');victim=unit(R.E,'swordsman',4010);victim.hp=1;Math.random=()=>0;R.attackUnit(w,victim);impact();Math.random=()=>.99;check('Permanent kill growth survives temporary attack damage restoration',c.orcKillDamageBonus===1&&near(w.damage,30.3),{counter:c.orcKillDamageBonus,damage:w.damage});
     c=reset();legend('orc_opening_bleed');w=unit(c,'orc_warrior');victim=unit(R.E,'swordsman',4010);victim.hp=victim.maxHp=10000;victim.shield=100;R.roadRealAttack(w,victim);R.roadRealAttack(w,victim);check('First successful attack adds ten bleed once, including shield absorption',victim.orcBleed===10&&w.orcOpeningBloodSpent,{bleed:victim.orcBleed});
     c=reset('orc','undead');legend('orc_opening_bleed');R.E.legends.add('und_first_guard');w=unit(c,'orc_warrior');victim=unit(R.E,'und_skeleton',4010);R.roadRealAttack(w,victim);check('Complete ward does not consume opening bleed',!w.orcOpeningBloodSpent&&!victim.orcBleed);R.roadRealAttack(w,victim);check('Next successful hit consumes opening bleed',w.orcOpeningBloodSpent&&victim.orcBleed===10);
-    c=reset();legend('orc_last_stand');w=unit(c,'orc_warrior');victim=unit(R.E,'swordsman',4010);w.hp=w.maxHp*.01;const edge=R.attackBaseDamage(w,victim);w.hp-=.01;check('Last stand activates strictly below one percent',near(R.attackBaseDamage(w,victim),edge*2));
+    c=reset();legend('orc_last_stand');w=unit(c,'orc_warrior');victim=unit(R.E,'swordsman',4010);w.hp=w.maxHp*.1;const edge=R.attackBaseDamage(w,victim);w.hp-=.01;check('Last stand activates strictly below ten percent',near(R.attackBaseDamage(w,victim),edge*2));
     const wargHit=(spear,crit,rain=false,instinct=false)=>{
      c=reset();if(crit)c.normal.orc_spear_crit=10;if(rain){c.levels.orc_warg=4;c.l4Branches.orc_warg='spear_rain';}if(instinct)c.legends.add('orc_warg_instinct');
      const u=unit(c,'orc_warg'),v=unit(R.E,'swordsman',4010);u.orcWargAttackCount=1;u.orcSpearReady=spear;v.hp=v.maxHp=10000;R.attackUnit(u,v);impact();return 10000-v.hp;

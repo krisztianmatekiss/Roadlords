@@ -148,7 +148,7 @@ export function initializeFactionsOrcRoster(runtime) {
     common(key + '_hp', u.name + ' · Életerő', '+10% maximális HP. Halmozható.', key);
     common(key + '_dmg', u.name + ' · Sebzés', '+10% sebzés, a képességekre és épületsebzésre is. Halmozható.', key);
   }
-  common('orc_spear_crit', 'Kritikus támadások', 'A Warglovas minden támadása +10 százalékpont kritikus esélyt kap. Minden teljes 100% garantált további duplázás; a maradék újabb duplázás esélye.', 'orc_warg');
+  common('orc_spear_crit', 'Kritikus támadások', 'A Warglovas minden támadása +10 százalékpont kritikus esélyt kap.', 'orc_warg');
   common('orc_curse_duration', 'Mélyülő átok', 'A Sámán által kiosztott Átok büntetései +4 százalékponttal erősebbek, legfeljebb 60%-ig.', 'orc_shaman');
   common('orc_troll_regen', 'Trollregeneráció', 'A Trollok másodpercenként +0,5% Max HP-t gyógyulnak.', 'orc_troll');
   const curseNames = {curse: 'Átok'};
@@ -223,13 +223,13 @@ export function initializeFactionsOrcRoster(runtime) {
     } else if (u.key === 'orc_shaman') runtime.addProjectile(u, t, 'holy');else runtime.addMeleeFx(u, t, 'slash');
     const dmg = runtime.attackBaseDamage(u, t, mult);
     if (u.key === 'orc_troll') {
-      const quake = runtime.hasBranch(c, 'orc_troll', 'earthshaker') && u.attackCount % 3 === 0,
-        radius = u.aoe * (quake ? 2.5 : 1),
+      const quake = runtime.hasLeg(c, 'orc_troll_quake') && u.attackCount % 3 === 0,
+        radius = u.aoe * (quake ? 3 : 1),
         enemies = runtime.state.units.filter(x => x.side !== u.side),
         victims = runtime.battleCandidates(enemies, t.lane, radius).filter(x => x.alive && x.id !== t.id && runtime.roadDistance(x, t) <= radius);
       for (const v of [t, ...victims]) {
         const secondaryRatio = ORC_BALANCE.trollSecondaryDamage / units.orc_troll.damage;
-        runtime.damageUnit(v, runtime.attackBaseDamage(u, v, mult * (v === t || quake ? 1 : secondaryRatio)), u.damageType);
+        runtime.damageUnit(v, runtime.attackBaseDamage(u, v, mult * (v === t || runtime.hasBranch(c,'orc_troll','earthshaker') ? 1 : secondaryRatio)), u.damageType);
         if (quake && v.alive && !v.orcLastEvaded) v.stunTime = Math.max(v.stunTime || 0, 1);
       }
       if (quake) runtime.spark(t.lane, 'FÖLDRENGETŐ', '#e6c17a');
@@ -262,10 +262,10 @@ export function initializeFactionsOrcRoster(runtime) {
   runtime.orcBeforeCombat13 = function (u, opps) {
     if (u.key !== 'orc_warg' || !u.orcSpearReady || u.cooldown > 0 || !u.alive) return;
     let target = null,
-      distance = WARG_THROW_RANGE + 1;
-    for (const t of runtime.battleCandidates(opps, u.lane, WARG_THROW_RANGE)) {
+      distance = (runtime.wargThrowRange?.(u)??WARG_THROW_RANGE) + 1;
+    for (const t of runtime.battleCandidates(opps, u.lane, (runtime.wargThrowRange?.(u)??WARG_THROW_RANGE))) {
       const d = runtime.roadDistance(t, u);
-      if (t.alive && d <= WARG_THROW_RANGE && d < distance) {
+      if (t.alive && d <= (runtime.wargThrowRange?.(u)??WARG_THROW_RANGE) && d < distance) {
         target = t;
         distance = d;
       }
@@ -277,7 +277,7 @@ export function initializeFactionsOrcRoster(runtime) {
       return;
     }
     const s = runtime.targetStructure(u.side);
-    if (runtime.roadDistance(s, u) <= WARG_THROW_RANGE) {
+    if (runtime.roadDistance(s, u) <= (runtime.wargThrowRange?.(u)??WARG_THROW_RANGE)) {
       runtime.attackStructure(u, s);
       u.orcSpearReady = false;
       u.cooldown = u.cooldownTime;

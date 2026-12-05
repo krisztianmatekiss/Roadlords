@@ -40,7 +40,7 @@ try{
  check('Vampire lifesteal remains Epic-only and global Orc lifesteal is retired',result.life);
  check('Mixed rarities display one owned card, three picks, a real +45% effect and each rarity count',Math.abs(result.deck.ratio-1.45)<1e-8&&result.deck.count===3&&result.deck.groups===1&&result.deck.articles===1&&result.deck.badge==='×3'&&result.deck.body.includes('+45%')&&result.deck.rarities.length===3,result.deck);
  check('Opponent decks and multiplayer snapshots retain grouped counts and actual summed strength',result.enemy&&result.snapshot);
- check('Two Berserker picks heal exactly 16% of actual HP damage; Warrior bleeding stacks linearly',result.leech.damage>0&&Math.abs(result.leech.heal-result.leech.damage*.16)<1e-7&&result.bleed===2,result.leech);
+ check('Two Berserker picks heal exactly 16% of actual HP damage; Warrior bleeding stacks linearly',result.leech.damage>0&&Math.abs(result.leech.heal-result.leech.damage*.16)<1e-7&&result.bleed===4,result.leech);
  check('The old Lich relic is replaced by an Epic unlocked at producer L3',result.legends&&result.levelBefore&&result.levelAfter);
  check('Repeated Lich Epics attach 1/2/3 distinct targets and increase only the beam ramp by 0/50/100%',result.links.join()==='1,2,3'&&result.damage.every((n,i)=>Math.abs(n-(.5+2*(1+.5*i)*1.005))<1e-6),{links:result.links,damage:result.damage});
  check('Zombie burst radius affects real targets and the matching visible ring at 3/4/5 metres',JSON.stringify(result.radius.map(r=>r.poison))===JSON.stringify([[4,0,0],[4,4,0],[4,4,4]])&&result.radius.every((r,i)=>r.visual===30+10*i),result.radius);

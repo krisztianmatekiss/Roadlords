@@ -29,7 +29,7 @@ export const UPGRADE_EDITIONS = Object.freeze({
   orc_ram_hp: C, orc_ram_dmg: C, orc_troll_hp: C, orc_troll_dmg: C,
   orc_bleed: WHOLE, orc_leech: C, orc_double: steps(.8),
   orc_wood: C, orc_stone: C, orc_food: C, orc_as: ARMY, orc_hp: ARMY,
-  orc_spear_crit: C, orc_curse_duration: C, orc_troll_regen: steps(.8),
+  orc_warg_range: C, orc_spear_crit: C, orc_curse_duration: C, orc_troll_regen: steps(.8),
   orc_crit: {common:.5, uncommon:.75, rare:1}, orc_refund: C, orc_loot: C, orc_cargo: C,
   orc_cursed_damage: C, orc_move: steps(.8), orc_siege_damage: C,
   orc_lifesteal: R, orc_food_discount: C,
@@ -67,7 +67,8 @@ export function upgradeDescriptionAtPower(def,power) {
   if(def.id==='lich_leg_greedy')return `A Lich támadásonként +${fmt(power)} új célpontra kapcsol sugarat.`;
   if (def.id === 'gate_discipline') return `+${fmt(10*power)}% kapukiengedési sebesség és +${fmt(10*power)} helyőrségi férőhely.`;
   if (def.id === 'mage_burn') return `Minden saját, Égést okozó hatás +${fmt(2*power)} Égést ad.`;
-  if (def.id === 'orc_bleed') return `A Harcosok találatai +${fmt(power)} Vérzést okoznak.`;
+  if (def.id === 'orc_cargo') return `A Faltörő kos +${fmt(2*power)} egységet szállíthat.`;
+  if (def.id === 'orc_bleed') return `A Harcosok találatai +${fmt(2*power)} Vérzést okoznak.`;
   if (def.id === 'orc_leech') return `Dühöngő: +${fmt(4*power)} százalékpont életlopás.`;
   if (def.id === 'frugal_training') return `Az egységképzés ${fmt(100*(1-.9**power))}%-kal olcsóbb, legfeljebb 50%-kal.`;
   // Scale the effect, leaving caps, loot amounts and other constants intact.

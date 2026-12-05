@@ -60,11 +60,20 @@ function trollArmPose(p,pose,bob) {
     else if(pose.frame<7)armAngle=mix(m.raisedAngle,impactAngle,p.strike);
     else armAngle=mix(impactAngle,dragAngle,clamp(((p.recovery||0)-.2)/.8));
   }
+  if(pose.orcSkill==='sweep')armAngle=-.65+(pose.skillFrame||0)/7*1.3;
   const grip=[m.shoulder[0]+Math.cos(armAngle)*m.radius,m.shoulder[1]+Math.sin(armAngle)*m.radius],weaponAngle=armAngle+Math.PI/2+m.clubOffset;
   let contact=null;
   const pixel=pose.state==='idle'||pose.state==='walk'?drag.pixel:pose.state==='attack'&&(pose.frame===6||pose.frame===7)?impact.pixel:null;
   if(pixel){const point=pixelOffset(pixel),angle=weaponAngle+manifest.weaponRotations.club;contact=[grip[0]+Math.cos(angle)*point[0]-Math.sin(angle)*point[1],grip[1]+Math.sin(angle)*point[0]+Math.cos(angle)*point[1]+bob];}
   return {grip,armAngle,weaponAngle,contact};
+}
+
+// Free hand target shared by the rig and the lifted victim's screen position.
+export function trollCarryPoint(pose) {
+  const t=(pose.skillFrame||0)/7;
+  const end=pose.orcSkill==='consume'?[8,-42]:t<.6?[-8,-38]:[18,-34];
+  const k=Math.min(1,t/(pose.orcSkill==='consume'?.65:.45));
+  return [mix(12,end[0],k)*1.5,mix(-17,end[1],k)*1.5];
 }
 
 export function drawOrcMystic(g,R,color,p,elite,pose,key) {
@@ -84,6 +93,7 @@ export function drawOrcMystic(g,R,color,p,elite,pose,key) {
   const fistRect=manifest.parts.fist,fistAnchor=manifest.anchors.fist,fistHeight=7.2,dx=(fistAnchor.grip[0]-fistAnchor.wrist[0])*fistRect[2]*fistHeight/fistRect[3],dy=(fistAnchor.grip[1]-fistAnchor.wrist[1])*fistHeight;
   const shoulder=i=>[at[0]+a.shoulders[i][0]*w,at[1]+a.shoulders[i][1]*h];
   const far={shoulder:troll?[...manifest.trollSwing.shoulder]:shoulder(0),wrist:troll?[grip[0]-dx,grip[1]-dy]:[-11-2*wind+strike,-18.5-3*wind-strike]},near={shoulder:troll?[5,-31]:shoulder(1),wrist:troll?[12+2*wind-strike,-17-3*wind]:[grip[0]-1.3,grip[1]]};
+  if(troll&&['consume','throw'].includes(pose.orcSkill)){const hold=trollCarryPoint(pose);near.wrist=[hold[0]/1.5,hold[1]/1.5];}
   const armLengths=troll?[manifest.trollSwing.upper,manifest.trollSwing.fore]:[5.4,5.2];
   let weaponHandAngle=0;
   if(troll){
@@ -123,6 +133,7 @@ export function shamanProjectilePoint(R,a,t) {
 }
 export function drawShamanShot(R,u,a,t) {
   if(u.key!=='orc_shaman'||!paintedOrcMystic(R,u))return false;
+  if(a.orcLightning){const p=R.pointAt(a.lane,a.offset),q=R.pointAt(a.to,a.toOffset),g=R.ctx,s=R.ROAD.h/600*R.ROAD.zoom;g.save();g.strokeStyle='#c8e8ff';g.lineWidth=2*s;g.beginPath();g.moveTo(p.x,p.y-30*s);for(let i=1;i<=6;i++){const k=i/6;g.lineTo(mix(p.x,q.x,k)+(i===6?0:Math.sin(i*9+R.ROAD.clock*40)*4*s),mix(p.y,q.y,k)-20*s);}g.stroke();g.restore();return true;}
   a.shamanFace??=a.to>=a.lane?1:-1;
   const p=shamanProjectilePoint(R,a,t);if(p.x< -40||p.x>R.ROAD.w+40)return true;
   const g=R.ctx;g.save();g.translate(p.x,p.y);g.rotate(p.angle);drawMagicShot(g,'curse',p.scale,R.ROAD.clock);g.restore();return true;

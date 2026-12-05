@@ -32,7 +32,7 @@ const MODIFIERS = {
   gate_discipline: n => ({ label: 'Kiengedés / plusz helyőrségi férőhely', value: `${bonus(10 * n)} / +${HUMAN_UPGRADES.garrisonSlots * n}` }),
   mage_burn: scalar('Plusz Égés', n => 2*n),
   priest_heal_speed: n=>({label:'Gyógyítási sebesség',value:bonus(4*n)}),
-  orc_bleed: scalar('Vérzés találatonként', n => n),
+  orc_bleed: scalar('Vérzés találatonként', n => 2*n),
   orc_leech: n => ({ label: 'Életlopás e lapból', value: percent(4*n) }),
   orc_double: n => ({ label: 'Második támadás esélye', value: percent(Math.min(100, 5 * n)) }),
   orc_wood: n => ({ label: 'A lap fatermelési bónusza', value: bonus(20 * n) }),
@@ -44,7 +44,8 @@ const MODIFIERS = {
   orc_crit: n => ({ label: 'Kritikus esély e lapból', value: percent(4 * n) }),
   orc_refund: n => ({ label: 'Visszatérítés esélye', value: percent(100 * Math.min(ORC_BALANCE.buildingRefundMaximum, ORC_BALANCE.buildingRefundPerStack * n)) }),
   orc_loot: n => ({ label: 'Zsákmány esélye', value: percent(Math.min(100, 10 * n)) }),
-  orc_cargo: scalar('Trójai kos utasférőhelye', n => 10 + 4 * n)
+  orc_warg_range: n=>({label:'Közelharci és dobási hatótáv',value:bonus(10*n)}),
+  orc_cargo: scalar('Plusz szállítóhely', n => 2 * n)
 };
 
 function unitFor(id) {

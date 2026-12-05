@@ -1,3 +1,4 @@
+import { installOrcUnitReview } from '../combat/orc-unit-review.js';
 import { installOrcLastAttack } from '../combat/orc-last-attack.js';
 import { installHumanUnitReview } from '../combat/human-unit-review.js';
 import { installSwordsmanReview } from '../combat/swordsman-review.js';
@@ -318,6 +319,7 @@ export function createGame() {
   installOrcLastAttack(runtime);
   installSwordsmanReview(runtime);
   installHumanUnitReview(runtime);
+  installOrcUnitReview(runtime);
   installUpgradeCatalog(runtime);
   installSharedAiPlanner(runtime);
   return runtime;

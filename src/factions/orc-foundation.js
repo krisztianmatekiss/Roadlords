@@ -275,7 +275,7 @@ export function initializeFactionsOrcFoundation(runtime) {
     for (let i = 0; i < hits && t.alive; i++) {
       if (u.key === 'orc_goblin') runtime.addProjectile(u, t, runtime.hasLeg(c, 'orc_gob_bow') ? 'arrow' : 'rock');else runtime.addMeleeFx(u, t, 'slash');
       const actual = runtime.damageUnit(t, runtime.attackBaseDamage(u, t, mult), u.damageType);
-      if (u.key === 'orc_warrior' && runtime.countNormal(c, 'orc_bleed') && t.alive && !t.orcLastEvaded) t.orcBleed = (t.orcBleed || 0) + runtime.countNormal(c, 'orc_bleed');
+      if (u.key === 'orc_warrior' && runtime.countNormal(c, 'orc_bleed') && t.alive && !t.orcLastEvaded) t.orcBleed = (t.orcBleed || 0) + 2*runtime.countNormal(c, 'orc_bleed');
       if (u.key === 'orc_berserker' && !u.orcDeathDefiance && runtime.countNormal(c, 'orc_leech')) window.__ROADLORDS_ORCS__.lifeSteal ? window.__ROADLORDS_ORCS__.lifeSteal(u, actual * (.04 * runtime.countNormal(c, 'orc_leech'))) : u.hp = Math.min(u.maxHp, u.hp + actual * (.04 * runtime.countNormal(c, 'orc_leech')));
     }
     if (bloodbath) {

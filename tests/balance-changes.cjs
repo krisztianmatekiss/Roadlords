@@ -27,8 +27,8 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
       const invested = R.statsFor(R.P, { key: 'orc_goblin' });
       const goblin = R.releaseUnit(R.P, { key: 'orc_goblin' }); goblin.orcTargetBleeding = true;
       const dynamicAS = R.orcAttackSpeedMult13(goblin);
-      function trollHit({ normal = {}, veteran = false, branch, third = false } = {}) {
-        reset(); R.P.normal = normal;
+      function trollHit({ normal = {}, veteran = false, branch, third = false, quake = false } = {}) {
+        reset(); R.P.normal = normal;if(quake)R.P.legends.add('orc_troll_quake');
         if (branch) { R.P.levels.orc_troll = 4; R.P.l4Branches.orc_troll = branch; }
         const u = R.releaseUnit(R.P, { key: 'orc_troll', veteran });
         u.lane = 2300; u.offset = 0; u.firstAttacks = 0; u.attackCount = third ? 2 : 0;
@@ -45,7 +45,7 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
         R.roadImpacts();
         return { early, damage, once: targets.every((v, i) => Math.abs(10000 - v.hp - damage[i]) < 1e-6), stun: targets.map(v => v.stunTime), hp: u.maxHp };
       }
-      const plain = trollHit(), upgraded = trollHit({ normal: { orc_troll_dmg: 2 }, veteran: true }), breeding = trollHit({ branch: 'breeding' }), quake = trollHit({ branch: 'earthshaker', third: true });
+      const plain = trollHit(), upgraded = trollHit({ normal: { orc_troll_dmg: 2 }, veteran: true }), breeding = trollHit({ branch: 'breeding' }), quake = trollHit({ branch: 'earthshaker', third: true, quake: true });
       const copy = { goblin: R.LEGENDARY.find(o => o.id === 'orc_gob_bow').description, troll: R.UNITS.orc_troll.description };
       return { warrior, veteran, plainGoblin, bow, momentum, invested, dynamicAS, plain, upgraded, breeding, quake, copy };
     }); report.result = result;
@@ -55,11 +55,11 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     check('Goblin Archers attacks 25% more slowly through a correctly increased attack interval', near(result.bow.cooldown, result.plainGoblin.cooldown / .75));
     check('Goblin momentum scales consistently with the buffed archers in both base and temporary attack-speed calculations', near(result.momentum.cooldown, result.plainGoblin.cooldown / .75 / 1.5) && near(result.invested.cooldown, result.plainGoblin.cooldown / .75 / 1.7) && near(result.dynamicAS, 2 / 1.7));
     check('Troll damage still resolves once at the actual attack impact', result.plain.early && result.plain.once);
-    check('A normal Troll hit deals 110 to its target, 35 nearby and nothing beyond the 55-unit radius', result.plain.damage.join() === '110,35,0' && result.plain.hp === 3200);
-    check('Troll damage upgrades and veterancy scale primary and secondary damage together', near(result.upgraded.damage[0], 198) && near(result.upgraded.damage[1], 63));
-    check('Troll breeding still halves both primary and secondary damage', near(result.breeding.damage[0], 55) && near(result.breeding.damage[1], 17.5));
+    check('A normal Troll hit deals 110 to its target, 55 nearby and nothing beyond the 55-unit radius', result.plain.damage.join() === '110,55,0' && result.plain.hp === 3200);
+    check('Troll damage upgrades and veterancy scale primary and secondary damage together', near(result.upgraded.damage[0], 198) && near(result.upgraded.damage[1], 99));
+    check('Troll breeding still halves both primary and secondary damage', near(result.breeding.damage[0], 55) && near(result.breeding.damage[1], 27.5));
     check('The separate Earthshaker third hit retains full damage, expanded radius and stun', result.quake.damage.join() === '110,110,110' && result.quake.stun.every(t => near(t, 1)));
-    check('Player-facing descriptions match the 35 splash and the new Goblin damage/rate penalties', result.copy.troll.includes('35-öt') && result.copy.goblin.includes('+100% sebzés') && result.copy.goblin.includes('+40% hatótáv') && result.copy.goblin.includes('−25% támadási sebesség'));
+    check('Player-facing descriptions match the 50-percent splash and the new Goblin damage/rate penalties', result.copy.troll.includes('55-öt') && result.copy.goblin.includes('+100% sebzés') && result.copy.goblin.includes('+40% hatótáv') && result.copy.goblin.includes('−25% támadási sebesség'));
     const refunds=await page.evaluate(()=>{
       const R=__ROADLORDS_RUNTIME__,results=[];
       for(const [stacks,roll] of [[1,.119],[1,.121],[5,.599],[5,.601],[20,.65]]){

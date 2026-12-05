@@ -5,7 +5,7 @@ export function initializeFactionsOrcBerserkerGoblin(runtime) {
     id: 'defiance',
     name: 'Halálmegvetés',
     icon: '☠',
-    description: 'Halálos találat után még 3 másodpercig harcol, maximális dühvel. Ezalatt nem gyógyítható, utána meghal.'
+    description: 'Halálos találat után még 3 mp-ig harcol. Ezalatt nem gyógyítható, utána meghal.'
   }, {
     id: 'bloodbath',
     name: 'Vérfürdő',

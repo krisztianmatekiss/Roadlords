@@ -37,7 +37,7 @@ export const NORMAL_COPY = Object.freeze({
   "orc_berserker_dmg": "Dühöngő: +10% sebzés.",
   "orc_goblin_hp": "Goblin: +10% életerő.",
   "orc_goblin_dmg": "Goblin: +10% sebzés.",
-  "orc_bleed": "A Harcosok találatai +1 Vérzést okoznak.",
+  "orc_bleed": "A Harcosok találatai +2 Vérzést okoznak.",
   "orc_leech": "Dühöngő: +4 százalékpont életlopás.",
   "orc_double": "Goblin: +5 százalékpont esély dupla támadásra, legfeljebb 100%.",
   "orc_wood": "A fa alaptermelése +20%.",
@@ -59,7 +59,7 @@ export const NORMAL_COPY = Object.freeze({
   "orc_crit": "Minden egység +4 százalékpont kritikus esélyt kap.",
   "orc_refund": "Építéskor +12 százalékpont esély a teljes ár visszatérítésére. Maximum: 60%.",
   "orc_loot": "Öléskor +10 százalékpont esély 2 fa, 2 kő és 2 élelem szerzésére. Maximum: 100%.",
-  "orc_cargo": "A Trójai kos +4 gyalogost szállíthat."
+  "orc_cargo": "A Faltörő kos +2 egységet szállíthat."
 });
 
 export const LEGENDARY_COPY = Object.freeze({
@@ -133,8 +133,8 @@ export const LEGENDARY_COPY = Object.freeze({
   "orc_volley": "Goblin találatakor a közeli Goblinok 3% eséllyel ingyen támadják ugyanazt a célpontot.",
   "orc_warg_hunt": "Amikor a Warglovas megöl egy egységet, eldob egy lándzsát.",
   "orc_predator": "A Warglovas a látótávolságában álló vagy őt támadó távolsági egységeket részesíti előnyben.",
-  "orc_curse_spread": "Átkozott ellenség halálakor az Átok a legközelebbi, hatótávon belüli ellenségre száll.",
-  "orc_siege_shield": "A kos +100% életerőt, de −50% sebzést kap. Átveszi a közeli szövetségeseket érő sebzés felét.",
+  "orc_curse_spread": "Halálkor az Átok egy 10 méteren belüli ellenségre száll, és 0,5 mp-re elkábítja.",
+  "orc_siege_shield": "A kos átveszi a 8 méteren belüli szövetségeseket érő sebzés felét.",
   "orc_trojan": "Legfeljebb 10 helyőrségi gyalogos száll a kosba. Toronynál vagy a kos halálakor kiszállnak. Sereghelyet foglalnak.",
   "orc_glutton": "A Troll minden öléssel +5% maximális életerőt és sebzést szerez haláláig.",
   "orc_last_rampage": "A Troll halálakor maximális életereje 25%-ával sebzi a közeli ellenségeket.",
@@ -251,15 +251,15 @@ export const BRANCH_COPY = Object.freeze({
   "orc_war/blood_brothers": "A Harcosok +200 alapéleterőt kapnak.",
   "orc_war/meat_shield": "Harcosok: +50% sebzés és +50% mozgási sebesség.",
   "orc_warg/spear_rain": "A lándzsadobás sebzése megduplázódik (alapsebzés → 2× alapsebzés).",
-  "orc_warg/pack": "Közeli Warglovasonként +2% mozgási és támadási sebesség, korlátlanul. Hatótáv: 82,5.",
-  "orc_ram/crusher": "A kos egységsebzése 8 → 56. Épületsebzése változatlan.",
-  "orc_ram/rush": "A kos mozgási sebessége 20 → 60.",
-  "orc_bers/defiance": "Halálos találat után a Dühöngő még 3 mp-ig harcol maximális dühvel. Nem gyógyítható, utána meghal.",
+  "orc_warg/pack": "Dupla közelharci sebzés, felezett lándzsadobási hatótáv.",
+  "orc_ram/crusher": "Háromszoros mozgási sebesség és sebzés egységek ellen.",
+  "orc_ram/rush": "Dupla életerő és dupla szállítókapacitás.",
+  "orc_bers/defiance": "Halálos találat után a Dühöngő még 3 mp-ig harcol. Nem gyógyítható, utána meghal.",
   "orc_bers/bloodbath": "50% életerő alatt a Dühöngő egy második közeli célpontot is eltalál 50% sebzéssel.",
   "orc_gob/swarm": "A Goblin nem foglal helyőrségi férőhelyet. A seregből fél helyet használ: 2 Goblin = 1 sereghely.",
   "orc_gob/agile": "A Goblin 40% eséllyel elkerüli a sebzést.",
   "orc_shaman/double_curse": "A Sámán 2 különböző ellenséget támad és átkoz meg, teljes sebzéssel.",
   "orc_shaman/strong_curses": "A Sámán Átka ugyanannyival csökkenti a mozgási és támadási sebességet is, mint a sebzést.",
   "orc_troll/breeding": "A Trollverem 2×2 méretű, több is építhető. Trollok: −50% életerő és sebzés, de −50% képzési ár.",
-  "orc_troll/earthshaker": "Minden 3. csapás 2,5× nagyobb körben teljes sebzést okoz, és 1 mp-re elkábít."
+  "orc_troll/earthshaker": "A Troll területi találatai is 100% sebzést okoznak."
 });

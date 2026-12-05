@@ -75,7 +75,7 @@ export function installHumanUnitReview(R) {
     const ctx=R.combatDamageContext,source=ctx?.source||R.redesignAttackContext?.source;
     if(source?.side!==t.side&&source?.key==='spearman'&&has(source,'spear_shield_pierce')&&(ctx?.attack||R.redesignAttackContext?.melee))return amount;
     const durability=t.key==='spearman'&&has(t,'spear_shield_discipline')?2:1;
-    for(const key of ['tempShield','shield']){const hit=Math.min(Math.max(0,t[key]||0),amount/durability);t[key]=Math.max(0,(t[key]||0)-hit);amount-=hit*durability;}
+    for(const key of ['tempShield','shield']){const shieldFactor=R.orcShieldDamageFactor?.(source,ctx)||1;const hit=Math.min(Math.max(0,t[key]||0),amount*shieldFactor/durability);t[key]=Math.max(0,(t[key]||0)-hit);amount-=hit*durability/shieldFactor;}
     return Math.max(0,amount);
   };
   R.humanBurnEffect=(source,damage)=>{

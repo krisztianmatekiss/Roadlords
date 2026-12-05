@@ -191,6 +191,86 @@
       "columns": 1,
       "rows": 1,
       "sha256": "1b90dc8243f52a4b60706d997900cf963515663e22dadffc1d5a74c3bc0422f1"
+    },
+    "review-orc_horde_heart": {
+      "file": "cards/orc/upgrades/orc_horde_heart.webp",
+      "width": 768,
+      "height": 1152,
+      "columns": 1,
+      "rows": 1,
+      "sha256": "12bac4ec841f85e07b465ad0657526c089cc107381afecec739ac0386c3b1977"
+    },
+    "review-orc_predator": {
+      "file": "cards/orc/upgrades/orc_predator.webp",
+      "width": 768,
+      "height": 1152,
+      "columns": 1,
+      "rows": 1,
+      "sha256": "86382a7679b7bf99a306b4f42f4fe10f97b1ef84b32558b082e01dfcfa75307e"
+    },
+    "review-orc_warg_instinct": {
+      "file": "cards/orc/upgrades/orc_warg_instinct.webp",
+      "width": 768,
+      "height": 1152,
+      "columns": 1,
+      "rows": 1,
+      "sha256": "6ca9b1dac4be32774eee93e1332925be5bdb62636858c37539fc2404cd837adc"
+    },
+    "review-orc_warg_common": {
+      "file": "cards/orc/upgrades/orc_warg_common.webp",
+      "width": 768,
+      "height": 1152,
+      "columns": 1,
+      "rows": 1,
+      "sha256": "db1ce1d833c2b3aa781d227453acdecbaada67c9f47d6853114d7a78030321ee"
+    },
+    "review-orc_dispel": {
+      "file": "cards/orc/upgrades/orc_dispel.webp",
+      "width": 768,
+      "height": 1152,
+      "columns": 1,
+      "rows": 1,
+      "sha256": "73c0654fbe51f8f2d9aafaeef8c4af3562d0882101386324b1020809479b4795"
+    },
+    "review-orc_trojan": {
+      "file": "cards/orc/upgrades/orc_trojan.webp",
+      "width": 768,
+      "height": 1152,
+      "columns": 1,
+      "rows": 1,
+      "sha256": "ea7995a698870b9e81ade12e6c667ac1dcd81217c7e9fcbaea27033aa7a2e545"
+    },
+    "review-orc_siege_shield": {
+      "file": "cards/orc/upgrades/orc_siege_shield.webp",
+      "width": 768,
+      "height": 1152,
+      "columns": 1,
+      "rows": 1,
+      "sha256": "1acb73c43dcdd2d576891f18366c09e1ff212f5fa5ba42946ffb3eab2f5a1093"
+    },
+    "review-orc_last_rampage": {
+      "file": "cards/orc/upgrades/orc_last_rampage.webp",
+      "width": 768,
+      "height": 1152,
+      "columns": 1,
+      "rows": 1,
+      "sha256": "fdb010ba26dde90b0bd65eea632318ee0cc6b6e1b9968333205be6a984a3c355"
+    },
+    "review-orc_troll_common": {
+      "file": "cards/orc/upgrades/orc_troll_common.webp",
+      "width": 768,
+      "height": 1152,
+      "columns": 1,
+      "rows": 1,
+      "sha256": "61dd052fff0b25c821d451e50b6fac33e7a80df1a43e4838abf9468967a7c05e"
+    },
+    "review-orc_glutton": {
+      "file": "cards/orc/upgrades/orc_glutton.webp",
+      "width": 768,
+      "height": 1152,
+      "columns": 1,
+      "rows": 1,
+      "sha256": "8acd1302765c226e1bbc816a3ada9c23e60172b66f806b08af7120bad491ea89"
     }
   },
   "scenes": {
@@ -1742,6 +1822,144 @@
         772,
         376,
         248
+      ]
+    },
+    "orc_warg_pack": {
+      "source": "review-orc_horde_heart",
+      "index": 0,
+      "rect": [
+        40,
+        160,
+        688,
+        720
+      ]
+    },
+    "orc_warg_leap": {
+      "source": "review-orc_predator",
+      "index": 0,
+      "rect": [
+        40,
+        160,
+        688,
+        720
+      ]
+    },
+    "orc_warg_spear_crit": {
+      "source": "review-orc_warg_instinct",
+      "index": 0,
+      "rect": [
+        40,
+        160,
+        688,
+        720
+      ]
+    },
+    "orc_warg_critical": {
+      "source": "review-orc_warg_instinct",
+      "index": 0,
+      "rect": [
+        40,
+        160,
+        688,
+        720
+      ]
+    },
+    "orc_warg_range": {
+      "source": "review-orc_warg_common",
+      "index": 0,
+      "rect": [
+        40,
+        160,
+        688,
+        720
+      ]
+    },
+    "orc_shaman_blind": {
+      "source": "orc-expansion",
+      "index": 7
+    },
+    "orc_shaman_shield": {
+      "source": "review-orc_dispel",
+      "index": 0,
+      "rect": [
+        40,
+        160,
+        688,
+        720
+      ]
+    },
+    "orc_shaman_chain": {
+      "source": "orc-expansion",
+      "index": 7
+    },
+    "orc_shaman_disintegrate": {
+      "source": "review-orc_dispel",
+      "index": 0,
+      "rect": [
+        40,
+        160,
+        688,
+        720
+      ]
+    },
+    "orc_ram_firing": {
+      "source": "review-orc_trojan",
+      "index": 0,
+      "rect": [
+        40,
+        160,
+        688,
+        720
+      ]
+    },
+    "orc_ram_breach": {
+      "source": "review-orc_siege_shield",
+      "index": 0,
+      "rect": [
+        40,
+        160,
+        688,
+        720
+      ]
+    },
+    "orc_troll_throw": {
+      "source": "review-orc_last_rampage",
+      "index": 0,
+      "rect": [
+        40,
+        160,
+        688,
+        720
+      ]
+    },
+    "orc_troll_quake": {
+      "source": "review-orc_last_rampage",
+      "index": 0,
+      "rect": [
+        40,
+        160,
+        688,
+        720
+      ]
+    },
+    "orc_troll_sweep": {
+      "source": "review-orc_troll_common",
+      "index": 0,
+      "rect": [
+        40,
+        160,
+        688,
+        720
+      ]
+    },
+    "orc_troll_consume": {
+      "source": "review-orc_glutton",
+      "index": 0,
+      "rect": [
+        40,
+        160,
+        688,
+        720
       ]
     }
   }

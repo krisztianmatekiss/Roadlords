@@ -1,7 +1,7 @@
 import { unitIsElite } from '../data/unit-ranks.js';
 import { EFFECT_COLORS as COLORS } from '../data/effect-palette.js';
 
-const BITS = {burn:1,poison:2,slow:4,bleed:8,curse:32,stun:512};
+const BITS = {burn:1,poison:2,slow:4,bleed:8,curse:32,stun:512,blind:1024};
 let silhouette;
 // Markers are batched vector paths; no marker image cache is needed.
 export const statusSpriteCount = () => 0;
@@ -16,6 +16,7 @@ export function unitStatusMask(R,u) {
     if(u.orcBleed>0)mask|=8;
     if(R.orcCursePower(u,'curse'))mask|=32;
     if(u.stunTime>0)mask|=512;
+    if(u.orcBlindTime>0)mask|=1024;
   }
   return mask;
 }
@@ -54,8 +55,8 @@ export function drawStatusBatch(g,queue,count) {
   const visit=(bit,draw)=>{
     for(let i=0;i<count;i++){
       const p=queue[i],mask=p.mask;if(!(mask&bit))continue;
-      const n=Number(!!(mask&128))+Number(!!(mask&4))+Number(!!(mask&512));
-      const index=bit===128?0:bit===4?Number(!!(mask&128)):n-1;
+      const n=Number(!!(mask&128))+Number(!!(mask&4))+Number(!!(mask&512))+Number(!!(mask&1024));
+      const index=bit===128?0:bit===4?Number(!!(mask&128)):bit===512?Number(!!(mask&128))+Number(!!(mask&4)):n-1;
       draw(p.x+(index-(n-1)/2)*12*p.scale,p.y+(p.top-14)*p.scale,p.scale);
     }
   };
@@ -67,10 +68,12 @@ export function drawStatusBatch(g,queue,count) {
   g.beginPath();visit(4,(x,y,s)=>{g.moveTo(x,y-5*s);g.lineTo(x,y+5*s);g.moveTo(x-4*s,y+s);g.lineTo(x,y+5*s);g.lineTo(x+4*s,y+s);});
   g.strokeStyle=COLORS.frost;g.lineWidth=2.5*scale;g.stroke();
   g.beginPath();visit(512,(x,y,s)=>{for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,r=(j%2?2.6:6)*s,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;j?g.lineTo(px,py):g.moveTo(px,py);}g.closePath();});
-  g.strokeStyle='#101914';g.lineWidth=2*scale;g.stroke();g.fillStyle='#ffe391';g.fill();g.restore();
+  g.strokeStyle='#101914';g.lineWidth=2*scale;g.stroke();g.fillStyle='#ffe391';g.fill();
+  let blind=false;for(let i=0;i<count&&!blind;i++)blind=!!(queue[i].mask&1024);
+  if(blind){g.beginPath();visit(1024,(x,y,s)=>{g.moveTo(x-5*s,y);g.quadraticCurveTo(x,y-5*s,x+5*s,y);g.quadraticCurveTo(x,y+5*s,x-5*s,y);g.moveTo(x-5*s,y+5*s);g.lineTo(x+5*s,y-5*s);});g.strokeStyle='#eed68a';g.lineWidth=2*scale;g.stroke();}g.restore();
 }
 export function drawStatusEffects(R,g,u,detail,radius,x,y,scale,top=-51) {
-  const mask=unitStatusMask(R,u)&(128|4|512);if(!mask)return;
+  const mask=unitStatusMask(R,u)&(128|4|512|1024);if(!mask)return;
   if(R.roadEffects?.collect) {
     const fx=R.roadEffects,item=fx.queue[fx.queueCount]||(fx.queue[fx.queueCount]={});fx.queueCount++;
     item.mask=mask;item.x=x;item.y=y;item.scale=scale;item.top=top;

@@ -45,7 +45,7 @@ export function initializeFactionsOrcRelics(runtime) {
     description,
     race: 'orc',
     icon: id === 'cargo' ? '⚒' : '✦',
-    eligible: c => orc(c) && (id !== 'cargo' || has(c, 'orc_ram') && leg(c, 'trojan')) && (id !== 'refund' || runtime.countNormal(c, 'orc_refund') < 5) && (id !== 'loot' || runtime.countNormal(c, 'orc_loot') < 10) && (id !== 'blessing' || runtime.countNormal(c, 'orc_blessing') < 40)
+    eligible: c => orc(c) && (id !== 'cargo' || has(c, 'orc_ram')) && (id !== 'refund' || runtime.countNormal(c, 'orc_refund') < 5) && (id !== 'loot' || runtime.countNormal(c, 'orc_loot') < 10) && (id !== 'blessing' || runtime.countNormal(c, 'orc_blessing') < 40)
   });
   const relics = [['last_blood', 'Utolsó vérig', 'A Harcos halálakor sebzése kétszeresével sújtja a közeli ellenfeleket.', 'orc_war'], ['horde_heart', 'Hordaszív', 'A Harcos minden másik Harcos után +3% maximális életerőt kap 80 távolságon belül. A bónusz a közelségükkel együtt változik.', 'orc_war'], ['volley', 'Goblin össztűz', 'A Goblin sebző találatakor minden másik közeli Goblin 3% eséllyel ingyen támadja ugyanazt a célpontot. Ez a támadás duplázódhat, de új össztüzet nem indít.', 'orc_gob'], ['warg_hunt', 'Vérszomjas vadászat', 'Amikor a Warglovas megöl egy egységet, eldob egy lándzsát.', 'orc_warg'], ['predator', 'Ragadozóösztön', 'A Warglovas a látótávolságában lévő vagy őt támadó távolsági egységeket célozza először.', 'orc_warg'], ['curse_master', 'Átokmester', 'A Sámántábor paneljén kiválaszthatod az engedélyezett átkokat. A beállítás minden saját Sámánra érvényes.', 'orc_shaman'], ['curse_spread', 'Átokterjesztés', 'Elátkozott ellenség halálakor negatív állapotai a legközelebbi közeli ellenfélre szállnak. A hátralévő idő nem indul újra.', 'orc_shaman'], ['dispel', 'Átoktörés', 'A Sámán találata eltávolít egy pozitív állapotot. A végleges fejlesztések megmaradnak.', 'orc_shaman'], ['siege_shield', 'Élő ostrompajzs', 'A kos +100% életerőt és −50% sebzést kap. A közeli szövetségesekre érkező sebzés felét átveszi.', 'orc_ram'], ['trojan', 'Trójai kos', 'A helyőrségből legfeljebb 10 gyalogos beszáll a kosba. Toronyhoz érve vagy a kos halálakor kiszállnak. Az utasok is foglalnak sereghelyet.', 'orc_ram'], ['glutton', 'Falánk óriások', 'A Troll minden öléssel +5% maximális életerőt és sebzést szerez haláláig.', 'orc_troll'], ['last_rampage', 'Utolsó tombolás', 'A Troll halálakor maximális életereje 25%-ával sebzi a közeli ellenségeket.', 'orc_troll'], ['united_huts', 'Hordák egyesítése', 'A Kunyhók összes kapacitását a sereghez vagy a helyőrséghez rendelheted. A közös beállítást bármely Kunyhó paneljén módosíthatod.', 'orc_hut'], ['crowded_huts', 'Zsúfolt kunyhók', 'A Kunyhók 1×1 mezősre zsugorodnak. Sereg- és helyőrségbónuszuk megfeleződik.', 'orc_hut'], ['revenge', 'Bosszúhadjárat', 'Minden elvesztett saját torony +20% katonai képzési sebességet ad.'], ['momentum', 'Harci lendület', 'Az egység sebzését növelő fejlesztései a sebzésbónusz felének megfelelő támadási sebességet is adnak. A korábbi fejlesztésekkel is működik.'], ['inherit', 'Örökölt vérszomj', 'Elesett egységed pozitív állapotait a legközelebbi közeli szövetséges örökli. Időtartamuk nem indul újra, azonos hatásaik nem erősítik egymást.'], ['veteran_kills', 'Harcedzett gyilkosok', 'Minden Veteránod ölésenként +10% sebzést kap haláláig.'], ['siege_loot', 'Ostromzsákmány', 'Minden lerombolt ellenséges torony után 2× választhatsz +1 épületszintet.']];
   function buffSource(c) {
@@ -88,11 +88,6 @@ export function initializeFactionsOrcRelics(runtime) {
   runtime.statsFor = function (c, e) {
     const s = oldStats(c, e);
     if (orc(c)) {
-      if (e.key === 'orc_ram' && leg(c, 'siege_shield')) {
-        s.hp *= 2;
-        s.dmg *= .5;
-        s.buildingDamage *= .5;
-      }
       const kills = 1 + (e.orcFeasts || 0) * .05;
       s.hp *= kills * (e.orcHeart || 1);
       s.dmg *= kills * (1 + (e.orcVeteranKills || 0) * .1);
@@ -100,7 +95,7 @@ export function initializeFactionsOrcRelics(runtime) {
       if (leg(c, 'momentum')) {
         let bonus = .1 * runtime.countNormal(c, e.key + '_dmg');
         if (e.key === 'orc_goblin' && runtime.hasLeg(c, 'orc_gob_bow')) bonus = (1 + bonus) * ORC_BALANCE.goblinBowDamageMultiplier - 1;
-        if (e.key === 'orc_ram' && runtime.hasBranch(c, 'orc_ram', 'crusher')) bonus = (1 + bonus) * 7 - 1;
+        if (e.key === 'orc_ram' && runtime.hasBranch(c, 'orc_ram', 'crusher')) bonus = (1 + bonus) * 3 - 1;
         s.cooldown /= 1 + Math.max(0, bonus) * .5;
       }
     }
@@ -116,7 +111,7 @@ export function initializeFactionsOrcRelics(runtime) {
     if (leg(c, 'momentum')) {
       let base = 1 + .1 * runtime.countNormal(c, u.key + '_dmg');
       if (u.key === 'orc_goblin' && runtime.hasLeg(c, 'orc_gob_bow')) base *= ORC_BALANCE.goblinBowDamageMultiplier;
-      if (u.key === 'orc_ram' && runtime.hasBranch(c, 'orc_ram', 'crusher')) base *= 7;
+      if (u.key === 'orc_ram' && runtime.hasBranch(c, 'orc_ram', 'crusher')) base *= 3;
       let extra = (1 + (u.orcFeasts || 0) * .05) * (1 + (u.orcVeteranKills || 0) * .1);
       if (u.key === 'orc_berserker' && runtime.hasLeg(c, 'orc_bers_rage')) extra *= 2 - u.hp / u.maxHp;
       if (u.orcTargetBleeding) {
@@ -185,7 +180,7 @@ export function initializeFactionsOrcRelics(runtime) {
   }
   const oldBaseDamage = runtime.attackBaseDamage;
   runtime.attackBaseDamage = function (u, t, m = 1) {
-    return oldBaseDamage(u, t, m) * (active(u, 'power') ? Math.max(1.2, u.alchemyDamageMult || 1) / (u.alchemyDamageMult || 1) : 1) * (orc(own(u)) ? u.key==='orc_warg'?O.critMult(own(u),u.orcUsingSpear&&leg(own(u),'warg_instinct')?4:2):crit(own(u)) : 1);
+    return oldBaseDamage(u, t, m) * (active(u, 'power') ? Math.max(1.2, u.alchemyDamageMult || 1) / (u.alchemyDamageMult || 1) : 1) * (orc(own(u)) ? u.key==='orc_warg'?O.critMult(own(u),u.orcUsingSpear&&leg(own(u),'warg_instinct')?4:2,u):crit(own(u)) : 1);
   };
   const potionFields = {
     damage: 'alchemyDamageMult',
@@ -323,7 +318,7 @@ export function initializeFactionsOrcRelics(runtime) {
     const wasAlive = !t.capital && t.alive,
       d = u.damage,
       b = u.buildingDamage,
-      m = (active(u, 'power') ? Math.max(1.2, u.alchemyDamageMult || 1) / (u.alchemyDamageMult || 1) : 1) * (orc(own(u)) ? u.key==='orc_warg'?O.critMult(own(u),u.orcSpearReady&&leg(own(u),'warg_instinct')?4:2):crit(own(u)) : 1);
+      m = (active(u, 'power') ? Math.max(1.2, u.alchemyDamageMult || 1) / (u.alchemyDamageMult || 1) : 1) * (orc(own(u)) ? u.key==='orc_warg'?O.critMult(own(u),u.orcSpearReady&&leg(own(u),'warg_instinct')?4:2,u):crit(own(u)) : 1);
     u.damage *= m;
     u.buildingDamage *= m;
     try {
@@ -339,13 +334,14 @@ export function initializeFactionsOrcRelics(runtime) {
     u.orcCargo = [];
     const c = own(u);
     for (const e of cargo) {
+      runtime.endRamPassenger?.(e);
       const v = runtime.releaseUnit(c, {
         ...e,
         orcDisembarking: true
       });
       if(!v)continue;
-      v.lane = u.lane;
-      v.cooldown = Math.max(v.cooldown, .2);
+      v.lane = u.lane;v.offset=runtime.clamp((u.offset||0)+(v.id%5-2)*12,-runtime.ROAD.half,runtime.ROAD.half);
+      v.cooldown = Math.max(v.cooldown, e.orcPassengerCooldown||.2);
     }
   }
   const oldKill = runtime.killUnit;
@@ -367,7 +363,7 @@ export function initializeFactionsOrcRelics(runtime) {
         v.stunTime=Math.max(v.stunTime||0,.5);
       }
     }
-    const amount = u.key === 'orc_warrior' && leg(c, 'last_blood') ? u.damage * 2 : u.key === 'orc_troll' && leg(c, 'last_rampage') ? u.maxHp * .25 : 0;
+    const amount = u.key === 'orc_warrior' && leg(c, 'last_blood') ? u.damage * 2 : 0;
     if (amount) reactions.push(() => {
       for (const v of near(u, u.side === 'player' ? 'enemy' : 'player', u.key === 'orc_warrior' ? u.range : 80)) runtime.damageUnit(v, amount, 'physical');
       runtime.addImpactFx(u.lane, u.offset, 'boom');
@@ -419,7 +415,9 @@ export function initializeFactionsOrcRelics(runtime) {
       for (let i = 0; i < list.length; i++) {
         while (list[l].lane < list[i].lane - 80) l++;
         while (r < list.length && list[r].lane <= list[i].lane + 80) r++;
-        const m = leg(c, 'horde_heart') ? 1 + .03 * (r - l - 1) : 1;
+        let neighbors=0;
+        if(leg(c,'horde_heart'))for(let j=l;j<r;j++)if(j!==i&&(list[i].lane-list[j].lane)**2+((list[i].offset||0)-(list[j].offset||0))**2<=6400)neighbors++;
+        const m = 1 + .03 * neighbors;
         if ((list[i].orcHeart || 1) !== m) {
           list[i].orcHeart = m;
           refresh(list[i]);
@@ -430,10 +428,10 @@ export function initializeFactionsOrcRelics(runtime) {
   };
   const oldWave = runtime.openWave;
   runtime.openWave = function (c) {
-    if (leg(c, 'trojan')) {
+    if (orc(c)) {
       for (const ram of c.garrison.filter(e => e.key === 'orc_ram')) {
         ram.orcCargo ||= [];
-        const cap = 10 + 4 * runtime.countNormal(c, 'orc_cargo');
+        const cap = runtime.ramCargoCapacity(c);
         let slots = ram.orcCargo.reduce((n, e) => n + runtime.orcArmyWeight(e, c), 0);
         for (let i = 0; i < c.garrison.length && ram.orcCargo.length < cap;) {
           const e = c.garrison[i],
@@ -676,7 +674,7 @@ export function initializeFactionsOrcRelics(runtime) {
     }
     if (b.type === 'orc_shaman' && leg(c, 'curse_master')) rows.push(['Engedélyezett átkok', O.curseSelection(c).map(k => O.curses[k]).join(', ')]);
     if (b.type === 'orc_hut' && leg(c, 'united_huts')) rows.push(['Összevont kapacitás', c.orcHutMode === 'reserve' ? 'Helyőrség' : 'Sereg']);
-    if (b.type === 'orc_ram' && leg(c, 'trojan')) rows.push(['Szállítókapacitás', String(10 + 4 * runtime.countNormal(c, 'orc_cargo'))]);
+    if (b.type === 'orc_ram') rows.push(['Szállítókapacitás', String(runtime.ramCargoCapacity(c))]);
     return rows;
   };
   O.positive = positive;

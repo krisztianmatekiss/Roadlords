@@ -108,6 +108,7 @@ export function initializeCombatRoadIntegration(runtime) {
       out = runtime.roadOldKill(u, combat);
     if (was && !u.alive) {
       u.roadDiedAt = runtime.ROAD.clock;
+      if(u.undCorpseClaim?.kind==='consumed')return out;
       runtime.ROAD.dead.push({
         key: u.key,
         side: u.side,

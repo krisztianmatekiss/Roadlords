@@ -8,7 +8,7 @@ export function installOrcLastAttack(R) {
   function strike(dead) {
     const u={...dead,alive:true,stunTime:0,roadPending:false,roadAttack:null,orcDeathAttackUsed:true,orcDeathActor:true};
     if(u.key==='orc_warg')u.orcSpearReady=wargSpearAttackDue(R,u);
-    const range=u.orcSpearReady?WARG_THROW_RANGE:u.range;
+    const range=u.orcSpearReady?(R.wargThrowRange?.(u)??WARG_THROW_RANGE):u.range;
     let target=null,distance=Infinity;
     R.roadVisit(u,range,v=>{
       if(v.side===u.side||!v.alive||!R.roadCanPursue(u,v))return;

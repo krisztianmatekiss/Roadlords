@@ -244,7 +244,7 @@ function sprite(R, u, pose) {
   const dual=u.key==='swordsman'&&R.hasBranch(R.cityForSide(u.side),'barracks','dual_blades');
   const variant=raider?orcRaiderVariant(R,u):siege?orcSiegeVariant(u,pose):'';
   const kind=caster?shotKind(R,u)+(pose.flame?':flame':''):'',healKey=caster&&Number.isInteger(pose.healFrame)?':healing:'+pose.healFrame:'';
-  const color=R.unitTeamFill(u),refined=R.ROAD.figureStyle==='refined'&&REFINED_UNITS.has(u.key),key=`figure:${u.key}:${color}:${pose.state}:${pose.frame}${refined?":refined":""}${undead?':painted-undead':skeleton?':painted-skeleton':orc?':painted-orc':knight?':painted-knight':catapult?':painted-catapult':human?':painted-human':archer?':painted-archer':caster?':painted-caster:'+kind:raider?':painted-raider:'+variant:mystic?':painted-mystic':siege?':painted-siege:'+variant:''}${elite?":elite":""}${dual?':dual':''}${healKey}${summonKey}${R.ROAD.lowDetail?':crowd':''}${status?':status:'+status:''}`;
+  const color=R.unitTeamFill(u),refined=R.ROAD.figureStyle==='refined'&&REFINED_UNITS.has(u.key),key=`figure:${u.key}:${color}:${pose.state}:${pose.frame}${refined?":refined":""}${undead?':painted-undead':skeleton?':painted-skeleton':orc?':painted-orc':knight?':painted-knight':catapult?':painted-catapult':human?':painted-human':archer?':painted-archer':caster?':painted-caster:'+kind:raider?':painted-raider:'+variant:mystic?':painted-mystic':siege?':painted-siege:'+variant:''}${elite?":elite":""}${dual?':dual':''}${healKey}${summonKey}${pose.orcSkill?':orc-skill:'+pose.orcSkill+':'+pose.skillFrame:''}${R.ROAD.lowDetail?':crowd':''}${status?':status:'+status:''}`;
   let canvas=R.ROAD.sprites.get(key);if(canvas){R.ROAD.sprites.delete(key);R.ROAD.sprites.set(key,canvas);return canvas;}
   const style=dual?{...FIGURES[u.key],shield:false,dual:true,offhand:'sword'}:FIGURES[u.key];if(!style)return null;
   canvas=document.createElement('canvas');canvas.width=canvas.height=undead?256:mystic&&u.key==='orc_troll'?384:mystic||siege?320:knight||catapult||human||archer||caster||raider||mystic?256:refined||painted?192:128;
@@ -311,7 +311,7 @@ export function installBattleFigures(R) {
     // Only time-limited bodies are translucent; permanent summons remain solid.
     if(u.temporary>0||u.temporaryVisual)g.globalAlpha*=.55;
     if(image.figureTrim)g.drawImage(image,...image.figureTrim);else g.drawImage(image,...image.figureBounds);g.restore();
-    if(!dead){
+    if(!dead&&!u.orcHeldBy&&!u.orcFlight){
       const top=paintedUndead(R,u)?(['und_lich','und_necromancer'].includes(u.key)?-75:-62):paintedOrcSiege(R,u)?(u.key==='orc_warg'?-65:-45):paintedOrcMystic(R,u)?(u.key==='orc_troll'?-72:-60):paintedKnight(R,u)?-61:paintedCaster(R,u)?-59:-51;
       const poisonDamage=R.unitPoisonDamage(u);
       if(u.hp<u.maxHp*.98||u.shield>0||u.tempShield>0||poisonDamage>0)drawUnitVitals(g,u,top,style.mount||style.machine||style.size>1?30:24,poisonDamage);

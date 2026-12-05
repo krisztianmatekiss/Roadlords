@@ -1,6 +1,6 @@
 // Shared retirement policy: choices, saved campaigns and combat agree on IDs.
 export const RETIRED_UPGRADES = new Set([
-  'stockpile_production','archer_close_combat','long_training','castle_defenders',
+  'orc_trojan','stockpile_production','archer_close_combat','long_training','castle_defenders',
   'phalanx','spear_pierce','bloodlust','orc_siege_damage','orc_lifesteal',
   'orc_glutton','orc_veteran_kills','und_army_leech','und_compact_wells',
   'und_garden_colony','und_rise_archer',

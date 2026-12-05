@@ -62,7 +62,7 @@ export function installOrcPatch(R){
     }
     return out;
   };
-  const ranged=u=>u.tags.includes('ranged')||u.key==='orc_warg'&&R.hasLeg(own(u),'orc_warg_all_spears');
+  const ranged=u=>u.tags.includes('ranged')||u.key==='orc_warg'&&orcLegendStacks(own(u),'orc_warg_all_spears')>=3;
   R.orcAfterSuccessfulHit=(source,target,ctx)=>{
     if(!source||source.side===target.side||!(ctx.attack||ctx.kind==='beam'))return;
     if(orc(own(source))&&R.hasLeg(own(source),'orc_opening_bleed')&&!source.orcOpeningBloodSpent){source.orcOpeningBloodSpent=true;if(target.alive)target.orcBleed=(target.orcBleed||0)+B.openingBleed;}
@@ -80,7 +80,7 @@ export function installOrcPatch(R){
   R.orcTryHuntThrow=u=>{
     if(!u.alive||u.stunTime>0||u.roadPending||!(u.orcHuntCharges>0))return false;
     let target=null,best=Infinity;
-    R.roadVisit(u,WARG_THROW_RANGE,t=>{if(t.side===u.side||!R.roadCanPursue(u,t))return;const d=R.roadDistance(u,t);if(d<=WARG_THROW_RANGE&&d<best){target=t;best=d;}},u.side==='player'?'enemy':'player');
+    R.roadVisit(u,(R.wargThrowRange?.(u)??WARG_THROW_RANGE),t=>{if(t.side===u.side||!R.roadCanPursue(u,t))return;const d=R.roadDistance(u,t);if(d<=(R.wargThrowRange?.(u)??WARG_THROW_RANGE)&&d<best){target=t;best=d;}},u.side==='player'?'enemy':'player');
     if(!target){u.orcHuntCharges=0;return false;}
     const ready=u.orcSpearReady;u.orcSpearReady=true;R.roadQueueAttack(u,target,false,{orcHunt:true});u.orcSpearReady=ready;
     if(u.roadPending){u.orcHuntCharges--;return true;}return false;
@@ -97,7 +97,7 @@ export function installOrcPatch(R){
           if(!u.orcSpearReady&&R.phalanxBetween(u,target.lane)){u.orcPredatorTarget=null;return before(u,opps,dt);}
           u.roadSeek=target;u.roadSeekAt=R.ROAD.clock+.3;u.orcPredatorTarget=target.id;u.roadAim=null;
           if(!u.roadPending&&wargSpearAttackDue(R,u))u.orcSpearReady=true;
-          if(u.orcSpearReady&&u.cooldown<=0&&!u.roadPending&&R.roadDistance(u,target)<=WARG_THROW_RANGE){R.attackUnit(u,target);u.cooldown=u.cooldownTime;u.orcActionQueued=true;}
+          if(u.orcSpearReady&&u.cooldown<=0&&!u.roadPending&&R.roadDistance(u,target)<=(R.wargThrowRange?.(u)??WARG_THROW_RANGE)){R.attackUnit(u,target);u.cooldown=u.cooldownTime;u.orcActionQueued=true;}
           return;
         }
         u.orcPredatorTarget=null;

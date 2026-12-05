@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    const reset=race=>{R.roadResetCity(R.P,race);R.P.legends=new Set();R.P.normal={};R.P.normalRarities={};R.recomputeCity(R.P,false);return R.P;};
    const add=(type,level)=>{const b={id:'rarity-'+type,type,row:0,col:0,rotation:0,level,progress:0};R.P.buildings.push(b);R.P.levels[type]=level;return b;};
    out.canonical=R.LEGENDARY.every(def=>R.upgradeCopyPreview(R.P,{...def,kind:'legendary'}).description===catalog.definition(def.id,'legendary').description);
-   out.complete=R.NORMAL.length===89&&R.NORMAL.every(d=>Object.keys(catalog.editions(d.id)).length>0);
+   out.complete=R.NORMAL.length===90&&R.NORMAL.every(d=>Object.keys(catalog.editions(d.id)).length>0);
    out.upward=R.NORMAL.every(d=>{const keys=Object.keys(catalog.editions(d.id)),all=['common','uncommon','rare'];return keys.join()===all.slice(all.indexOf(keys[0])).join();});
    out.selective=Object.keys(catalog.editions('vampire_common_lifesteal')).join()==='rare'&&Object.keys(catalog.editions('ghost_common_dodge')).join()==='common,uncommon,rare'&&Object.keys(catalog.editions('orc_bleed')).join()==='common,uncommon,rare';
    reset('human');add('barracks',1);
@@ -28,7 +28,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    for(const o of copies)R.applyChoice(R.P,o);
    out.mixed={hp:R.statsFor(R.P,{key:'orc_warrior'}).hp,before,strength:R.P.normal.orc_warrior_hp,count:catalog.count(R.P),owned:catalog.owned(R.P).map(x=>[x.option.rarity,x.count]),events:R.P.pickEvents?.map(e=>e.rarity)};
    const stats=R.mpStrategy(R.P),snap=R.mpRevive(R.mpCitySnapshot(R.P));
-   out.network=JSON.stringify(stats.normalRarities)===JSON.stringify(snap.normalRarities)&&catalog.count(snap)===3&&snap.normal.orc_warrior_hp===4.5&&R.gameRulesVersion===44;
+   out.network=JSON.stringify(stats.normalRarities)===JSON.stringify(snap.normalRarities)&&catalog.count(snap)===3&&snap.normal.orc_warrior_hp===4.5&&R.gameRulesVersion===45;
    R.renderRelics();out.deck=[...R.$$('#relicList [data-relic="orc_warrior_hp"]')].map(c=>({rarity:c.querySelector('.cardFace').dataset.upgradeRarity,count:c.querySelector('.relicOwnedCount').textContent}));
    R.P.rerolls=2;const options=copies.map((o,i)=>catalog.option(['orc_warrior_hp','orc_warrior_dmg','orc_warrior_hp'][i],o.rarity));
    R.state.choiceContext={source:'timer',tier:'common',subtype:null,opts:options,remaining:1};
@@ -89,7 +89,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   check('Specialization duplicates the chosen strength, including a half-strength Common shield',logic.specialization);
   check('Early Undead can still receive four distinct general Common cards',logic.early.length===4&&new Set(logic.early).size===4&&logic.soulWard.includes('4%'));
   check('Offers honor real prerequisites without duplicate effects',!logic.sampling.length);
-  check('Fractional rarity bonuses describe actual bleeding, cargo and reserve capacity',logic.newEditions.uncommon.bleed.includes('1,5 Vérzést')&&logic.newEditions.uncommon.bleedAfter==='1,5'&&logic.newEditions.rare.bleed.includes('2 Vérzést')&&logic.newEditions.rare.bleedAfter==='2'&&logic.newEditions.uncommon.cargo.includes('+6')&&logic.newEditions.uncommon.cargoAfter==='16'&&logic.newEditions.rare.cargo.includes('+8')&&logic.newEditions.rare.cargoAfter==='18'&&logic.newEditions.leech.includes('+8 százalékpont')&&logic.newEditions.capacity===50);
+  check('Rarity bonuses describe current bleeding, extra cargo and reserve capacity',logic.newEditions.uncommon.bleed.includes('3 Vérzést')&&logic.newEditions.uncommon.bleedAfter==='3'&&logic.newEditions.rare.bleed.includes('4 Vérzést')&&logic.newEditions.rare.bleedAfter==='4'&&logic.newEditions.uncommon.cargo.includes('+3')&&logic.newEditions.uncommon.cargoAfter==='3'&&logic.newEditions.rare.cargo.includes('+4')&&logic.newEditions.rare.cargoAfter==='4'&&logic.newEditions.leech.includes('+8 százalékpont')&&logic.newEditions.capacity===50);
   check('Epic training discount is exactly 20%, and mixed rarity purchases respect the building discount cap',logic.newEditions.frugal.description.includes('20%')&&logic.newEditions.frugal.after==='80%'&&logic.newEditions.discount.count===5&&logic.newEditions.discount.raw===5&&!logic.newEditions.discount.eligible);
   check('Territory editions grant and preview 12/18/24 real metres', ['common','uncommon','rare'].every((r,i)=>{const t=logic.newEditions[r].territory;return t.delta===[12,18,24][i]&&t.preview===`+${t.actual} m`&&t.description.includes(String(t.delta));}));
   check('Normal rarity distribution is 70/25/5 without changing relic progression',Object.entries({common:.7,uncommon:.25,rare:.05}).every(([k,v])=>Math.abs(logic.distribution[k]/20000-v)<.012));

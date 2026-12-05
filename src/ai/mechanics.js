@@ -27,6 +27,10 @@ export const BUILDING_MECHANICS = {
 // These are AI valuation weights, never combat/balance changes. Stat buffs are
 // measured by the evaluator and must not be counted a second time here.
 const GROUPS = [
+  [['orc_warg_pack','orc_warg_leap','orc_warg_spear_crit','orc_warg_critical','orc_warg_range'],.3,['attack']],
+  [['orc_shaman_blind','orc_shaman_shield','orc_shaman_chain','orc_shaman_disintegrate'],.35,['curse','attack']],
+  [['orc_ram_firing','orc_ram_breach'],.3,['siege']],
+  [['orc_troll_throw','orc_troll_quake','orc_troll_sweep','orc_troll_consume'],.35,['area','attack']],
   [['mage_fire_arrows','mage_burn','mage_fierce_burn','mage_fire_aura'],.3,['burn']],
   [['spear_shield_pierce','spear_shield_discipline'],.3,['survival','attack']],
   [['archer_fire_alone','archer_close_quarters','catapult_double'],.3,['attack']],

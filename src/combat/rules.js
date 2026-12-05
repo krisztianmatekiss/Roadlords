@@ -306,6 +306,7 @@ export function register(runtime) {
         const opps = u.side === 'player' ? enemies : players,
           allies = u.side === 'player' ? players : enemies;
         runtime.updateHumanSpells?.(u, opps, dt);
+        if (runtime.orcUnitAction?.(u,opps,dt)) continue;
         if (u.stunTime > 0) continue;
         runtime.checkSpearBrace(u, opps);
         if(u.key==='spearman'&&u.roadPending)continue;
@@ -609,12 +610,12 @@ export function register(runtime) {
       }
     }
   };
+  runtime.openingAttackMultiplier = u => (u.firstHitsRemaining || 0) > 0
+    ? u.permanentTavern && u.tavernBaseBonus != null ? (1 + u.tavernBaseBonus + .1 * runtime.countNormal(runtime.cityForSide(u.side), 'tavern_damage')) / runtime.tavernPermanentMult35(runtime.cityForSide(u.side), u) : u.firstMult || 1
+    : 1;
   runtime.consumeOpeningAttack = function consumeOpeningAttack(u) {
-    let m = 1;
-    if ((u.firstHitsRemaining || 0) > 0) {
-      u.firstHitsRemaining--;
-      m *= u.permanentTavern && u.tavernBaseBonus != null ? (1 + u.tavernBaseBonus + .1 * runtime.countNormal(runtime.cityForSide(u.side), 'tavern_damage')) / runtime.tavernPermanentMult35(runtime.cityForSide(u.side), u) : u.firstMult || 1;
-    }
+    const m=runtime.openingAttackMultiplier(u);
+    if((u.firstHitsRemaining||0)>0)u.firstHitsRemaining--;
     return m;
   };
   runtime.afterFirstAttack = function afterFirstAttack(u) {

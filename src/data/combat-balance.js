@@ -1,7 +1,7 @@
 // Approved balance changes. Shared by combat rules and derived relic bonuses.
 export const ORC_BALANCE = Object.freeze({
   warriorHp: 300,
-  trollSecondaryDamage: 35,
+  trollSecondaryDamage: 55,
   goblinBowDamageMultiplier: 2,
   goblinBowRangeMultiplier: 1.4,
   goblinBowAttackSpeedMultiplier: .75,

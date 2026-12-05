@@ -107,14 +107,14 @@ export function initializeFactionsOrcCapital(runtime) {
     const s = oldStats(c, e);
     if (!isOrc(c)) return s;
     if (e.key === 'orc_ram') {
-      if (runtime.hasBranch(c, 'orc_ram', 'crusher')) s.dmg *= 7;
-      if (runtime.hasBranch(c, 'orc_ram', 'rush')) s.speed *= 3;
+      if (runtime.hasBranch(c, 'orc_ram', 'crusher')) {s.dmg *= 3;s.speed *= 3;}
+      if (runtime.hasBranch(c, 'orc_ram', 'rush')) s.hp *= 2;
     }
     return s;
   };
   function spearTarget(u) {
     const enemies = runtime.state.units.filter(t => t.alive && t.side !== u.side);
-    return enemies.filter(t => runtime.roadDistance(t, u) <= WARG_THROW_RANGE).sort((a, b) => runtime.roadDistance(a, u) - runtime.roadDistance(b, u))[0];
+    return enemies.filter(t => runtime.roadDistance(t, u) <= (runtime.wargThrowRange?.(u)??WARG_THROW_RANGE)).sort((a, b) => runtime.roadDistance(a, u) - runtime.roadDistance(b, u))[0];
   }
   const oldAttack = runtime.attackUnit;
   runtime.attackUnit = function (u, t, opts = {}) {
@@ -149,14 +149,16 @@ export function initializeFactionsOrcCapital(runtime) {
   function updatePacks() {
     for (const u of runtime.state.units) if (u.key === 'orc_warg') u.orcPackMult = 1;
     for (const side of ['player', 'enemy']) {
-      if (!runtime.hasBranch(runtime.cityForSide(side), 'orc_warg', 'pack')) continue;
+      if (!runtime.hasLeg(runtime.cityForSide(side), 'orc_warg_pack')) continue;
       const list = runtime.state.units.filter(u => u.alive && u.side === side && u.key === 'orc_warg').sort((a, b) => a.lane - b.lane);
       let left = 0,
         right = 0;
       for (let i = 0; i < list.length; i++) {
-        while (list[left].lane < list[i].lane - 82.5) left++;
-        while (right < list.length && list[right].lane <= list[i].lane + 82.5) right++;
-        list[i].orcPackMult = 1 + ORC_REDESIGN.pack * (right - left - 1);
+        while (list[left].lane < list[i].lane - 80) left++;
+        while (right < list.length && list[right].lane <= list[i].lane + 80) right++;
+        let neighbors=0;
+        for(let j=left;j<right;j++)if(j!==i&&(list[i].lane-list[j].lane)**2+((list[i].offset||0)-(list[j].offset||0))**2<=6400)neighbors++;
+        list[i].orcPackMult = 1 + .03 * neighbors;
       }
     }
   }

@@ -6,7 +6,7 @@ export function installFlyingShotSnapshots(R) {
   R.mpSend=data=>{
     if(data?.type==='snapshot')data={...data,flyingShots:R.ROAD.pending
       .filter(p=>p.a.ranged&&p.u.key!=='und_lich'&&p.a.hit>R.ROAD.clock&&
-        (p.u.alive?p.a!==p.u.roadAttack:p.u.roadDiedAt>=p.a.launch))
+        (p.u.alive?(p.u.orcTransportId||p.a!==p.u.roadAttack):p.u.roadDiedAt>=p.a.launch))
       .map(({u,a})=>({id:u.id,key:u.key,side:u.side,lane:u.lane,offset:u.offset,roadAttack:a}))};
     return send(data);
   };

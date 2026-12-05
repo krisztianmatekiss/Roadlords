@@ -70,11 +70,11 @@ export function initializeFactionsOrcDescriptions(runtime) {
     orc_warg: 'Az első és minden 4. támadásával 60 sebzésű lándzsát dob 230 hatótávból. Épületek ellen a lándzsa kevesebbet sebez, és nem lehet kritikus.',
     orc_shaman: 'Sikeres találatkor 4 mp-re megátkozza a célpontot: +25% kapott és −25% kiosztott sebzés. Az Átok frissül, nem halmozódik.',
     orc_ram: 'Épületek ellen 130-at, egységek ellen 8-at sebez. A fizikai támadásokból 50%-kal kevesebb sebzést kap.',
-    orc_troll: 'A célpontnak 110-et, a körülötte álló ellenségeknek 35-öt sebez. Alapférőhely: 4 a seregben és a helyőrségben.'
+    orc_troll: 'A célpontnak 110-et, a körülötte álló ellenségeknek 55-öt sebez. Alapférőhely: 4 a seregben és a helyőrségben.'
   };
   for (const [key, text] of Object.entries(unitCopy)) runtime.UNITS[key].description = text;
   const picks = {
-    orc_bleed: 'A Harcosok találatai +1 Vérzést okoznak.',
+    orc_bleed: 'A Harcosok találatai +2 Vérzést okoznak.',
     orc_leech: 'Dühöngő: +5 százalékpont életlopás.',
     orc_double: 'A Goblin +5% eséllyel kétszer támad. Az esély felvételekkel növelhető, legfeljebb 100%-ig.',
     orc_spear_crit: 'A Warglovas minden támadása +10 százalékpont kritikus esélyt kap.',

@@ -5,5 +5,5 @@ export const EFFECT_COLORS = Object.freeze({
   shield: '#83deff', buff: '#f7d77b', value: '#f4dea0',
 });
 export const STATUS_THEMES = Object.freeze({
-  burn:'fire', poison:'poison', slow:'frost', bleed:'bleed', curse:'curse', stun:'buff',
+  burn:'fire', poison:'poison', slow:'frost', bleed:'bleed', curse:'curse', stun:'buff', blind:'buff',
 });

@@ -79,12 +79,14 @@ export function installAiEvaluation(R) {
     }
     if (key === 'orc_warg') {
       const rain=R.hasBranch(c,'orc_warg','spear_rain'),hunt=R.hasLeg(c,'orc_warg_hunt');
-      const all=R.hasLeg(c,'orc_warg_all_spears'),share=all?1:.25,throwFactor=rain?2:1;
-      damage*=1+share*(throwFactor-1);
+      const count=Math.min(3,Math.max(c.legendaryStacks?.orc_warg_all_spears||0,R.hasLeg(c,'orc_warg_all_spears')?1:0)),all=count===3,share=1/(4-count),throwFactor=rain?2:1,meleeFactor=R.hasBranch(c,'orc_warg','pack')?2:1;
+      damage*=share*throwFactor+(1-share)*meleeFactor;
       // Preserve the opening throw and kill-chain contribution separately.
       if(!all)damage+=stats.dmg/12;
       damage+=stats.dmg*throwFactor/12*(hunt?1:rain?.4:0);
     }
+    if(key==='orc_troll'&&R.hasBranch(c,'orc_troll','earthshaker'))damage*=1.35;
+    if(key==='orc_ram')hp*=1+Math.min(.5,(R.ramCargoCapacity?.(c)||4)/24);
     if (key === 'und_vampire') hp *= 1.3;
     if (key === 'orc_goblin') hp *= 1.2;
     if (key === 'orc_shaman') {damage += Math.min(20,R.activeSpawners(c).length*1.5)*(R.hasBranch(c,'orc_shaman','strong_curses')?2:1);if(R.hasBranch(c,'orc_shaman','double_curse'))damage*=2;}

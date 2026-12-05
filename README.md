@@ -1,4 +1,14 @@
-# Roadlords · V4.96.0
+# Roadlords · V4.97.0
+
+## V4.97.0 – Ork egységek és új képességek
+
+- Warglovas közelharci L4 ág, falkalegendás, ugrás, kritikus kombinációk és háromlépcsős lándzsadobás.
+- Sámán Láncvillám, Vakítás, pajzsrombolás és Elporlasztás.
+- A kos alapból szállít; új L4 ágak, mozgó lőállás és toronyvédelmet gyengítő találatok.
+- Troll Hajítógép, Söprés, Elfogyasztás, új területsebzés és legendássá alakított Földrengető.
+- Közös kártyakatalógus, AI-hatásleírások, képességanimációk és multiplayer-továbbítás.
+
+[Részletes patchjegyzet](docs/orc-unit-update-4.97.md). Multiplayer szabályverzió: **45**.
 
 ## V4.96.0 – Emberi egységek és új varázslatok
 

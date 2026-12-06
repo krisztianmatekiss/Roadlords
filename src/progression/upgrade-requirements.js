@@ -1,3 +1,4 @@
+import { UNDEAD_REVIEW_LEGENDS } from '../data/undead-unit-review.js';
 import { ORC_REVIEW_LEGENDS } from '../data/orc-unit-review.js';
 // Targets are gameplay metadata, never inferred from artwork or prose. General
 // army/economy cards have no target and keep their existing prerequisites.
@@ -8,6 +9,7 @@ const unitFamilies = {
   necromancer:'und_necromancer', necro:'und_necromancer', vampire:'und_vampire', lich:'und_lich',
 };
 const targetUnits = {
+  ...Object.fromEntries(UNDEAD_REVIEW_LEGENDS.map(d=>[d.id,[d.unit]])),
   ...Object.fromEntries(ORC_REVIEW_LEGENDS.map(d=>[d.id,[d.unit]])),
   orc_warg_range:['orc_warg'],
   orc_bers_abyss:['orc_berserker'],orc_warrior_vitality:['orc_warrior'],

@@ -115,5 +115,5 @@ export function initializeDataUnitDefinitions(runtime) {
       aoe: 4 * WORLD_UNITS_PER_METRE
     }
   };
-  for (const [key,unit] of Object.entries(runtime.UNITS)) {unit.cost = trainingPrice(unit.cost);unit.train=trainingDuration(unit.train,key);}
+  for (const [key,unit] of Object.entries(runtime.UNITS)) {unit.cost = trainingPrice(unit.cost,key);unit.train=trainingDuration(unit.train,key);unit.trainingTimes=[1,.8,.6,.6].map(m=>Math.max(1,Math.round(unit.train*m)));}
 }

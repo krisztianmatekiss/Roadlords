@@ -22,7 +22,7 @@ try{
   out.levelBefore=!R.normalRarityPool(R.P,'rare').some(o=>o.id==='lich_leg_greedy');producer.level=R.P.levels.und_lich_spawner=3;out.levelAfter=R.normalRarityPool(R.P,'rare').some(o=>o.id==='lich_leg_greedy');
   out.links=[];out.damage=[];
   for(let n=0;n<3;n++){
-   reset('undead');for(let i=0;i<n;i++){pick('lich_leg_greedy');pick('lich_common_growth');}
+   reset('undead');for(let i=0;i<n;i++){pick('lich_leg_greedy');pick('lich_common_damage');}
    const lich=R.releaseUnit(R.P,{key:'und_lich'});lich.lane=1000;lich.offset=0;lich.cooldown=100;
    const enemies=Array.from({length:5},(_,i)=>{const e=R.releaseUnit(R.E,{key:'swordsman'});e.lane=1100;e.offset=i*20;e.hp=e.maxHp=10000;e.cooldown=100;return e;});R.roadReindex();R.roadRealAttack(lich,enemies[0]);out.links.push(lich.undBeams.length);
    lich.undBeams=[{id:enemies[0].id,age:10}];R.updateBattle(.1);out.damage.push(10000-enemies[0].hp);
@@ -42,7 +42,7 @@ try{
  check('Opponent decks and multiplayer snapshots retain grouped counts and actual summed strength',result.enemy&&result.snapshot);
  check('Two Berserker picks heal exactly 16% of actual HP damage; Warrior bleeding stacks linearly',result.leech.damage>0&&Math.abs(result.leech.heal-result.leech.damage*.16)<1e-7&&result.bleed===4,result.leech);
  check('The old Lich relic is replaced by an Epic unlocked at producer L3',result.legends&&result.levelBefore&&result.levelAfter);
- check('Repeated Lich Epics attach 1/2/3 distinct targets and increase only the beam ramp by 0/50/100%',result.links.join()==='1,2,3'&&result.damage.every((n,i)=>Math.abs(n-(.5+2*(1+.5*i)*1.005))<1e-6),{links:result.links,damage:result.damage});
+ check('Repeated Lich Epics attach 1/2/3 distinct targets; damage scales both start and ramp',result.links.join()==='1,2,3'&&result.damage.every((n,i)=>Math.abs(n-(.5+2*1.005)*(1+.2*i))<1e-6),{links:result.links,damage:result.damage});
  check('Zombie burst radius affects real targets and the matching visible ring at 3/4/5 metres',JSON.stringify(result.radius.map(r=>r.poison))===JSON.stringify([[4,0,0],[4,4,0],[4,4,4]])&&result.radius.every((r,i)=>r.visual===30+10*i),result.radius);
  await p.waitForFunction(()=>__ROADLORDS_RUNTIME__.menuOpening.ready);await p.locator('.menuBrand').click();
  await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__;R.MP.lobby.style.display='none';document.body.classList.remove('roadlords-menu-open');R.state.running=false;});

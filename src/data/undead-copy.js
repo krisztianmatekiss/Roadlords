@@ -29,13 +29,13 @@ export const UNDEAD_BUILDING_COPY = {
     description: 'Zombikat képez.',
     branches: [
       'A Zombik másodpercenként 2 méregpontot adnak a 30 hatótávon belüli ellenségeknek. A halálukkor okozott méreg megmarad.',
-      'Minden harcban elesett Zombi helyén 1 saját Csontváz jelenik meg.',
+      'Halálakor 2 saját Csontváz jelenik meg.',
     ],
   },
   und_ghost_spawner: {
     description: 'Szellemeket képez.',
     branches: [
-      'A Szellemek áthaladnak az ellenséges egységeken, és a hátsó távolságiakat támadják. A tornyokat nem kerülik meg.',
+      'A Szellem egy látótávolságon belüli távolsági ellenséghez teleportál. Újratöltés: 12 mp.',
       'Kitéréskor a Szellem a kivédett sebzés 50%-át visszaadja a támadónak.',
     ],
   },
@@ -49,15 +49,15 @@ export const UNDEAD_BUILDING_COPY = {
   und_vampire_castle: {
     description: 'Vámpírokat képez.',
     branches: [
-      'A Vámpír életlopása a legközelebbi sérült szövetségest is gyógyítja, az elszívott életerő 50%-ával.',
+      'Hipnózis: átállít egy közeli ellenséget, amíg a Vámpír él. Újratöltés: 14 mp.',
       'Ölés után a Vámpír egy 120 hatótávon belüli ellenségre ugrik, és ingyen támad. Újabb öléssel folytathatja.',
     ],
   },
   und_lich_spawner: {
     description: 'Licheket képez.',
     branches: [
-      'Ha a sugár megöli célpontját, új, hatótávon belüli ellenségre ugrik. Megtartja a felhalmozott sebzését.',
-      'A sugár másodpercenként további 5%-kal lassítja a célpont mozgását és támadását. A lassítás a kapcsolat végén megszűnik.',
+      'Minden 10 méteren belüli ellenségre sugarat kapcsol. Újratöltés: 20 mp.',
+      'A sugár az első 2,5 másodpercben elkábítja a célpontját.',
     ],
   },
   und_dark_tower: {
@@ -109,7 +109,7 @@ export const UNDEAD_UPGRADE_COPY = {
   gen_military_speed: '+25% képzési sebesség minden katonai épületnek.',
   garden_chance: 'Holtak kertje: +2 százalékpont feltámasztási esély, legfeljebb 100%.',
   skeleton_common_ranged_res: 'Csontváz: +5 százalékpont távolsági ellenállás. Maximum: 90%.',
-  zombie_common_poison: 'Zombi: halálakor +1 méregpontot okoz.',
+  zombie_common_poison: 'Zombi: halálakor +2 méregpontot okoz.',
   ghost_common_dodge: 'Szellem: +5 százalékpont kitérési esély.',
   necro_common_summon_stats: 'A Nekromanták idézett egységei +10% életerőt és sebzést kapnak.',
   vampire_common_lifesteal: 'Vámpír: +5 százalékpont életlopás.',

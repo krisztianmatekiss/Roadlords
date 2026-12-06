@@ -310,6 +310,7 @@ export function installBattleFigures(R) {
     const hurt=dead?0:clamp(1-(R.ROAD.clock-(u.roadHurtAt??-99))/.16);g.translate(-Math.sin(hurt*Math.PI)*1.5,0);
     // Only time-limited bodies are translucent; permanent summons remain solid.
     if(u.temporary>0||u.temporaryVisual)g.globalAlpha*=.55;
+    if(R.undInvisible?.(u))g.globalAlpha*=.25;
     if(image.figureTrim)g.drawImage(image,...image.figureTrim);else g.drawImage(image,...image.figureBounds);g.restore();
     if(!dead&&!u.orcHeldBy&&!u.orcFlight){
       const top=paintedUndead(R,u)?(['und_lich','und_necromancer'].includes(u.key)?-75:-62):paintedOrcSiege(R,u)?(u.key==='orc_warg'?-65:-45):paintedOrcMystic(R,u)?(u.key==='orc_troll'?-72:-60):paintedKnight(R,u)?-61:paintedCaster(R,u)?-59:-51;

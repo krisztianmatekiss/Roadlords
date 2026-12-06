@@ -210,7 +210,7 @@ export function register(runtime) {
     return 1;
   };
   runtime.extraBarracksTime = function extraBarracksTime(c, b, key) {
-    let t = runtime.UNITS[key].train * 1.5 * runtime.v4LevelValue(b.level, [1, .8, .6, .6]);
+    let t = Math.round(runtime.UNITS[key].train * 1.5 * runtime.v4LevelValue(b.level, [1, .8, .6, .6]));
     if (runtime.hasLeg(c, 'no_food')) t *= 1.25;
     const speed = runtime.trainingSpeedBonus(c, b, key);
     return speed > 0 ? t / speed : Infinity;

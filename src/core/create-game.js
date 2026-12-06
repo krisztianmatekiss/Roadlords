@@ -1,3 +1,4 @@
+import { installUndeadUnitReview } from '../factions/undead/unit-review.js';
 import { installOrcUnitReview } from '../combat/orc-unit-review.js';
 import { installOrcLastAttack } from '../combat/orc-last-attack.js';
 import { installHumanUnitReview } from '../combat/human-unit-review.js';
@@ -320,6 +321,7 @@ export function createGame() {
   installSwordsmanReview(runtime);
   installHumanUnitReview(runtime);
   installOrcUnitReview(runtime);
+  installUndeadUnitReview(runtime);
   installUpgradeCatalog(runtime);
   installSharedAiPlanner(runtime);
   return runtime;

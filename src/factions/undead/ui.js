@@ -98,7 +98,7 @@ export function initializeUndeadUi(R) {
         'Távolsági fegyverek elleni ellenállás',
         (n) => fmt(Math.min(90, 25 + 5 * n)) + '%',
       ],
-      zombie_common_poison: ['Méregpont harci halálkor', (n) => 4 + n],
+      zombie_common_poison: ['Méregpont harci halálkor', (n) => 4 + 2*n],
       ghost_common_dodge: [
         'Kitérés esélye',
         (n) =>

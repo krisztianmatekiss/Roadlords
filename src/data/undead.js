@@ -67,8 +67,8 @@ export const UNDEAD_UNITS = {
   und_ghost: {
     name: 'Szellem',
     hp: 70,
-    damage: 8,
-    cooldown: 1.4,
+    damage: 7,
+    cooldown: 1,
     speed: 46,
     range: 30,
     train: 6,
@@ -77,7 +77,7 @@ export const UNDEAD_UNITS = {
     tags: ['melee'],
     icon: '👻',
     description:
-      '25% eséllyel kitér a támadások és a területi találatok elől is. Sikeres kitéréskor a támadás állapothatásai sem érik.',
+      'Áthalad az ellenséges egységeken. 25% eséllyel kitér a támadások elől.',
   },
   und_necromancer: {
     name: 'Nekromanta',
@@ -114,7 +114,7 @@ export const UNDEAD_UNITS = {
     name: 'Lich',
     hp: 380,
     damage: 5,
-    cooldown: 5,
+    cooldown: 3,
     speed: 32,
     range: rangedRange(140),
     train: 18,
@@ -124,13 +124,14 @@ export const UNDEAD_UNITS = {
     damageType: 'magic',
     icon: '☠️',
     description:
-      '5 másodpercenként új ellenségre kapcsolódó sugár: kezdetben 5 sebzés/mp, kapcsolatonként másodpercenként +2 sebzés/mp. A kapcsolat a célpont haláláig tart; a tényleges sebzés 100%-ából gyógyul.',
+      '3 másodpercenként új sugarat kapcsol. Kezdősebzés: 5/mp, növekedés: +2/mp másodpercenként. A sugársebzés 100%-ából gyógyul.',
   },
 };
 for (const [key, u] of Object.entries(UNDEAD_UNITS)) {
   u.aiRole = aiRoles[key.replace('und_', '')];
   u.souls = UNDEAD_TRAINING_PRICES[key];
-  u.train = trainingDuration(u.train,key);
+  const supplier=Object.values(UNDEAD_TRAINING).find(([unit])=>unit===(key==='und_skeleton_archer'?'und_skeleton':key));
+  u.train = supplier ? supplier[1][0] : trainingDuration(u.train,key);
 }
 // Prices, upkeep and missing training times are initial balance values, not workbook values.
 const economics = {

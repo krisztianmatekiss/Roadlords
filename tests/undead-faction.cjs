@@ -201,8 +201,8 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     });
     report.data = data;
     check(
-      'The active faction registers 17 buildings, 7 unit variants, 29 normal and 39 legendary upgrades',
-      data.total === 17 && data.units === 7 && data.normal === 29 && data.legend === 39,
+      'The active faction registers 17 buildings, 7 unit variants, 29 normal and 47 legendary upgrades',
+      data.total === 17 && data.units === 7 && data.normal === 29 && data.legend === 47,
     );
     check(
       'Faction-specific draft pools do not leak Human or Orc cards; every common has a numeric preview',
@@ -286,9 +286,9 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     check(
       'The HUD budgets full training demand while actual upkeep is charged separately',
       Math.abs(economy.flow.gain.wood - 7) < 1e-6 &&
-        Math.abs(economy.flow.use.wood - (2.5 + 16 / 9.375)) < 1e-6 &&
+        Math.abs(economy.flow.use.wood - (2.5 + 32 / 20)) < 1e-6 &&
         Math.abs(economy.net - 4.5) < 1e-6 &&
-        economy.cost === 16,
+        economy.cost === 32,
     );
     check(
       'The unique Anchor reduces local upkeep and rejects a second copy',
@@ -296,10 +296,10 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     );
     check(
       'Graveyard recruits retain full HP and the training legendary boosts cadence',
-      Math.abs(economy.time - 9.375) < 1e-6 &&
+      Math.abs(economy.time - 20) < 1e-6 &&
         economy.spawnRatio === 1 &&
         economy.overIncome === 7 &&
-        Math.abs(economy.overTime - 9.375 / 1.25) < 1e-6,
+        Math.abs(economy.overTime - 20 / 1.25) < 1e-6,
     );
     const deaths = await page.evaluate(() => {
       const R = __ROADLORDS_RUNTIME__,
@@ -464,7 +464,7 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
         R.state.units.length === 5;
       undReset();
       undPut('und_lich_spawner', 0, 0);
-      R.P.legends.add('lich_leg_greedy');
+      R.P.normal.lich_leg_greedy=1;
       const l = undUnit('und_lich'),
         v1 = undUnit('swordsman', 'enemy', 2460),
         v2 = undUnit('swordsman', 'enemy', 2460, 25),
@@ -477,7 +477,7 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
       R.updateBattle(1);
       const beamDamage = R.UNITS.swordsman.hp - v1.hp,
         heal = l.hp;
-      R.setBuildingLevel(R.P, 'und_lich_spawner', 4, 'endless_hunger');
+      R.P.legends.add('lich_leg_endless');
       v1.hp = 0.1;
       R.updateBattle(0.1);
       const jumped = l.undBeams.some((b) => b.id === nextExpected && b.age > 1);
@@ -628,7 +628,7 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
         front = undUnit('swordsman', 'enemy', 2322),
         back = undUnit('archer', 'enemy', 2390);
       ghost.baseSpeed = ghost.speed = 46;
-      R.roadAdvance(ghost, [front, back], 1);
+      R.undUnitAction(ghost, [front, back], .01);
       R.roadReindex();
       const crossed = ghost.lane > front.lane;
       const chosen = ghost.undPhaseTargetId || R.preferredTarget(ghost, [front, back])?.id;
@@ -660,14 +660,14 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
         bound = undUnit('swordsman', 'enemy', 2450);
       undHit(lich, bound);
       R.updateBattle(1);
-      const slowed = bound.undWitherSlow;
+      const slowed = bound.stunTime;
       const hp = lich.hp,
         foeHp = bound.hp;
       R.damageUnit(lich, 20, 'magic');
       const shield = [hp - lich.hp, foeHp - bound.hp];
       R.killUnit(lich, true);
-      R.updateBattle(0.1);
-      const cleared = !bound.undWitherSlow;
+      R.updateBattle(2);
+      const cleared = !bound.stunTime;
       undReset();
       const g1 = undUnit('und_ghost'),
         g2 = undUnit('und_ghost', 'player', 2400, 20),
@@ -713,14 +713,14 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
     report.branches = branches;
     check(
       'Graveyard branches produce selected Archers or two-for-one melee recruits through actual training',
-      branches.elite && branches.double.join() === '2,16',
+      branches.elite && branches.double.join() === '2,32',
     );
     check(
       'Morgue branches provide periodic poison, upgraded death poison, or a skeleton at the corpse',
-      branches.aura === 2 && branches.burst === 5 && branches.bones.join() === '2100,50',
+      branches.aura === 2 && branches.burst === 6 && branches.bones.join() === '2100,44',
     );
     check(
-      'Phasewalker crosses enemies and prefers rear ranged units, while live towers still stop it',
+      'Ghost L4 teleports behind the melee line and respects live tower frontiers',
       branches.crossed && branches.rear && branches.blocked,
     );
     check(
@@ -728,8 +728,8 @@ const URL = process.env.ROADLORDS_TEST_URL || 'http://127.0.0.1:4173/Roadlords/'
       branches.towerDamage.join() === '1,0',
     );
     check(
-      'Lich shield shares incoming damage and Wither ends when the beam owner dies',
-      branches.slowed === 0.05 && branches.shield.join() === '10,10' && branches.cleared,
+      'Lich shield shares incoming damage and the opening stun expires',
+      branches.slowed > 0 && branches.slowed <= 2.5 && branches.shield.join() === '10,10' && branches.cleared,
     );
     check(
       'Ghost dodging also rejects area freezing and a Shaman hit curse',

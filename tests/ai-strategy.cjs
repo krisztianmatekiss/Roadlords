@@ -33,13 +33,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    for(let n=0;n<3&&!R.hasBuilding(c,'orc_arena');n++){c.resources=R.C(10000,10000,10000);strategyTick();}
    const arena=R.buildingOf(c,'orc_arena')[0];return !!arena&&R.activeSpawners(c).some(b=>R.aiSupportAffects(c,arena,b));
   }));
-  check('Visible ranged enemies increase investment in Warg riders through a real AI decision',await p.evaluate(()=>{
-   const R=__ROADLORDS_RUNTIME__,c=strategyOrc();strategyPut('orc_warg');c.resources=R.C(10000,10000,10000);
+  check('Visible ranged enemies justify and build a missing Warg counter-line through a real AI decision',await p.evaluate(()=>{
+   const R=__ROADLORDS_RUNTIME__,c=strategyOrc();c.resources=R.C(10000,10000,10000);
    const before=R.aiMilitaryScore('orc_warg',c);
    R.state.units=Array.from({length:20},(_,id)=>({id,key:'archer',alive:true,side:'player',lane:100,tags:['ranged']}));R.state.combatStep++;
    const responsive=R.aiMilitaryScore('orc_warg',c)>before;
-   for(let n=0;n<30&&R.buildingOf(c,'orc_warg').length<2;n++){R.produceResources(c,1);R.state.time++;strategyTick();}
-   return responsive&&R.buildingOf(c,'orc_warg').length>=2;
+   for(let n=0;n<60&&R.buildingOf(c,'orc_warg').length<1;n++){R.produceResources(c,1);R.state.time++;strategyTick();}
+   if(!responsive||R.buildingOf(c,'orc_warg').length<1)throw Error(JSON.stringify({responsive,before,after:R.aiMilitaryScore('orc_warg',c),types:c.buildings.map(b=>b.type),saved:c._aiSaveType,investment:c._aiInvestment}));return true;
   }));
   check('The opening attack leaves with a useful smaller army rather than waiting for 30 recruits',await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__,c=strategyReset('human');strategyPut('barracks');c.garrison=Array.from({length:12},()=>R.makeEntry(c,'swordsman'));c.gateMode='closed';R.enemyGateAI();return c.gateMode==='open'&&c.releaseQueue.length===12;

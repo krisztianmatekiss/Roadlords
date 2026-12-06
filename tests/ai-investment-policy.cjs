@@ -27,7 +27,7 @@ check('Soul Rift is absent from definitions, unlocks, upgrades and strategic anc
 for(const side of ['player','enemy']){
  check(side+': a supplied Vampire build does not recruit Skeletons just because Graveyard is available',await p.evaluate(side=>{
   const R=__ROADLORDS_RUNTIME__,c=policyReset('undead',side);for(let n=0;n<4;n++)policyPut(c,'und_well',4);
-  for(let n=0;n<5;n++)policyPut(c,'und_morgue',3);
+  for(let n=0;n<8;n++)policyPut(c,'und_morgue',3);
   policyPut(c,'und_vampire_castle',3);c.normal.vampire_common_damage=10;c.normal.vampire_common_hp=10;c.legends.add('vampire_leg_infection');R.recomputeCity(c,true);
   const ctx=policyThought(c);return ctx.intent.main.key==='und_vampire'&&!ctx.intent.purposes.get('und_graveyard').needed&&!R.aiMilitaryPool(c).includes('und_graveyard');
  },side));
@@ -52,7 +52,7 @@ check('An occupied unique core producer receives one scalable companion when arm
  c.normal.vampire_common_damage=10;c.normal.vampire_common_hp=10;c.legends.add('vampire_leg_infection');R.recomputeCity(c,true);
  const intent=policyThought(c).intent,companions=[...intent.purposes.values()].filter(o=>o.role==='reinforcement'&&o.needed);
  if(intent.main.key!=='und_vampire'||companions.length!==1||R.isUniqueBuilding(c,companions[0].type))return false;
- for(let n=0;n<5;n++)policyPut(c,companions[0].type,3);
+ for(let n=0;n<8;n++)policyPut(c,companions[0].type,3);
  return ![...policyThought(c).intent.purposes.values()].some(o=>o.role==='reinforcement'&&o.needed);
 }));
 check('A funded safe opening selects a productive investment rather than obligatory military',await p.evaluate(()=>{
@@ -68,7 +68,7 @@ check('Abundant income cannot justify an extra Well; an unneeded support is opti
  const R=__ROADLORDS_RUNTIME__,c=policyReset('undead');R.state.time=180;
  c.unlocked=new Set(['keep','und_well','und_graveyard','und_plague_chamber','und_crypt']);
  // Five slower Graveyards provide the same supplied-army premise as the old three.
- for(let n=0;n<5;n++)policyPut(c,'und_well',4);for(let n=0;n<5;n++)policyPut(c,'und_graveyard');c.resources.wood=10000;
+ for(let n=0;n<5;n++)policyPut(c,'und_well',4);for(let n=0;n<8;n++)policyPut(c,'und_graveyard');c.resources.wood=10000;
  const plan=R.aiPlanInvestment(c,policyThought(c));if(plan.type==='und_well')throw Error(JSON.stringify(plan));
  c.aiThink=0;R.aiStepCity(c,1);const next=R.aiPlanInvestment(c,policyThought(c));
  return R.buildingOf(c,'und_well').length===5&&next.type!=='und_well';

@@ -114,7 +114,7 @@ export function initializeUndeadCombat(R) {
     if (isUndead(c)) target.undPoisonSource = R.sideForCity(c);
   };
   R.undZombiePoisonBurst = (u) => {
-    const c = own(u), poison = 4 + count(u, 'zombie_common_poison');
+    const c = own(u), poison = 4 + 2*count(u, 'zombie_common_poison');
     for (const v of near(u, opposite(u.side), 30 + WORLD_UNITS_PER_METRE*count(u,'zombie_common_burst_radius'))) R.undPoison(v, poison, c);
     R.undRecordPoisonBurst?.(u);
   };
@@ -158,6 +158,7 @@ export function initializeUndeadCombat(R) {
     }
     u.orcLastEvaded = true;
     mirror(u);
+    R.undAfterGhostDodge?.(u);
     if (!secondary && source?.alive && R.hasBranch(own(u), 'und_ghost_spawner', 'revenant'))
       withSource({ source: u, attack: true, secondary: true }, () =>
         R.damageUnit(source, amount * 0.5, 'magic'),
@@ -169,16 +170,14 @@ export function initializeUndeadCombat(R) {
     if (!u.alive || n <= 0) return;
     const c = own(u),
       requested = n * (0.3 + 0.05 * count(u, 'vampire_common_lifesteal') + (R.undGlobalLifeSteal?.(u)||0));
+    R.undVampireHeal(u,requested);
+  };
+  R.undVampireHeal=(u,requested)=>{
     const missing = Math.max(0, u.maxHp - u.hp),
-      effective = requested * (u.orcPoison > 0 ? 0.7 : 1) * (u.healReceivedMult || 1);
+      effective = requested * (u.orcPoison > 0 ? 0.7 : 1) * (u.healReceivedMult || 1) * (R.unitHealingMultiplier?.(u)||1);
     R.healUnit(u, requested);
     if (leg(u, 'vampire_leg_shield')) u.shield = (u.shield || 0) + Math.max(0, effective - missing);
-    if (R.hasBranch(c, 'und_vampire_castle', 'blood_brotherhood')) {
-      const ally = R.state.units
-        .filter((v) => v.alive && v.side === u.side && v !== u && v.hp < v.maxHp)
-        .sort((a, b) => R.roadDistance(a, u) - R.roadDistance(b, u))[0];
-      if (ally) R.healUnit(ally, requested * 0.5);
-    }
+
   };
   const damage = R.damageUnit;
   R.damageUnit = (target, amount, type) => {
@@ -210,6 +209,7 @@ export function initializeUndeadCombat(R) {
       }
     }
     target.orcLastEvaded = false;
+    if(melee&&target.key==='und_skeleton'&&leg(target,'skeleton_leg_melee_res')) amount*=1-Math.min(.9,.25+.05*count(target,'skeleton_common_ranged_res'))*.5;
     if (ctx?.attack && R.undTryDodge(target, amount, source, ctx.secondary)) {
       ctx.ghostStatus?.delete(target);
       return 0;
@@ -248,7 +248,7 @@ export function initializeUndeadCombat(R) {
     if (target.alive && ctx?.attack && ctx.ranged && (!source || hostile) &&
       isUndead(own(target)) && leg(target, 'und_ranged_adaptation')) R.undGainRangedHp?.(target);
     if (hostile && actual > 0) {
-      if (source.key === 'und_vampire') steal(source, actual);
+      if (source.key === 'und_vampire'&&ctx?.kind!=='vampire_bite') steal(source, actual);
       R.undAfterDamage?.(source,actual,ctx);
       if (source.key === 'und_lich' && ctx?.kind === 'beam' && source.alive) R.healUnit(source, actual);
       if (isUndead(own(source)) && ctx?.attack && !target.orcLastEvaded)
@@ -270,9 +270,10 @@ export function initializeUndeadCombat(R) {
   const connect = (u, target) => {
     if (!target?.alive || u.undBeams.some((b) => b.id === target.id) || R.undTryDodge(target, u.damage, u))
       return false;
-    u.undBeams.push({ id: target.id, age: 0 });
+    const beam={id:target.id,age:0};u.undBeams.push(beam);R.undReviewBeamConnected?.(u,target,beam);
     return true;
   };
+  R.undConnectBeam=connect;
   const attack = R.roadRealAttack;
   const baseDamage = R.attackBaseDamage;
   R.attackBaseDamage = (u, t, ...args) => {
@@ -293,7 +294,7 @@ export function initializeUndeadCombat(R) {
           if (!u.alive || u.stunTime > 0) return;
           u.undBeams ||= [];
           connect(u, t);
-          const extra=count(u,'lich_leg_greedy')+Number(leg(u,'lich_leg_greedy'));
+          const extra=count(u,'lich_leg_greedy');
           for(let i=0;i<extra;i++){
             const next=near(u,opposite(u.side),u.range).find(v=>!u.undBeams.some(b=>b.id===v.id));
             if(!next)break;connect(u,next);
@@ -342,38 +343,9 @@ export function initializeUndeadCombat(R) {
     (u.key === 'und_zombie' && leg(u, 'zombie_leg_poisoned_hunt') && u.roadAim?.orcPoison > 0 ? 2 : 1) *
     Math.max(0.1, 1 - (u.undWitherSlow || 0));
   R.unitPassesEnemies = (u) =>
-    u.key === 'und_ghost' && R.hasBranch(own(u), 'und_ghost_spawner', 'phasewalker');
-  const phaseTarget = (u, opps) => {
-    const dir = u.side === 'player' ? 1 : -1;
-    if (
-      (u.undPhaseScanAt || 0) > R.ROAD.clock &&
-      (!u.undPhaseAim || (u.undPhaseAim.alive && R.roadCanPursue(u, u.undPhaseAim)))
-    )
-      return u.undPhaseAim;
-    let target = null;
-    for (const v of opps)
-      if (v.alive && v.tags.includes('ranged') && R.roadCanPursue(u, v)) {
-        if (
-          !target ||
-          dir * (v.lane - target.lane) > 0 ||
-          (v.lane === target.lane && R.roadDistance(v, u) < R.roadDistance(target, u))
-        )
-          target = v;
-      }
-    u.undPhaseScanAt = R.ROAD.clock + 0.25 + (u.id % 7) * 0.01;
-    u.undPhaseAim = target;
-    return target;
-  };
+    u.key === 'und_ghost';
   const preferred = R.preferredTarget;
   R.preferredTarget = (u, opps) => {
-    if (u.key==='und_ghost'&&R.unitPassesEnemies(u)) {
-      const target = phaseTarget(u, opps);
-      if (target) {
-        u.undPhaseTargetId = target.id;
-        u.roadAim = target;
-        return R.roadDistance(u, target) <= u.range ? target : null;
-      }
-    }
     if (u.key === 'und_lich') {
       const ids = new Set((u.undBeams || []).map((b) => b.id));
       if (u.roadAim?.alive && !ids.has(u.roadAim.id) && R.roadDistance(u, u.roadAim) <= u.range)
@@ -389,21 +361,6 @@ export function initializeUndeadCombat(R) {
       return u.roadAim;
     }
     return preferred(u, opps);
-  };
-  const advance = R.roadAdvance;
-  R.roadAdvance = (u, opps, dt, structureTarget=null) => {
-    if (u.key!=='und_ghost'||!R.unitPassesEnemies(u)||structureTarget) return advance(u,opps,dt,structureTarget);
-    const target = phaseTarget(u, opps);
-    if (!target) return advance(u, opps, dt);
-    if (u.stunTime > 0 || u.roadPending) return;
-    const dx = target.lane - u.lane,
-      dy = (target.offset || 0) - (u.offset || 0),
-      d = Math.hypot(dx, dy),
-      step = Math.min(Math.max(0, d - u.range * 0.8), R.effectiveMoveSpeed(u, own(u)) * dt);
-    if (d > 0) {
-      R.setBattleLane(u, R.clamp(u.lane + (dx / d) * step, 8, R.PATH_LENGTH - 8));
-      u.offset = R.clamp((u.offset || 0) + (dy / d) * step, -R.ROAD.half, R.ROAD.half);
-    }
   };
   const kill = R.killUnit;
   R.killUnit = (u, combat = true) => {
@@ -423,6 +380,7 @@ export function initializeUndeadCombat(R) {
     if (u.alive) {delete u.undCorpseClaim;return out;}
     dirty = true;
     if (!combat) return out;
+    R.undReviewCombatDeath?.(u,credit);
     R.undResolveInfection?.(u,credit);
     R.undHomeVampireReturn?.(u);
     R.undOnCombatDeath?.(u);
@@ -437,7 +395,7 @@ export function initializeUndeadCombat(R) {
       if (u.key === 'und_zombie') {
         R.undZombiePoisonBurst(u);
         if (!u.undCorpseClaim && R.hasBranch(c, 'und_morgue', 'dismantling'))
-          R.undSpawn(c, 'und_skeleton', deadLane, deadOffset, {
+          for(let i=0;i<2;i++)R.undSpawn(c, 'und_skeleton', deadLane, deadOffset+(i?6:-6), {
             undSummoned: !!u.undSummoned,
             undNoArmySlot: !!u.undNoArmySlot,
             undReborn: !!u.undReborn,
@@ -505,7 +463,7 @@ export function initializeUndeadCombat(R) {
             const a = (Math.PI * 2 * i) / n,
               spawn = R.undSpawn(
                 c,
-                spirits ? 'und_ghost' : 'und_skeleton',
+                R.undRandomSummonKey?.(u,spirits ? 'und_ghost' : 'und_skeleton') || (spirits ? 'und_ghost' : 'und_skeleton'),
                 center.lane + Math.cos(a) * 24,
                 (center.offset || 0) + Math.sin(a) * 24,
                 { undSummoned: true, undNoArmySlot: true, undSummonerId: u.id },
@@ -531,7 +489,7 @@ export function initializeUndeadCombat(R) {
       if (u.key === 'und_lich') {
         const beams = [];
         const retarget = (beam) => {
-          if (!R.hasBranch(c, 'und_lich_spawner', 'endless_hunger')) return null;
+          if (!R.hasLeg(c, 'lich_leg_endless')) return null;
           const next = near(u, opposite(u.side), u.range).find(
             (v) =>
               !(u.undBeams || []).some((b) => b.id === v.id) &&
@@ -539,7 +497,7 @@ export function initializeUndeadCombat(R) {
               R.roadCanPursue(u, v),
           );
           if (next && !R.undTryDodge(next, u.damage, u)) {
-            beam.id = next.id;beam.continuous=0;
+            beam.id = next.id;beam.continuous=0;beam.stunUntil=0;R.undReviewBeamConnected?.(u,next,beam);
             return next;
           }
           return null;
@@ -551,18 +509,16 @@ export function initializeUndeadCombat(R) {
           const age = beam.age || 0;
           beam.age = age + dt;
           if (u.stunTime <= 0) {
-            const amount = ((5 * dt + 2 * (1+.5*count(u,'lich_common_growth')) * (age * dt + (dt * dt) / 2)) * u.damage) / 5;
+            const amount = ((5 * dt + 2 * (age * dt + (dt * dt) / 2)) * u.damage) / 5;
             withSource({ source: u, attack: false, kind: 'beam' }, () => R.damageUnit(v, amount, 'magic'));
             beam.continuous=(beam.continuous||0)+dt;
-            if(v.alive&&leg(u,'lich_leg_corpse_burst')&&beam.continuous>=PATCH.lichBurstAfter-1e-9)
-              withSource({source:u,attack:false,kind:'lich_burst'},()=>R.undLichBurst(u,v));
+
           }
           if(u.stunTime>0)beam.continuous=0;
           if (!v.alive) v = retarget(beam);
           if (v?.alive) {
             beams.push(beam);
-            if (R.hasBranch(c, 'und_lich_spawner', 'wither_bond'))
-              v.undWitherSlow = Math.max(v.undWitherSlow || 0, Math.min(0.9, Math.floor(beam.age) * 0.05));
+            R.undReviewBeamTick?.(u,v,beam);
           }
         }
         u.undBeams = beams;

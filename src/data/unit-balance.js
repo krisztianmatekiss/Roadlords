@@ -8,7 +8,9 @@ export const TRAINING_TIME_MULTIPLIERS = Object.freeze({
   orc_warrior:1.4,orc_berserker:1.45,orc_goblin:1.7,orc_warg:1.35,orc_shaman:1.45,orc_ram:1.35,orc_troll:1.3,
   und_skeleton:1.5,und_skeleton_archer:1.5,und_zombie:1.45,und_ghost:1.5,und_necromancer:1.5,und_vampire:1.4,und_lich:1.45,
 });
-export const trainingDuration=(base,key)=>base*ARMY_TEMPO.trainingTime*TRAINING_TIME_MULTIPLIERS[key];
+export const UNIQUE_TRAINING_UNITS = new Set(['mage','orc_troll','und_necromancer','und_vampire','und_lich']);
+export const recruitmentMultiplier = key => key && !UNIQUE_TRAINING_UNITS.has(key) ? 2 : 1;
+export const trainingDuration=(base,key)=>Math.max(1,Math.round(base*ARMY_TEMPO.trainingTime*TRAINING_TIME_MULTIPLIERS[key]*recruitmentMultiplier(key)));
 function apportionedPrice(base,multiplier) {
   const resources = ['wood', 'stone', 'food'];
   const exact = resources.map(key => (base[key] || 0) * multiplier);
@@ -18,9 +20,10 @@ function apportionedPrice(base,multiplier) {
   for (const i of order) if (remaining > 0 && exact[i] > 0) { values[i]++; remaining--; }
   return Object.fromEntries(resources.map((key, i) => [key, values[i]]));
 }
-export function trainingPrice(base) {
+export function trainingPrice(base,key) {
   // Preserve the previous release's integer split, then raise that base by 25%.
-  return apportionedPrice(apportionedPrice(base,TRAINING_COST_MULTIPLIER),ARMY_TEMPO.trainingCost);
+  const previous=apportionedPrice(apportionedPrice(base,TRAINING_COST_MULTIPLIER),ARMY_TEMPO.trainingCost);
+  return Object.fromEntries(Object.entries(previous).map(([resource,n])=>[resource,n*recruitmentMultiplier(key)]));
 }
 export const ORC_TRAINING = Object.freeze(Object.fromEntries(Object.entries({
   orc_war: [8.5, 7.5, 6.5],
@@ -38,4 +41,4 @@ export const UNDEAD_TRAINING = Object.freeze(Object.fromEntries(Object.entries({
   und_necro_spawner: ['und_necromancer', [14, 11.2, 8.4, 8.4]],
   und_vampire_castle: ['und_vampire', [16, 12.8, 9.6, 9.6]],
   und_lich_spawner: ['und_lich', [18, 14.4, 10.8, 10.8]],
-}).map(([key,[unit,times]])=>[key,[unit,times.map(t=>trainingDuration(t,unit))]])));
+}).map(([key,[unit,times]])=>[key,[unit,({und_skeleton:[20,16,12,12],und_ghost:[24,18,14,14],und_zombie:[30,24,18,18]})[unit]||times.map(t=>trainingDuration(t,unit))]])));

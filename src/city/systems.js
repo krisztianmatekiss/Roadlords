@@ -408,7 +408,7 @@ export function register(runtime) {
   };
   runtime.extraTrainingTime = function extraTrainingTime(c, key, hostLevel = 1) {
     const u = runtime.UNITS[key];
-    let t = u.train * 1.5 * [1, .8, .6][hostLevel - 1];
+    let t = Math.round(u.train * 1.5 * [1, .8, .6][hostLevel - 1]);
     if (runtime.hasLeg(c, 'no_food')) t *= 1.25;
     const speed = runtime.townMult(c) * (1 + normalTrainingSpeedBonus(runtime.countNormal(c, 'spawn_speed'))) * runtime.warcenterSpeedMult(c);
     if (runtime.hasLeg(c, 'mobilization')) {
@@ -531,7 +531,7 @@ export function register(runtime) {
   };
   runtime.trainingTime = function trainingTime(c, b) {
     const key = runtime.effectiveUnitKey(c, b);
-    let t = runtime.UNITS[key].train * runtime.v4LevelValue(b.level, [1, .8, .6, .6]);
+    let t = runtime.v4LevelValue(b.level, runtime.UNITS[key].trainingTimes || [1,.8,.6,.6].map(m=>Math.round(runtime.UNITS[key].train*m)));
     if (runtime.hasLeg(c, 'swordsman_triple') && key === 'swordsman') t *= 2;
     if (runtime.hasLeg(c, 'no_food')) t *= 1.25;
     const speed = runtime.trainingSpeedBonus(c, b, key);

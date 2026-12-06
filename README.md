@@ -1,4 +1,14 @@
-# Roadlords · V4.97.0
+# Roadlords · V4.98.0
+
+## V4.98.0 – Élőhalott egységek és képzési balance
+
+- Minden nép nem egyedi egységeinek dupla képzési ára, lassabb és egész másodperces alapideje.
+- Csontváz közelharci ellenállás és végleges Átok; Szellem alap átjárás, teleport és láthatatlanság.
+- Zombi Hullabontás: 2 Csontváz; Fertőző hulla: +2 / +3 / +4 méregpont.
+- Nekromanta véletlenszerű idézései és ölés utáni feltámasztásai; Vámpír Hipnózis és Harapás.
+- Lich 3 másodperces kapcsolás, új L4 képességek, sugárhoz kötött Átok és halálrobbanás; Örök éhség legendásként.
+
+[Részletes patchjegyzet](docs/undead-unit-update-4.98.md). Multiplayer szabályverzió: **46**.
 
 ## V4.97.0 – Ork egységek és új képességek
 

@@ -110,7 +110,7 @@ export function initializeFactionsOrcRoster(runtime) {
       damageType: 'physical',
       ...d,
       train:ORC_TRAINING[key][0],
-      cost: trainingPrice(d.cost),
+      cost: trainingPrice(d.cost,key),
       race: 'orc'
     };
     runtime.UNIT_ORDER.push(key);

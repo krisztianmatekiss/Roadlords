@@ -39,7 +39,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    let z=unit(c,'und_zombie'),a=unit(R.E,'swordsman',5029),b=unit(R.E,'swordsman',5031),ally=unit(c,'und_skeleton',5005);
    R.damageUnit(z,49,'magic');const early=!a.orcPoison;R.damageUnit(z,1,'magic');const first=a.orcPoison;R.healUnit(z,100);R.damageUnit(z,50,'magic');const repeat=a.orcPoison;
    z.hp=0;R.killUnit(z,true);
-   check('Half-HP poison triggers exactly once at 50 percent, uses upgraded death poison and still fires on death',early&&first===6&&repeat===6&&a.orcPoison===12&&!b.orcPoison&&!ally.orcPoison,{early,first,repeat,final:a.orcPoison});
+   check('Half-HP poison triggers exactly once at 50 percent, uses upgraded death poison and still fires on death',early&&first===8&&repeat===8&&a.orcPoison===16&&!b.orcPoison&&!ally.orcPoison,{early,first,repeat,final:a.orcPoison});
    c=reset();c.legends.add('zombie_leg_half_poison');z=unit(c,'und_zombie');a=unit(R.E,'swordsman',5020);z.shield=100;R.damageUnit(z,50,'magic');const shield=!z.undHalfPoisonUsed&&!a.orcPoison;z.shield=0;R.damageUnit(z,200,'magic');
    check('Shield absorption does not trigger half HP; a lethal blow only emits the normal death burst',shield&&a.orcPoison===4&&!z.undHalfPoisonUsed);
    const fresh=unit(c,'und_zombie');R.damageUnit(fresh,50,'magic');check('New actors have their own independent poison charge',fresh.undHalfPoisonUsed&&a.orcPoison===8);

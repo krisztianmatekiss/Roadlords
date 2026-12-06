@@ -306,10 +306,7 @@ export function register(runtime) {
       },
       key = runtime.BUILDINGS[type].unit;
     if (!key) return null;
-    let t = runtime.UNITS[key].train * runtime.v4LevelValue(level, [1, .8, .6, .6]);
-    if (runtime.hasLeg(c, 'swordsman_triple') && key === 'swordsman') t *= 2;
-    if (runtime.hasLeg(c, 'no_food')) t *= 1.25;
-    return t / Math.max(.001, runtime.trainingSpeedBonus(c, fake, key));
+    return runtime.trainingTime(c, fake);
   };
   runtime.renderChoice = function renderChoice(opts, kicker, title, desc, legendary) {
     runtime.$('#choiceKicker').textContent = kicker;

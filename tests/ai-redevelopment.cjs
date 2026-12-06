@@ -40,9 +40,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
      after.power>before.power&&R.RES.every(r=>after.gain[r]>=after.use[r]&&c.resources[r]>=0)&&c._matchStats.demolishedByType.orc_work===2&&c.resources.stone<cash.stone;
    },side));
   }
-  check('Surplus storage buildings can be exchanged for combat support',await p.evaluate(()=>{
-   const R=__ROADLORDS_RUNTIME__,c=campBoard('enemy','warehouse');rebuildHistory(c);
-   const plan=R.aiFindRedevelopment(c,{type:'orc_arena'});return !!plan&&R.aiExecuteRedevelopment(c,plan)&&!R.hasBuilding(c,'warehouse')&&R.hasBuilding(c,'orc_arena');
+  check('Unused storage without a full valuable inventory can be exchanged for combat support',await p.evaluate(()=>{
+   const R=__ROADLORDS_RUNTIME__,c=campBoard('enemy','warehouse');rebuildHistory(c);const price=R.placementPrice(c,'orc_arena',0,0,0);c.resources=Object.fromEntries(R.RES.map(r=>[r,(price[r]||0)+100]));
+   const diagnostics=[],plan=R.aiFindRedevelopment(c,{type:'orc_arena',diagnostics});if(!plan)throw Error(JSON.stringify(diagnostics));return R.aiExecuteRedevelopment(c,plan)&&!R.hasBuilding(c,'warehouse')&&R.hasBuilding(c,'orc_arena');
   }));
   check('Obsolete military producers can be exchanged for support of the retained army',await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__,c=rebuildReset();c.terrain.fill({type:'forest'});
@@ -135,7 +135,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    return market.gain.stone>plain.gain.stone&&market.gain.food>plain.gain.food;
   }));
   check('Occupied garrison capacity and the last required economic source are protected',await p.evaluate(()=>{
-   const R=__ROADLORDS_RUNTIME__,c=campBoard('enemy','warehouse');rebuildHistory(c);
+   const R=__ROADLORDS_RUNTIME__,c=campBoard('enemy','warehouse');rebuildHistory(c);const price=R.placementPrice(c,'orc_arena',0,0,0);c.resources=Object.fromEntries(R.RES.map(r=>[r,(price[r]||0)+100]));
    c.garrison=Array.from({length:c.garrisonCap},()=>R.makeEntry(c,'orc_warrior'));
    // Removing a reserve-providing hut must not shrink below the actual entries.
    const before=R.aiPreview(c,()=>{},R.aiRedevelopmentMeasure),after={...before,mainCap:before.mainCap-1};
@@ -186,7 +186,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   }));
   check('A new match has no inherited surplus, construction cooldown or replacement history',await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__;let c=campBoard();rebuildHistory(c);const p=R.aiFindRedevelopment(c,{type:'orc_arena'});if(!p||!R.aiExecuteRedevelopment(c,p))return false;
-   c=campBoard();return R.aiObserveRedevelopment(c,R.aiPreview(c,()=>{})).surplus.wood===0&&!!R.aiFindRedevelopment(c,{type:'orc_arena'});
+   c=campBoard();const fresh=R.aiObserveRedevelopment(c,R.aiPreview(c,()=>{}));return fresh.surplus.wood===0&&fresh.recent.size===0&&fresh.removed.size===0&&(c._aiRedevelopAfter||0)<=R.state.time;
   }));
   check('Search obeys its projection budget even when many placements exist',await p.evaluate(()=>{
    const R=__ROADLORDS_RUNTIME__,c=campBoard();rebuildHistory(c);const project=R.aiProjectRedevelopment;let calls=0;

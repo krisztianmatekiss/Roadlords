@@ -31,7 +31,7 @@ export function installUndeadFactionPatch(R){
   };
   const move=R.effectiveMoveSpeed;
   R.effectiveMoveSpeed=(u,c)=>{
-    const fighting=u.roadPending||[u.roadAim,u.roadSeek].some(t=>t?.alive&&R.roadDistance(u,t)<=u.range);
+    const fighting=u.roadPending||u.roadAttack?.end>R.ROAD.clock||!!u.undReviewCast;
     return move(u,c)*(u.key==='und_vampire'&&R.hasLeg(c,'vampire_leg_hunt_march')&&!fighting?2:1);
   };
   const controls=R.redesignBuildingControls;

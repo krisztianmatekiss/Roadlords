@@ -70,7 +70,7 @@ export function register(runtime) {
     };
   };
   runtime.healUnit = function healUnit(u, amount) {
-    u.hp = Math.min(u.maxHp, u.hp + amount);
+    u.hp = Math.min(u.maxHp, u.hp + amount * (runtime.unitHealingMultiplier?.(u)||1));
   };
   runtime.giveTempShield = function giveTempShield(u, amount, dur = 5) {
     u.tempShield += amount;
@@ -306,6 +306,7 @@ export function register(runtime) {
         const opps = u.side === 'player' ? enemies : players,
           allies = u.side === 'player' ? players : enemies;
         runtime.updateHumanSpells?.(u, opps, dt);
+        if (runtime.undUnitAction?.(u,opps,dt)) continue;
         if (runtime.orcUnitAction?.(u,opps,dt)) continue;
         if (u.stunTime > 0) continue;
         runtime.checkSpearBrace(u, opps);

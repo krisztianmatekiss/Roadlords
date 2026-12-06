@@ -39,7 +39,7 @@ export const UPGRADE_EDITIONS = Object.freeze({
   ghost_common_hp: C, ghost_common_damage: C,
   necromancer_common_hp: C, necromancer_common_damage: C,
   vampire_common_hp: C, vampire_common_damage: C,
-  lich_common_hp: C, lich_common_damage: C,
+  lich_common_hp: C, lich_common_damage: C, lich_common_healing:C,
   skeleton_common_ranged_res: steps(.8), zombie_common_poison: WHOLE,
   ghost_common_dodge: steps(.8), necro_common_summon_stats: C,
   vampire_common_lifesteal: R, lich_common_respawn: {common:2/3,uncommon:1,rare:4/3},

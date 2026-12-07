@@ -1,0 +1,67 @@
+# V4.99.0 – Hét épülethely · emberi teszt
+
+Belépés: **Főmenü → Tesztek → Hét épülethely · Emberi teszt**. Közvetlenül: `?mode=seven`.
+
+Külön kipróbálható emberi prototípus. A régi gyors játék, kampány és AI–AI teszt nem vált át erre a gazdaságra. A termelők és egységek jelenlegi grafikáit használja; a végleges új képi stílus még nincs beépítve.
+
+## Használat
+
+- A gyakorló meccsben egy egyszerű, ehhez a módhoz írt emberi bot az ellenfél. Ez még nem a végleges hét helyes stratégiai AI.
+- Ember–ember játékhoz az egyik fél szobát hoz létre, a másik a kóddal vagy meghívólinkkel csatlakozik. A két mód szobái különállók.
+- Bal alul a Főépület és hét külön épülethely. Üres helyre kattintva elhelyezhető az egyik megszerzett épületpéldány, az építési ár kifizetésével.
+- Az épület alatti nyíl megveszi a következő szintet; az ár mindig látszik. A kép megnyitja a részleteket, pecsétválasztást és bontást.
+- Húzással helycsere; két azonos épületnél választható összevonás is. A bontás a ténylegesen befizetett erőforrások 65%-át adja vissza.
+- Egy épület egy pecsétet használ. Cserénél vagy bontásnál a pecsét visszakerül a készletbe. Összevonásnál a célépület pecsétje marad, az ütköző másik visszakerül.
+- A Főépület külön fejleszti a fa-, kő- és élelemtermelést, a tárolást, a sereget, a helyőrséget és a főváros életerejét.
+- A három kapugomb a Főépület mellett van; kezdőállapot Automata. A felső vonal a valós harci állapotot mutatja és pályamozgatásra is használható.
+
+## Kínálat és fejlődés
+
+Induláskor egy L1 Kaszárnya és három épületválasztás. Utána négy vegyes lapból választasz: épületpéldány, egységfejlesztés, legendás vagy pecsét. A legendásokhoz nem kell L4 épület; a megfelelő termelő megléte továbbra is feltétel. Egy lakat tart meg egy lapot a következő kínálatokra, az újrasorsolás sem cseréli. Kezdéskor három újrasorsolás jár.
+
+A szintek ára szintenként **1,32-szeresére** nő, egész nyersanyagokra kerekítve. A termelők képzési gyorsasága szintenként az alap 10%-ával nő. Nem az egész épülettípus lép szintet: minden példány önálló.
+
+Összevonáskor a fejlesztési értékek összeadódnak, ebből számolódik az elért szint; a maradék érték megmarad későbbi összevonásra. A próba kedvezményes és ingyenes szinteknél is a szint teljes értékét őrzi meg, hogy ezek ne vesszenek el. Ez ideiglenes balanszkonvenció; a bontási visszatérítés továbbra is a tényleges befizetésből számolódik. Két fejlesztetlen L1 épület összevonása nem ajándékoz L2-t.
+
+Alapesetben 35 másodperc a következő kínálat, később fokozatosan lassul. A legendás megjelenés alapja kínálatonként 5%, 20-as szárazsággaranciával; a kezdőválasztások nem számítanak. A Bordélyház a relatív esélyt növeli, 35%-os végső plafonnal. A normál erősségek sorsolása 70/25/5%, a meglévő 1×/1,5×/2× hatásokkal. Ezek prototípusértékek.
+
+## Emberi épületek
+
+A hét termelő megmarad: Kaszárnya, Lándzsás őrség, Íjásztelep, Istálló, Templom, Ostromműhely, Mágustorony. Az utóbbi legendás épület. Több azonos, legendás épület is használható.
+
+| Épület | L1 hatás | További szint |
+| --- | --- | --- |
+| Favágó / Kővágó / Farm | +1 megfelelő nyersanyag/mp | +0,1/mp |
+| Raktár | +150 minden tárolóhoz | +30 |
+| Lakóház / Őrház | +10 sereg- / helyőrségi hely | +3 |
+| Páncélkovács | Szomszédos termelőknek 30% HP-nyi kezdőpajzs | +3 százalékpont |
+| Kocsma | Szomszédos termelőknek +30% sebzés, +10% támadásköz | +3/+1 százalékpont |
+| Városháza | Szomszédos támogatók hatása +100% | +10 százalékpont |
+| Bordélyház | +100% relatív legendásesély | +5 százalékpont |
+| Mesterek Céhe | 180 mp-enként egy másik épület ingyen fejlődik | Gyorsuló időzítés |
+| Könyvtár | 60 mp-enként +1 újrasorsolás | Gyorsuló időzítés |
+| Gyakorlótér | 40 mp-enként egy szomszédos termelő egysége | Gyorsuló időzítés |
+| Kancellária | 10% esély két lap elvitelére | +1 százalékpont, max. 80% |
+| Céhház | +50% nyersanyagtermelés | +5 százalékpont |
+| Kereskedőház | 10 000 megtermelt nyersanyag után egy választás | Csökkenő küszöb |
+| Építőműhely | Szomszédos épületek szintezése 20%-kal olcsóbb | Erősödő kedvezmény |
+
+A Kocsma lassítása támadásközként van megadva: korlátlan szintezés mellett is javul az egység DPS-e. A Városházák egymást nem erősítik; a többi épületre adott bónuszaik összeadódnak. Két azonos szomszéd mellett a Gyakorlótér ideje feleződik. A másolat ingyenes, a forrástermelő pecsétjét és támogatását örökli. A Könyvtár itt újrasorsolást termel; a Lock egy megtartható lap, külön töltet nélkül.
+
+## Pecsétek
+
+A termelők jelenlegi két L4-specializációja külön-külön választható épületpecsét. A támogatók régi L4-ágai nem kerülnek át. Az egységfejlesztések továbbra is az egész egységtípusra hatnak.
+
+Általános pecsétek:
+
+- **Gyorsított képzés:** fele képzési idő.
+- **Elitképzés:** elit egységek, dupla képzési idő.
+- **Tömeges képzés:** +2 egység ciklusonként, legendás termelőnél +1; a többletegységek is teljes árat fizetnek.
+- **Kiterjesztett hatás:** a szomszédsági támogatás minden megfelelő épületre hat.
+- **Kettős hatás:** a megfelelő támogató hatása megduplázódik.
+
+## Ellenőrzés
+
+Böngészős teszt: valódi gombos választás, elhelyezés, fejlesztés, húzás; hét hely, szomszédság, pecsétek, összevonás, gazdaság, Lock, garancia, háromszáz másodperc harc és mindkét ág pecsétjeivel vegyes csata. Külön ellenőrzés 1280×720 és 1600×1000 méreten. A normál emberi harc, multiplayer, AI-néző mód, kampány, ritkaságok és terep regressziós ellenőrzései is futnak.
+
+Két böngésző ellenőrzi a host által számolt állapot átvitelét, a vendég saját épületfejlesztését, az egységpecséteket, az ismételt/elavult üzenetek elutasítását. Ez a tényleges állapotkódolást és parancsprotokollt vizsgálja, szimulált szállítással; a nyilvános PeerJS-kapcsolat két külön hálózatról külön kipróbálást igényel. A tesztprotokoll verziója 1; a régi multiplayer szabályverziója marad 46.

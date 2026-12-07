@@ -15,7 +15,7 @@ export function installTestMenu(R) {
   panel.addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}
     if(e.key==='Tab'){
-      const buttons=[...panel.querySelectorAll('button')],first=buttons[0],last=buttons.at(-1);
+      const buttons=[...panel.querySelectorAll('button,a[href],select')],first=buttons[0],last=buttons.at(-1);
       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
     }
@@ -33,5 +33,7 @@ export function installTestMenu(R) {
     finally{button.disabled=false;button.removeAttribute('aria-busy');button.textContent=label;selectors.forEach(s=>s.disabled=false);}
   };
   list.append(spectator);
+  const seven=document.createElement('a');seven.id='roadSevenModeMenu';seven.className='menuButton';seven.textContent='HÉT ÉPÜLETHELY · EMBERI TESZT';
+  const sevenUrl=new URL(location.href);sevenUrl.searchParams.set('mode','seven');sevenUrl.searchParams.delete('layout');seven.href=sevenUrl.href;list.append(seven);
   main.appendChild(opener);lobby.appendChild(panel);
 }

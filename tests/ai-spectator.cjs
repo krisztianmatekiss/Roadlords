@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await p.goto(process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/');await p.waitForFunction(()=>window.__ROADLORDS_RUNTIME__?.startSpectator);
   await p.locator('.menuBrand').click();await p.waitForTimeout(900);await p.locator('#roadTestsMenu').click();
   check('Both spectator faction selectors offer all three factions independently',await p.evaluate(()=>['spectatorLeftRace','spectatorRightRace'].every(id=>[...document.getElementById(id).options].map(o=>o.value).join(',')==='human,orc,undead')));
-  check('Only full AI vs AI remains in the Tests menu',await p.locator('.roadTestsList button').count()===1&&await p.locator('#roadAiVsAiMenu').isVisible());
+  check('The Tests menu offers the live AI match and the separate Human seven-slot prototype',await p.locator('.roadTestsList button').count()===1&&await p.locator('#roadAiVsAiMenu').isVisible()&&await p.locator('#roadSevenModeMenu').getAttribute('href').then(h=>new URL(h).searchParams.get('mode')==='seven'));
   await p.selectOption('#spectatorLeftRace','undead');await p.selectOption('#spectatorRightRace','orc');
   await p.route('**/art/battle/orc-warrior-heroes-parts.png',r=>r.abort(),{times:1});
   await p.evaluate(async()=>{await document.getElementById('roadAiVsAiMenu').onclick();});

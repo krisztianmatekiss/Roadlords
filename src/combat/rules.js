@@ -273,6 +273,7 @@ export function register(runtime) {
     const players = alive.filter(u => u.side === 'player'),
       enemies = alive.filter(u => u.side === 'enemy');
     const previousSearch = runtime.battleSearch;
+    const previousSevenActor = runtime.sevenBattleActor;
     runtime.battleSearch = runtime.beginBattleSearch(players, enemies);
     try {
       const blockers = {
@@ -285,6 +286,7 @@ export function register(runtime) {
       };
       const structureSlots = runtime.structureAttackSlots(alive, structures);
       for (const u of alive) {
+        if (runtime.sevenMode?.started) runtime.sevenBattleActor = u;
         const c = runtime.cityForSide(u.side);
         runtime.updateUnitStatuses(u, dt);
         if (!u.alive) continue;
@@ -353,6 +355,7 @@ export function register(runtime) {
       runtime.updateTowers(dt);
     } finally {
       runtime.battleSearch = previousSearch;
+      runtime.sevenBattleActor = previousSevenActor;
     }
   };
   runtime.phalanxBetween = function phalanxBetween(u, targetLane) {

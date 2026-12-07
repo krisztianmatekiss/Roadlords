@@ -22,13 +22,18 @@ export function installChronicleTerrain(R,view,syncCities){
   const load=R.loadProductionBattleArt;R.loadProductionBattleArt=async(races=[R.P.race,R.E.race])=>(await Promise.all([load(races),R.loadChronicleArt(races)])).every(Boolean);
   view.tile=race=>{
     const entry=assets.get(race);if(!entry?.ready)return null;
-    const height=Math.min(900,R.ROAD.h),ratio=height/R.ROAD.h,bounds=view.roadBounds(),key=`${race}:${height}:${Math.round(bounds.height*ratio)}`;
+    const height=Math.min(900,R.ROAD.h),ratio=height/R.ROAD.h,bounds=view.roadBounds(),key=`${race}:${height}:${Math.round(bounds.height*ratio)}:${R.sevenMode?.started?1:0}`;
     if(tiles.has(key))return tiles.get(key);
     const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=height;const g=canvas.getContext('2d');
     const rows=[['background',0,bounds.top*ratio],['road',bounds.top*ratio,bounds.height*ratio],['foreground',bounds.bottom*ratio,height-bounds.bottom*ratio]];
     for(const [name,y,h]of rows){
       if(h<=0)continue;g.save();g.beginPath();g.rect(0,y,1024,h);g.clip();
-      if(name==='foreground'){
+      if(R.sevenMode?.started&&name!=='road'){
+        // The prototype has a narrow road and needs quiet terrain on both sides.
+        const grass=g.createLinearGradient(0,y,0,y+h);grass.addColorStop(0,'#697c46');grass.addColorStop(1,'#899356');g.fillStyle=grass;g.fillRect(0,y,1024,h);
+        let seed=name==='background'?311:719;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+        for(let i=0;i<800;i++){const x=random()*1024,dy=y+random()*h;g.fillStyle=i%2?'#354e2e25':'#ced18a26';g.beginPath();g.ellipse(x,dy,1+random()*5,.5+random()*1.7,0,0,Math.PI*2);g.fill();}
+      }else if(name==='foreground'){
         // The event line owns the bottom edge: no rocks, roots, bones or shrubs.
         g.fillStyle=CHRONICLE_THEMES[race].ground;g.fillRect(0,y,1024,h);
       }else{
@@ -53,7 +58,7 @@ export function installChronicleTerrain(R,view,syncCities){
   view.drawGround=()=>{
     const target=R.ctx;target.globalAlpha=1;target.globalCompositeOperation='source-over';target.filter='none';const z=R.ROAD.zoom||1,boundary=R.territoryBoundary(),mid=R.pointAt(boundary).x;view.boundary=boundary;view.segments=[];
     if(!document.body.classList.contains('roadlords-menu-open')&&[R.P.race,R.E.race].some(r=>!assets.get(r)?.ready))R.loadChronicleArt();
-    const key=[R.ROAD.w,R.ROAD.h,R.ROAD.camera,z,boundary,R.P.race,R.E.race,...[R.P,R.E].map(c=>!!assets.get(c.race)?.ready)].join(':');
+    const key=[R.ROAD.w,R.ROAD.h,R.ROAD.city,R.ROAD.camera,z,boundary,R.P.race,R.E.race,...[R.P,R.E].map(c=>!!assets.get(c.race)?.ready)].join(':');
     const changed=key!==backgroundKey;
     if(changed){background.width=R.ROAD.w;background.height=R.ROAD.h;backgroundKey=key;view.groundCache.painted++;}else view.groundCache.reused++;
     const g=background.getContext('2d');

@@ -75,7 +75,7 @@ export function createBattleLine(R,canvas,active){
       for(let i=row.length-2;i>=0;i--)row[i].x=Math.min(row[i].x,row[i+1].x-row[i+1].r-row[i].r-7);
       for(const {group,x:targetX,r}of row){
         const old=motion.get(group.id),position=old?old+(targetX-old)*.4:targetX;motion.set(group.id,position);live.add(group.id);
-        const py=side==='player'?r+5:height-r-5,color=side==='player'?own:enemy;
+        const py=R.sevenMode?.started?y:side==='player'?r+5:height-r-5,color=side==='player'?own:enemy;
         g.strokeStyle=color;g.lineWidth=1;g.beginPath();g.moveTo(x(group.lane),y);g.lineTo(position,py);g.stroke();bubble(group,position,py,r,color);line.placements.push({side,x:position,y:py,r,count:group.count,types:group.types});
       }
     }

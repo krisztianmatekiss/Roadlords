@@ -1,4 +1,14 @@
-# Roadlords · V4.98.0
+# Roadlords · V4.99.0
+
+## V4.99.0 – Hét épülethelyes emberi tesztmód
+
+- **Tesztek → Hét épülethely · Emberi teszt**: külön kipróbálható mód, gyakorló ellenféllel és ember–ember szobákkal.
+- Külön Főépület, hét átrendezhető épülethely, nyersanyagból vásárolt szintek és befektetési érték szerinti összevonás.
+- Szomszédsági támogatók, termelőnkénti pecsétek, közös kártyakínálat és egy megtartható lap.
+- Bal alsó fővárospanel és kapugombok; felső csataáttekintő; a meglévő emberi harc és grafikák.
+- A gyors játék és a kampány továbbra is a korábbi szabályokkal fut.
+
+[Részletek és ideiglenes balanszértékek](docs/seven-slot-human-test-4.99.md). A normál multiplayer szabályverziója **46**; a teszt külön protokollt használ.
 
 ## V4.98.0 – Élőhalott egységek és képzési balance
 

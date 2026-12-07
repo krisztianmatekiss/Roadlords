@@ -17,7 +17,7 @@ export function fitCardText(card) {
     set(lo);
   };
   fit(card.querySelector('.rlCodexTitle,h3,.cardname'), '--card-title-size', width * .045, width * .072);
-  const thumbnail = !!card.closest('#buildList,#rlCodexPanel');
+  const thumbnail = !!card.closest('#buildList,#rlCodexPanel,#sevenSlots');
   fit(card.querySelector('.choiceBody,.rlCodexContent,.cardinfo'), '--card-copy-size', thumbnail ? width * .032 : Math.max(10, width * .032), width * .066);
 }
 

@@ -1,4 +1,14 @@
-# Roadlords · V4.99.0
+# Roadlords · V4.99.1
+
+## V4.99.1 – Közös kártyák és azonnali lerakás
+
+- A hét helyes teszt a lexikon jelenlegi kereteit, illusztrációit és kártyaszöveg-megjelenítését használja a választásokban, az épületsávban és a pakliban.
+- Üres kezdősáv, négy kezdő épületválasztás. A pick ingyen adja az épületet; csak a szintezés fizetős.
+- Épületválasztás után rögtön helyet, pecsétnél rögtön célpontot választasz. Nincs külön épület- és pecsétkészlet.
+- Letisztított Főépület-panel; a Takarékos építkezés az épület- és főépület-fejlesztést olcsósítja.
+- Az új rendszerben értelmüket vesztő méret-, szintkorlát- és egyediségfeloldó lapok kimaradnak a teszt kínálatából.
+
+[Részletek](docs/seven-slot-human-test-4.99.md). A teszt saját online protokollja **2**; a normál játéké változatlan.
 
 ## V4.99.0 – Hét épülethelyes emberi tesztmód
 

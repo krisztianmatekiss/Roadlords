@@ -1,4 +1,4 @@
-# V4.99.0 – Hét épülethely · emberi teszt
+# V4.99.1 – Hét épülethely · emberi teszt
 
 Belépés: **Főmenü → Tesztek → Hét épülethely · Emberi teszt**. Közvetlenül: `?mode=seven`.
 
@@ -8,16 +8,18 @@ Külön kipróbálható emberi prototípus. A régi gyors játék, kampány és 
 
 - A gyakorló meccsben egy egyszerű, ehhez a módhoz írt emberi bot az ellenfél. Ez még nem a végleges hét helyes stratégiai AI.
 - Ember–ember játékhoz az egyik fél szobát hoz létre, a másik a kóddal vagy meghívólinkkel csatlakozik. A két mód szobái különállók.
-- Bal alul a Főépület és hét külön épülethely. Üres helyre kattintva elhelyezhető az egyik megszerzett épületpéldány, az építési ár kifizetésével.
-- Az épület alatti nyíl megveszi a következő szintet; az ár mindig látszik. A kép megnyitja a részleteket, pecsétválasztást és bontást.
+- Bal alul a Főépület és hét külön épülethely. Az épületpick ingyen adja az épületet; rögtön kattints egy üres helyre, vagy erősíts meg egy cserét. Nincs külön készlet.
+- Az épület alatti nyíl megveszi a következő szintet; az ár mindig látszik. A teljes lexikonkártya látszik, a kép megnyitja a részleteket és a bontást. A kártya költségmezőjében a következő szint ára szerepel, alatta a nyíl veszi meg. A nagyított előnézet 1,5 másodperces rámutatás után jelenik meg.
 - Húzással helycsere; két azonos épületnél választható összevonás is. A bontás a ténylegesen befizetett erőforrások 65%-át adja vissza.
-- Egy épület egy pecsétet használ. Cserénél vagy bontásnál a pecsét visszakerül a készletbe. Összevonásnál a célépület pecsétje marad, az ütköző másik visszakerül.
+- Egy épület egy pecsétet használ. A kiválasztott pecsétet rögtön helyezd egy kiemelt épületre; addig nem folytatódik a választás vagy a meccs. Nincs pecsétkészlet. Pecsétcserénél a régi elvész, bontáskor az épülettel együtt tűnik el. Összevonásnál a célépület pecsétje marad; ha az üres, átveszi a másikét. Az ilyen veszteségeket a megerősítés jelzi.
 - A Főépület külön fejleszti a fa-, kő- és élelemtermelést, a tárolást, a sereget, a helyőrséget és a főváros életerejét.
 - A három kapugomb a Főépület mellett van; kezdőállapot Automata. A felső vonal a valós harci állapotot mutatja és pályamozgatásra is használható.
 
 ## Kínálat és fejlődés
 
-Induláskor egy L1 Kaszárnya és három épületválasztás. Utána négy vegyes lapból választasz: épületpéldány, egységfejlesztés, legendás vagy pecsét. A legendásokhoz nem kell L4 épület; a megfelelő termelő megléte továbbra is feltétel. Egy lakat tart meg egy lapot a következő kínálatokra, az újrasorsolás sem cseréli. Kezdéskor három újrasorsolás jár.
+Induláskor csak a Főépület áll, mind a hét hely üres. Négy kezdő épületválasztás jár; mindegyik lap után azonnal le kell rakni az épületet. A Favágó, Kővágó, Farm, Raktár, Lakóház és a katonai termelők is részei a kínálatnak. Utána négy vegyes lapból választasz: épületpéldány, egységfejlesztés, legendás vagy pecsét. A legendásokhoz nem kell L4 épület; a megfelelő termelő megléte továbbra is feltétel. Egy lakat tart meg egy lapot a következő kínálatokra, az újrasorsolás sem cseréli. Kezdéskor három újrasorsolás jár.
+
+A Takarékos építkezés az épületek és a Főépület fejlesztési árait csökkenti, legfeljebb 50%-kal. A lerakás minden esetben ingyenes; a bontási visszatérítés kizárólag a fizetős szintekből számolódik.
 
 A szintek ára szintenként **1,32-szeresére** nő, egész nyersanyagokra kerekítve. A termelők képzési gyorsasága szintenként az alap 10%-ával nő. Nem az egész épülettípus lép szintet: minden példány önálló.
 
@@ -64,4 +66,13 @@ A termelők jelenlegi két L4-specializációja külön-külön választható é
 
 Böngészős teszt: valódi gombos választás, elhelyezés, fejlesztés, húzás; hét hely, szomszédság, pecsétek, összevonás, gazdaság, Lock, garancia, háromszáz másodperc harc és mindkét ág pecsétjeivel vegyes csata. Külön ellenőrzés 1280×720 és 1600×1000 méreten. A normál emberi harc, multiplayer, AI-néző mód, kampány, ritkaságok és terep regressziós ellenőrzései is futnak.
 
-Két böngésző ellenőrzi a host által számolt állapot átvitelét, a vendég saját épületfejlesztését, az egységpecséteket, az ismételt/elavult üzenetek elutasítását. Ez a tényleges állapotkódolást és parancsprotokollt vizsgálja, szimulált szállítással; a nyilvános PeerJS-kapcsolat két külön hálózatról külön kipróbálást igényel. A tesztprotokoll verziója 1; a régi multiplayer szabályverziója marad 46.
+Két böngésző ellenőrzi a host által számolt állapot átvitelét, a vendég saját épületfejlesztését, az egységpecséteket, az ismételt/elavult üzenetek elutasítását. Ez a tényleges állapotkódolást és parancsprotokollt vizsgálja, szimulált szállítással; a nyilvános PeerJS-kapcsolat két külön hálózatról külön kipróbálást igényel. A tesztprotokoll verziója 2; a régi multiplayer szabályverziója marad 46.
+
+
+## Kártyák és kompatibilitás
+
+A kártyák fizikai kerete és szövegmezői ugyanabból a `createCodexCards` megjelenítőből jönnek, mint a lexikonban. A jelenlegi jelenetatlaszokat használják; a teszt saját régi képfájlos kártyahelyettesítője megszűnt. Az új épületnevekhez átmenetileg meglévő, jelenlegi jelenet rendelhető. A mód új szabályaihoz tartozó számok továbbra is az adott épületpéldányból származnak.
+
+A tesztben nem kapható Mágikus sokszorosítás (több Mágustorony már alapból engedett), L3-ig szintező vagy méretet változtató lap, a régi rácshoz/kivett támogatókhoz kötött hatás, illetve a Kancelláriával felváltott Kettős választás. A harcban működő egységfejlesztések és általános hadsereghatások maradnak. A Teljes helyőrséghez kötött termelés, a Nagy helyőrség kapacitása és kapusebessége, valamint a Túltermelés számlálása az új gazdasággal is működik. A normál gyors játék és kampány katalógusa ettől nem módosul.
+
+Szent fogadalom mellett a Pap – Sebzés normál fejlesztés sem kerül a kínálatba: a Pap ilyenkor nem támad, a gyógyítása pedig nem ebből a lapból skálázódik. Az életerő- és gyógyításfejlesztései továbbra is elérhetők.

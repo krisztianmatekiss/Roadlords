@@ -16,7 +16,7 @@ export function createCodexCards(R) {
   function face({ id, kind, race, name, category, art, body, meta = '', price = '', footprint = '', mark = '', rarity = null, metaInBody = false }) {
     const src = cardFrameUrl(id, kind, race);
     const unitKey=kind==='unit'?id:kind==='normal'?R.PICK_UNIT_IMAGES[id]:null;
-    const caption=`<span class="cardFooter">${kind==='legendary'?'LEGENDÁS':kind==='normal'?R.upgradeCatalog.rarities[rarity].label:kind==='unit'?'EGYSÉG':mark?'EGYEDI ÉPÜLET':'ÉPÜLET'}</span>`;
+    const caption=`<span class="cardFooter">${kind==='legendary'?'LEGENDÁS':kind==='normal'?R.upgradeCatalog.rarities[rarity].label:kind==='unit'?'EGYSÉG':kind==='seal'?'PECSÉT':mark?'EGYEDI ÉPÜLET':'ÉPÜLET'}</span>`;
     return symbolizeResourceHtml(`<div class="cardFace illustratedCard ${src ? 'hasCardFrame' : ''}" data-race="${race}" data-frame="${category || 'support'}"${rarity ? ` data-upgrade-rarity="${rarity}"` : ''}>${frameImage(src,false,race)}${upgradeScene(R,id,kind,race)}${unitKey?unitTraitIcons(R,unitKey,null,'cardPortraitTraits'):''}${cardTextBackdrop}
       <header class="rlCodexCardHead"><span class="rlCodexIcon">${src ? '' : art}${footprint}</span><div class="rlCodexTitle"><h3>${esc(name)}</h3></div></header>
       ${price}${mark}${metaInBody ? '' : `<div class="rlCodexMeta">${meta}</div>`}<div class="rlCodexContent">${body}${metaInBody ? `<div class="productionMeta">${meta}</div>` : ''}</div>${caption}</div>`,R,race);
@@ -38,13 +38,13 @@ export function createCodexCards(R) {
       ${selected&&bs.length>1?`<p class="deckBuildingBranch"><b>${esc(selected.name)}</b></p>`:''}</article>`;
   }
 
-  function upgrade(item, kind, race, city = null, summary = null) {
+  function upgrade(item, kind, race, city = null, summary = null, {owned = !!city} = {}) {
     if(kind==='normal') item=R.upgradeCatalog.option(item.id,item.rarity || rarities.get(item.id));
     const key = R.PICK_UNIT_IMAGES[item.id], src = R.PICK_IMAGES[item.id];
     const art = key && R.UNITS[key] ? R.unitImageTag(key, 'lexUnitImg') : src ? `<img src="${src}" alt="" loading="lazy">` : esc(item.icon || '✦');
     const reference=city || cityFor(race,'keep',1)[0];
     const preview=summary || R.upgradeCopyPreview(reference,{...item,kind});
-    const changes=preview?.rows.length ? `<div class="upgradeComparison" aria-label="${city ? 'Jelenlegi hatás' : 'Első felvétel változása'}">${preview.rows.map(row=>`<span class="upgradeRow"><span class="upgradeMetric">${esc(upgradeMetricLabel(row.label))}</span><b class="upgradeValues">${city ? `<span class="upgradeCurrent" data-effect-tone="value">${esc(row.before)}</span>` : `<span class="upgradeBefore" data-effect-tone="value">${esc(row.before)}</span> → <span class="upgradeAfter effect-positive" data-effect-tone="positive">${esc(row.after)}</span>`}</b></span>`).join('')}</div>` : '';
+    const changes=preview?.rows.length ? `<div class="upgradeComparison" aria-label="${owned ? 'Jelenlegi hatás' : 'Felvétel változása'}">${preview.rows.map(row=>`<span class="upgradeRow"><span class="upgradeMetric">${esc(upgradeMetricLabel(row.label))}</span><b class="upgradeValues">${owned ? `<span class="upgradeCurrent" data-effect-tone="value">${esc(row.before)}</span>` : `<span class="upgradeBefore" data-effect-tone="value">${esc(row.before)}</span> → <span class="upgradeAfter effect-positive" data-effect-tone="positive">${esc(row.after)}</span>`}</b></span>`).join('')}</div>` : '';
     return `<article class="rlCodexCard ${kind==='legendary' ? 'rlLegendCard' : ''}" data-codex-upgrade="${item.id}" data-card-type="${kind}">${face({id:item.id,kind,race,name:item.name,category:kind==='legendary' ? 'legendary' : 'common',rarity:item.rarity,art,mark:uniqueUpgradeMark(R,item.id,kind),body:`<p>${effectText(summary?.description || preview?.description || item.description)}</p>${changes}`})}${!city && R.upgradeCatalog.requirements.text({...item,kind}) ? `<p class="upgradeRequirement">${esc(R.upgradeCatalog.requirements.text({...item,kind}))}</p>`:''}${kind==='normal'&&!city ? `<nav class="lexRarities" aria-label="Ritkaság">${Object.keys(R.upgradeCatalog.editions(item.id)).map(r=>`<button type="button" data-codex-rarity="${r}" aria-pressed="${r===item.rarity}" style="--rarity-color:${R.upgradeCatalog.rarities[r].color}">${R.upgradeCatalog.rarities[r].label}</button>`).join('')}</nav>`:''}</article>`;
   }
   function unit(key, u, race) {
@@ -56,5 +56,5 @@ export function createCodexCards(R) {
   function selectLevel(article, level, branch=null) {
     levels.set(`${article.dataset.race}:${article.dataset.codexBuilding}`, {level:Number(level),branch});
   }
-  return { building, unit, upgrade, selectLevel, selectRarity: (id,rarity)=>rarities.set(id,rarity) };
+  return { face, building, unit, upgrade, selectLevel, selectRarity: (id,rarity)=>rarities.set(id,rarity) };
 }

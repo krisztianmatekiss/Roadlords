@@ -61,6 +61,6 @@ export function installChronicleWorld(R){
     g.strokeStyle='#29312c';g.lineWidth=2;g.fillStyle=color;g.beginPath();g.moveTo(p.x-8*s,p.y-39*s);g.lineTo(p.x+8*s,p.y-39*s);g.lineTo(p.x+8*s,p.y-26*s);g.lineTo(p.x,p.y-19*s);g.lineTo(p.x-8*s,p.y-26*s);g.closePath();g.fill();g.stroke();
     if(R.state.selectedTowerId===t.id){g.strokeStyle='#ffe8a8';g.lineWidth=3;g.beginPath();g.ellipse(p.x,p.y+8*s,43*s,11*s,0,0,Math.PI*2);g.stroke();}
     const hpY=t.forecourtTower&&(t.lateral||0)>0?p.y+32*s:b.y-8;
-    const pulse=t.sdActive ? .65+.35*Math.sin(R.ROAD.clock*9) : 1;g.font='800 12px Georgia';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#fff1d2';g.strokeText(`${short(t.hp)} HP`,p.x,hpY);g.fillStyle='#292e28';g.fillText(`${short(t.hp)} HP`,p.x,hpY);g.globalAlpha=pulse;g.fillStyle='#34342b';g.fillRect(p.x-30*s,p.y+14*s,60*s,6);g.fillStyle=color;g.fillRect(p.x-30*s,p.y+14*s,60*s*R.clamp(t.hp/t.maxHp,0,1),6);g.restore();R.drawUndeadTowerDecay?.(t);
+    const pulse=t.sdActive ? .65+.35*Math.sin(R.ROAD.clock*9) : 1;g.font=R.sevenMode?.started?'800 18px Georgia':'800 12px Georgia';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#fff1d2';g.strokeText(`${short(t.hp)} HP`,p.x,hpY);g.fillStyle='#292e28';g.fillText(`${short(t.hp)} HP`,p.x,hpY);g.globalAlpha=pulse;g.fillStyle='#34342b';g.fillRect(p.x-30*s,p.y+14*s,60*s,6);g.fillStyle=color;g.fillRect(p.x-30*s,p.y+14*s,60*s*R.clamp(t.hp/t.maxHp,0,1),6);g.restore();R.drawUndeadTowerDecay?.(t);
   };
 }

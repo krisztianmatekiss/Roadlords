@@ -1,5 +1,6 @@
 // Isolated seven-slot prototype. Values are deliberately separate from live balance.
 export const SLOT_COUNT=7;
+export const STARTING_BUILDINGS=Object.freeze(['lumber','stonecutter','farm','warehouse']);
 export const PRICE_GROWTH=1.32;
 const b=(name,icon,wood,stone,extra={})=>({name,icon,cost:{wood,stone,food:0},upgrade:{wood:Math.max(10,Math.round(wood*.3)),stone:Math.max(8,Math.round(stone*.3)),food:0},...extra});
 export const SEVEN_BUILDINGS={
@@ -26,4 +27,4 @@ export function upgradePrice(type,level){const d=type==='keep'?{wood:30,stone:25
 export function levelValue(type,level){const base=coins(upgradePrice(type,1));return base*(PRICE_GROWTH**Math.max(0,level-1)-1)/(PRICE_GROWTH-1);}
 export function mergedLevel(type,credit){const base=coins(upgradePrice(type,1));return Math.max(1,1+Math.floor(Math.log1p(Math.max(0,credit)*(PRICE_GROWTH-1)/base)/Math.log(PRICE_GROWTH)+1e-8));}
 export const levelScale=level=>1+.1*Math.max(0,level-1);
-export const defaultSevenCity=()=>({slots:Array(SLOT_COUNT).fill(null),pending:null,hq:{wood:1,stone:1,food:1,storage:1,army:1,garrison:1},offers:[],offerSerial:0,locked:null,picksDue:0,nextPick:35,timedPicks:0,starters:4,serial:1,produced:0,merchantProgress:0,guildProgress:0,libraryProgress:0,legendaryDrought:0,rerolls:3,picks:0});
+export const defaultSevenCity=()=>({slots:Array(SLOT_COUNT).fill(null),pending:null,hq:{production:1,storage:1,army:1,garrison:1,walls:1},offers:[],offerSerial:0,locked:null,picksDue:0,nextPick:35,timedPicks:0,starters:0,serial:1,produced:0,merchantProgress:0,guildProgress:0,libraryProgress:0,legendaryDrought:0,rerolls:3,picks:0});

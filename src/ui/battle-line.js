@@ -26,7 +26,8 @@ export function createBattleLine(R,canvas,active){
     };img.src=src;return entry;
   }
   function text(label,x,y,size=14,color='#252e30'){
-    g.font=`800 ${size}px Georgia,serif`;g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#fff0c9';g.strokeText(label,x,y);g.fillStyle=color;g.fillText(label,x,y);
+    if(R.sevenMode?.started)y=Math.max(22,y);
+    g.font=`800 ${R.sevenMode?.started?Math.max(20,size):size}px Georgia,serif`;g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#fff0c9';g.strokeText(label,x,y);g.fillStyle=color;g.fillText(label,x,y);
   }
   function bubble(group,x,y,r,color,garrison=false){
     g.save();g.beginPath();g.arc(x,y,r,0,TAU);g.clip();g.fillStyle='#e6d4a5';g.fillRect(x-r,y-r,r*2,r*2);
@@ -51,7 +52,7 @@ export function createBattleLine(R,canvas,active){
   line.draw=(force=false)=>{
     if(!active()||!width||!height)return;
     const now=performance.now();if(!force&&now-last<100)return;last=now;hits=[];g.clearRect(0,0,width,height);g.textAlign='center';g.textBaseline='alphabetic';
-    const pad=Math.min(180,width*.14),w=Math.max(1,width-2*pad),y=Math.round(height*.56),x=lane=>pad+R.clamp(lane/R.PATH_LENGTH,0,1)*w;
+    const pad=Math.min(180,width*.14),w=Math.max(1,width-2*pad),y=Math.round(R.sevenMode?.started?Math.max(58,height*.56):height*.56),x=lane=>pad+R.clamp(lane/R.PATH_LENGTH,0,1)*w;
     const boundary=R.territoryBoundary(),mid=x(boundary),own=R.unitTeamFill({side:'player'}),enemy=R.unitTeamFill({side:'enemy'});
     const section=canvas.closest('#uiTrialOverview');section.style.setProperty('--trial-own-color',own);section.style.setProperty('--trial-enemy-color',enemy);
     g.strokeStyle='#fff1d1';g.lineWidth=7;g.beginPath();g.moveTo(pad,y);g.lineTo(width-pad,y);g.stroke();

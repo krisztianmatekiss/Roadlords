@@ -4,6 +4,7 @@ export function fitCardText(card) {
   if (!width) return;
   const fit = (element, variable, min, max) => {
     if (!element || !element.clientHeight) return;
+    max = Math.max(min,max);
     const set = size => card.style.setProperty(variable, `${size.toFixed(2)}px`);
     const fits = () => element.scrollHeight <= element.clientHeight + 1 && element.scrollWidth <= element.clientWidth + 1;
     set(max);
@@ -16,9 +17,10 @@ export function fitCardText(card) {
     }
     set(lo);
   };
-  fit(card.querySelector('.rlCodexTitle,h3,.cardname'), '--card-title-size', width * .045, width * .072);
+  const seven=!!card.closest('#sevenRoot');
+  fit(card.querySelector('.rlCodexTitle,h3,.cardname'), '--card-title-size', seven?14:width*.045, seven?Math.max(16,width*.072):width*.072);
   const thumbnail = !!card.closest('#buildList,#rlCodexPanel,#sevenSlots');
-  fit(card.querySelector('.choiceBody,.rlCodexContent,.cardinfo'), '--card-copy-size', thumbnail ? width * .032 : Math.max(10, width * .032), width * .066);
+  fit(card.querySelector('.choiceBody,.rlCodexContent,.cardinfo'), '--card-copy-size', seven?16:thumbnail?width*.032:Math.max(10,width*.032), seven?Math.max(18,width*.066):width*.066);
 }
 
 export function initializeCardTextFit() {

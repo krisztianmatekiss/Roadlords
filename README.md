@@ -1,4 +1,14 @@
-# Roadlords · V4.99.1
+# Roadlords · V4.99.2
+
+## V4.99.2 – Olvashatóbb hét helyes teszt
+
+- Fix kezdő Favágó, Kővágó, Farm és Raktár; nincs kezdő Kaszárnya vagy négy nyitó épületválasztás.
+- Nagyobb számok és színes fejlesztőikonok, mellettük állandó költségbuborékok. A Főépület termelése egy közös gombbal fejleszthető.
+- A teljes keretes épületlapokon tömör, nagy hatásmutatók; a részletes leírás rámutatással vagy kattintással érhető el.
+- A választások közvetlenül az épületsáv fölött jelennek meg, háttérelmosás nélkül. Kevesebb üres terepsáv, szélesebb csatatér.
+- Egyértelműbb Gyakorlótér-leírás; a zenei elhalkulás nem állíthat érvénytelen hangerőt.
+
+[Részletek](docs/seven-slot-human-test-4.99.md). A teszt saját online protokollja **3**.
 
 ## V4.99.1 – Közös kártyák és azonnali lerakás
 

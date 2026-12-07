@@ -1,4 +1,4 @@
-# V4.99.1 – Hét épülethely · emberi teszt
+# V4.99.2 – Hét épülethely · emberi teszt
 
 Belépés: **Főmenü → Tesztek → Hét épülethely · Emberi teszt**. Közvetlenül: `?mode=seven`.
 
@@ -9,15 +9,15 @@ Külön kipróbálható emberi prototípus. A régi gyors játék, kampány és 
 - A gyakorló meccsben egy egyszerű, ehhez a módhoz írt emberi bot az ellenfél. Ez még nem a végleges hét helyes stratégiai AI.
 - Ember–ember játékhoz az egyik fél szobát hoz létre, a másik a kóddal vagy meghívólinkkel csatlakozik. A két mód szobái különállók.
 - Bal alul a Főépület és hét külön épülethely. Az épületpick ingyen adja az épületet; rögtön kattints egy üres helyre, vagy erősíts meg egy cserét. Nincs külön készlet.
-- Az épület alatti nyíl megveszi a következő szintet; az ár mindig látszik. A teljes lexikonkártya látszik, a kép megnyitja a részleteket és a bontást. A kártya költségmezőjében a következő szint ára szerepel, alatta a nyíl veszi meg. A nagyított előnézet 1,5 másodperces rámutatás után jelenik meg.
+- Az épület alatti nagy kalapácsikon megveszi a következő szintet; az ár mellette, állandó buborékban látszik. A teljes jelenlegi lexikonkeret és illusztráció megmarad, a szövegmezőben nagy, tömör hatásmutatók látszanak. A részletes kártya 1,5 másodperces rámutatás után jelenik meg; kattintással a részletek, átrendezés és bontás nyílik meg.
 - Húzással helycsere; két azonos épületnél választható összevonás is. A bontás a ténylegesen befizetett erőforrások 65%-át adja vissza.
 - Egy épület egy pecsétet használ. A kiválasztott pecsétet rögtön helyezd egy kiemelt épületre; addig nem folytatódik a választás vagy a meccs. Nincs pecsétkészlet. Pecsétcserénél a régi elvész, bontáskor az épülettel együtt tűnik el. Összevonásnál a célépület pecsétje marad; ha az üres, átveszi a másikét. Az ilyen veszteségeket a megerősítés jelzi.
-- A Főépület külön fejleszti a fa-, kő- és élelemtermelést, a tárolást, a sereget, a helyőrséget és a főváros életerejét.
+- A Főépület öt közvetlen fejlesztőgombja: közös nyersanyagtermelés, tárolás, sereg, helyőrség és fővárosi életerő. A termelésgomb egyszerre növeli a Főépület fa-, kő- és élelemtermelését. L1-en 3/2/3 nyersanyag/mp, szintenként az alap 10%-ával nő. A külön gazdasági épületek saját fejlesztése megmarad.
 - A három kapugomb a Főépület mellett van; kezdőállapot Automata. A felső vonal a valós harci állapotot mutatja és pályamozgatásra is használható.
 
 ## Kínálat és fejlődés
 
-Induláskor csak a Főépület áll, mind a hét hely üres. Négy kezdő épületválasztás jár; mindegyik lap után azonnal le kell rakni az épületet. A Favágó, Kővágó, Farm, Raktár, Lakóház és a katonai termelők is részei a kínálatnak. Utána négy vegyes lapból választasz: épületpéldány, egységfejlesztés, legendás vagy pecsét. A legendásokhoz nem kell L4 épület; a megfelelő termelő megléte továbbra is feltétel. Egy lakat tart meg egy lapot a következő kínálatokra, az újrasorsolás sem cseréli. Kezdéskor három újrasorsolás jár.
+Induláskor a Főépület mellett az első négy helyen Favágó, Kővágó, Farm és Raktár áll L1-en. Ezek ingyenes kezdőépületek, nem számítanak picknek; nincs négy nyitó választás, és nincs kezdő katonai épület. Az első időzített kínálat 35 másodpercnél jön, benne legalább egy nem legendás katonai épülettel. A Favágó, Kővágó, Farm, Raktár, Lakóház és a katonai termelők is részei a kínálatnak. Négy vegyes lapból választasz: épületpéldány, egységfejlesztés, legendás vagy pecsét. A legendásokhoz nem kell L4 épület; a megfelelő termelő megléte továbbra is feltétel. Egy lakat tart meg egy lapot a következő kínálatokra, az újrasorsolás sem cseréli. Kezdéskor három újrasorsolás jár.
 
 A Takarékos építkezés az épületek és a Főépület fejlesztési árait csökkenti, legfeljebb 50%-kal. A lerakás minden esetben ingyenes; a bontási visszatérítés kizárólag a fizetős szintekből számolódik.
 
@@ -25,7 +25,7 @@ A szintek ára szintenként **1,32-szeresére** nő, egész nyersanyagokra kerek
 
 Összevonáskor a fejlesztési értékek összeadódnak, ebből számolódik az elért szint; a maradék érték megmarad későbbi összevonásra. A próba kedvezményes és ingyenes szinteknél is a szint teljes értékét őrzi meg, hogy ezek ne vesszenek el. Ez ideiglenes balanszkonvenció; a bontási visszatérítés továbbra is a tényleges befizetésből számolódik. Két fejlesztetlen L1 épület összevonása nem ajándékoz L2-t.
 
-Alapesetben 35 másodperc a következő kínálat, később fokozatosan lassul. A legendás megjelenés alapja kínálatonként 5%, 20-as szárazsággaranciával; a kezdőválasztások nem számítanak. A Bordélyház a relatív esélyt növeli, 35%-os végső plafonnal. A normál erősségek sorsolása 70/25/5%, a meglévő 1×/1,5×/2× hatásokkal. Ezek prototípusértékek.
+Alapesetben 35 másodperc a következő kínálat, később fokozatosan lassul. A legendás megjelenés alapja kínálatonként 5%, 20-as szárazsággaranciával; a kezdőválasztások nem számítanak. A Bordélyház a relatív esélyt növeli, 35%-os végső plafonnal. A kínálat az épületsáv fölött látszik, a harctér elmosása és elsötétítése nélkül. A normál erősségek sorsolása 70/25/5%, a meglévő 1×/1,5×/2× hatásokkal. Ezek prototípusértékek.
 
 ## Emberi épületek
 
@@ -42,7 +42,7 @@ A hét termelő megmarad: Kaszárnya, Lándzsás őrség, Íjásztelep, Istáll�
 | Bordélyház | +100% relatív legendásesély | +5 százalékpont |
 | Mesterek Céhe | 180 mp-enként egy másik épület ingyen fejlődik | Gyorsuló időzítés |
 | Könyvtár | 60 mp-enként +1 újrasorsolás | Gyorsuló időzítés |
-| Gyakorlótér | 40 mp-enként egy szomszédos termelő egysége | Gyorsuló időzítés |
+| Gyakorlótér | 40 mp-enként 1 ingyenes egység egy katonai szomszédjából | Gyorsuló időzítés |
 | Kancellária | 10% esély két lap elvitelére | +1 százalékpont, max. 80% |
 | Céhház | +50% nyersanyagtermelés | +5 százalékpont |
 | Kereskedőház | 10 000 megtermelt nyersanyag után egy választás | Csökkenő küszöb |
@@ -64,9 +64,9 @@ A termelők jelenlegi két L4-specializációja külön-külön választható é
 
 ## Ellenőrzés
 
-Böngészős teszt: valódi gombos választás, elhelyezés, fejlesztés, húzás; hét hely, szomszédság, pecsétek, összevonás, gazdaság, Lock, garancia, háromszáz másodperc harc és mindkét ág pecsétjeivel vegyes csata. Külön ellenőrzés 1280×720 és 1600×1000 méreten. A normál emberi harc, multiplayer, AI-néző mód, kampány, ritkaságok és terep regressziós ellenőrzései is futnak.
+Böngészős teszt: valódi gombos választás, elhelyezés, fejlesztés, húzás; hét hely, szomszédság, pecsétek, összevonás, gazdaság, Lock, garancia, háromszáz másodperc harc és mindkét ág pecsétjeivel vegyes csata. Külön képi ellenőrzés 800×900, 1280×720, 1600×1000 és 2840×2180 méreten. Kis szélességen a kártyasor oldalra görgethető, a számok és gombok nem zsugorodnak olvashatatlan méretre. A csatatér magasságának 86%-a járható útként rajzolódik ki. A normál emberi harc, multiplayer, AI-néző mód, kampány, ritkaságok és terep regressziós ellenőrzései is futnak.
 
-Két böngésző ellenőrzi a host által számolt állapot átvitelét, a vendég saját épületfejlesztését, az egységpecséteket, az ismételt/elavult üzenetek elutasítását. Ez a tényleges állapotkódolást és parancsprotokollt vizsgálja, szimulált szállítással; a nyilvános PeerJS-kapcsolat két külön hálózatról külön kipróbálást igényel. A tesztprotokoll verziója 2; a régi multiplayer szabályverziója marad 46.
+Két böngésző ellenőrzi a host által számolt állapot átvitelét, a vendég saját épületfejlesztését és az összevont termelésfejlesztést, az egységpecséteket, az ismételt/elavult üzenetek elutasítását. Ez a tényleges állapotkódolást és parancsprotokollt vizsgálja, szimulált szállítással; a nyilvános PeerJS-kapcsolat két külön hálózatról külön kipróbálást igényel. A tesztprotokoll verziója 3; a régi multiplayer szabályverziója marad 46.
 
 
 ## Kártyák és kompatibilitás

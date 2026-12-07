@@ -158,7 +158,7 @@ export function installGameMusic() {
     const step = now => {
       if (token !== gameMusic.fadeToken) return;
       const t = Math.min(1, (now - t0) / Math.max(1, duration));
-      gameAudio.volume = start + (end - start) * t;
+      gameAudio.volume = clamp01(start + (end - start) * t);
       if (t < 1) requestAnimationFrame(step);else onDone?.();
     };
     requestAnimationFrame(step);

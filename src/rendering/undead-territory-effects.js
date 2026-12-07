@@ -22,7 +22,7 @@ export function installUndeadTerritoryEffects(R) {
     unit(u,dead);
     const age=R.state.time-(u.undRangedGrowthAt??-100);
     if(dead || !u.alive || age<0 || age>=.35)return;
-    const p=R.pointAt(u.lane,u.offset||0),s=R.ROAD.h/600*R.ROAD.zoom,g=R.ctx;
+    const p=R.pointAt(u.lane,u.offset||0),s=R.figureDrawScale(),g=R.ctx;
     g.save();g.strokeStyle=`rgba(126,245,174,${1-age/.35})`;g.lineWidth=2;
     g.beginPath();g.ellipse(p.x,p.y-17*s,(14+age*10)*s,(23+age*10)*s,0,0,Math.PI*2);g.stroke();g.restore();
   };

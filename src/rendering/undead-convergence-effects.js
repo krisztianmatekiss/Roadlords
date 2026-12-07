@@ -4,7 +4,7 @@ export function installConvergenceEffects(R){
     drawUnit(u,dead);if(dead||!u.alive)return;
     const protectedNow=R.undNightProtected(u);
     if(!protectedNow&&!u.undHypnosis&&!u.undReviewCast)return;
-    const p=R.pointAt(u.lane,u.offset||0),s=R.ROAD.h/600*R.ROAD.zoom,g=R.ctx;
+    const p=R.pointAt(u.lane,u.offset||0),s=R.figureDrawScale(),g=R.ctx;
     if(p.x < -80 || p.x > R.ROAD.w+80)return;
     g.save();
     if(u.undHypnosis){

@@ -283,6 +283,7 @@ function sprite(R, u, pose) {
 }
 
 export function installBattleFigures(R) {
+  R.figureDrawScale=()=>R.ROAD.h/600*(R.ROAD.zoom||1)*(R.sevenMode?.started?1.3:1);
   installSkeletonArt(R);
   installUndeadArt(R);
   installOrcWarriorArt(R);
@@ -303,7 +304,7 @@ export function installBattleFigures(R) {
     const image=sprite(R,u,pose);
     if(!image)return;
     const detail=!R.ROAD.lowDetail;
-    const g=R.ctx,scale=R.ROAD.h/600*zoom,style=FIGURES[u.key],r=style.mount||style.machine?18:style.size>1?15:10;
+    const g=R.ctx,scale=R.figureDrawScale(),style=FIGURES[u.key],r=style.mount||style.machine?18:style.size>1?15:10;
     g.save();g.translate(p.x,p.y);g.scale(scale,scale);g.globalAlpha=dead?clamp(1-Math.max(0,age-1.2)/1.3)*.75:1;
     if(!dead&&detail){g.strokeStyle=R.unitTeamFill(u);g.globalAlpha=.5;g.lineWidth=1;g.beginPath();g.ellipse(0,2,r,3.5,0,0,TAU);g.stroke();g.globalAlpha=1;}
     g.save();g.scale(figureFacing(u,pose),1);
@@ -330,10 +331,10 @@ export function installBattleFigures(R) {
       if(drawUndeadShot(R,u,a,t)||drawCatapultShot(R,u,a,t)||drawArcherShot(R,u,a,t)||drawCasterShot(R,u,a,t)||drawGoblinShot(R,u,a,t)||drawShamanShot(R,u,a,t)||drawWargShot(R,u,a,t))continue;
       const tower=a.key==='tower_arrow'&&R.towers.find(t=>`tower:${t.id}`===u.id);
       const from=tower&&R.structureVisualPoint?R.structureVisualPoint(tower):R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),rock=a.key==='catapult'||a.key==='orc_goblin',magic=R.UNITS[a.key]?.damageType==='magic';
-      const x=mix(from.x,to.x,t),y=mix(from.y,to.y,t)-mix(a.originHeight||19,19,t)*(R.ROAD.h/600)*(R.ROAD.zoom||1)-(rock?Math.sin(t*Math.PI)*(a.key==='catapult'?65:18):0);
+      const x=mix(from.x,to.x,t),y=mix(from.y,to.y,t)-mix(a.originHeight||19,19,t)*R.figureDrawScale()-(rock?Math.sin(t*Math.PI)*(a.key==='catapult'?65:18):0);
       if(x< -25||x>R.ROAD.w+25)continue;
       g.save();g.translate(x,y);g.rotate(Math.atan2(to.y-from.y,to.x-from.x));
-      if(drawMagicShot(g,a.effect||shotKind(R,u),R.ROAD.h/600*(R.ROAD.zoom||1),R.ROAD.clock)){}
+      if(drawMagicShot(g,a.effect||shotKind(R,u),R.figureDrawScale(),R.ROAD.clock)){}
       else if(magic){g.globalAlpha=.25;ellipse(g,-5,0,12,5,R.unitTeamFill(u));g.globalAlpha=1;ellipse(g,0,0,4,4,'#d9e7a6');ellipse(g,1,-1,2,2,'#fff5d5');}
       else if(rock){ellipse(g,0,0,a.key==='catapult'?4:2.5,a.key==='catapult'?3.7:2,'#b2b7a1');}
       else{line(g,-10,0,4,0,'#cebd8c',1.3);poly(g,[[3,-1.8],[8,0],[3,1.8]],'#e1e4cc',null);}

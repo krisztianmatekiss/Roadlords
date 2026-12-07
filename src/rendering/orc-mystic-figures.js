@@ -127,13 +127,13 @@ export function drawOrcMystic(g,R,color,p,elite,pose,key) {
 }
 
 export function shamanProjectilePoint(R,a,t) {
-  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),s=R.ROAD.h/600*R.ROAD.zoom,face=a.shamanFace||(a.to>=a.lane?1:-1),start=R.shamanLaunchPoint();
+  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),s=R.figureDrawScale(),face=a.shamanFace||(a.to>=a.lane?1:-1),start=R.shamanLaunchPoint();
   const x0=from.x+start[0]*s*face,y0=from.y+start[1]*s,x1=to.x,y1=to.y-13*s;
   return {x:mix(x0,x1,t),y:mix(y0,y1,t),angle:Math.atan2(y1-y0,x1-x0),scale:s};
 }
 export function drawShamanShot(R,u,a,t) {
   if(u.key!=='orc_shaman'||!paintedOrcMystic(R,u))return false;
-  if(a.orcLightning){const p=R.pointAt(a.lane,a.offset),q=R.pointAt(a.to,a.toOffset),g=R.ctx,s=R.ROAD.h/600*R.ROAD.zoom;g.save();g.strokeStyle='#c8e8ff';g.lineWidth=2*s;g.beginPath();g.moveTo(p.x,p.y-30*s);for(let i=1;i<=6;i++){const k=i/6;g.lineTo(mix(p.x,q.x,k)+(i===6?0:Math.sin(i*9+R.ROAD.clock*40)*4*s),mix(p.y,q.y,k)-20*s);}g.stroke();g.restore();return true;}
+  if(a.orcLightning){const p=R.pointAt(a.lane,a.offset),q=R.pointAt(a.to,a.toOffset),g=R.ctx,s=R.figureDrawScale();g.save();g.strokeStyle='#c8e8ff';g.lineWidth=2*s;g.beginPath();g.moveTo(p.x,p.y-30*s);for(let i=1;i<=6;i++){const k=i/6;g.lineTo(mix(p.x,q.x,k)+(i===6?0:Math.sin(i*9+R.ROAD.clock*40)*4*s),mix(p.y,q.y,k)-20*s);}g.stroke();g.restore();return true;}
   a.shamanFace??=a.to>=a.lane?1:-1;
   const p=shamanProjectilePoint(R,a,t);if(p.x< -40||p.x>R.ROAD.w+40)return true;
   const g=R.ctx;g.save();g.translate(p.x,p.y);g.rotate(p.angle);drawMagicShot(g,'curse',p.scale,R.ROAD.clock);g.restore();return true;

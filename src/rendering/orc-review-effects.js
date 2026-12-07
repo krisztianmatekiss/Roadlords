@@ -23,7 +23,7 @@ export function installOrcReviewEffects(R){
  R.roadDrawUnit=(u,dead=false)=>{
   if(dead&&u.undCorpseClaim?.kind==='consumed')return;
   if(!u.orcHeldBy&&!u.orcFlight&&!u.orcLeap)return draw(u,dead);
-  const g=R.ctx,p=R.pointAt(u.lane,u.offset||0),scale=R.ROAD.h/600*R.ROAD.zoom;let x=p.x,y=p.y,zoom=1,angle=0;
+  const g=R.ctx,p=R.pointAt(u.lane,u.offset||0),scale=R.figureDrawScale();let x=p.x,y=p.y,zoom=1,angle=0;
   if(u.orcHeldBy){
    const holder=R.state.units.find(v=>v.id===u.orcHeldBy&&v.alive);if(!holder)return;
    const h=R.pointAt(holder.lane,holder.offset||0),pose=R.battleFigurePose(holder,R.ROAD.clock),hand=trollCarryPoint(pose),face=holder.roadFace||1;
@@ -34,7 +34,7 @@ export function installOrcReviewEffects(R){
  };
  const drawFx=R.roadDrawEffects;
  R.roadDrawEffects=()=>{
-  drawFx?.();const g=R.ctx,now=R.ROAD.clock,scale=R.ROAD.h/600*R.ROAD.zoom;let n=0;
+  drawFx?.();const g=R.ctx,now=R.ROAD.clock,scale=R.figureDrawScale();let n=0;
   for(const e of events){
    const age=now-e.start;if(age<0||age>.6)continue;events[n++]=e;
    const a=R.pointAt(e.from,e.offset),b=R.pointAt(e.to,e.toOffset);if(Math.max(a.x,b.x)<-80||Math.min(a.x,b.x)>R.ROAD.w+80)continue;

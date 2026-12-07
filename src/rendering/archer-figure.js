@@ -100,7 +100,7 @@ export function drawArcherEquipment(g,R,{grip,nock,angle,bend,arrowCenter,arrowL
 }
 
 export function archerProjectilePoint(R,a,t) {
-  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),scale=R.ROAD.h/600*R.ROAD.zoom,face=a.archerFace||(a.to>=a.lane?1:-1);
+  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),scale=R.figureDrawScale(),face=a.archerFace||(a.to>=a.lane?1:-1);
   const x0=from.x+RELEASE[0]*scale*face,y0=from.y+RELEASE[1]*scale,x1=to.x,y1=to.y-25*scale;
   return {x:mix(x0,x1,t),y:mix(y0,y1,t)-Math.sin(t*Math.PI)*8*scale,angle:Math.atan2(y1-y0-Math.cos(t*Math.PI)*Math.PI*8*scale,x1-x0),scale};
 }

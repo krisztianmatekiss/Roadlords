@@ -26,7 +26,7 @@ export function installHumanCastersArt(R) {
     return paintedCaster(R,u);
   };
   R.drawCasterHealing=()=>{
-    const now=R.ROAD.clock,g=R.ctx,scale=R.ROAD.h/600*R.ROAD.zoom;let n=0;
+    const now=R.ROAD.clock,g=R.ctx,scale=R.figureDrawScale();let n=0;
     for(const event of R.casterHeals){
       const age=now-event.start;if(age<0||age>.6)continue;R.casterHeals[n++]=event;
       if(!usesPaintedBattleArt(R,['casters','undead-figures'])||!event.target.alive)continue;
@@ -140,7 +140,7 @@ export function drawHumanCaster(g,R,color,p,elite,pose,key,kind) {
 }
 
 export function casterProjectilePoint(R,a,t) {
-  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),s=R.ROAD.h/600*R.ROAD.zoom,face=a.casterFace||(a.to>=a.lane?1:-1),start=launchPoint(a.key);
+  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),s=R.figureDrawScale(),face=a.casterFace||(a.to>=a.lane?1:-1),start=launchPoint(a.key);
   const x0=from.x+start[0]*s*face,y0=from.y+start[1]*s,x1=to.x,y1=to.y-13*s;
   return {x:mix(x0,x1,t),y:mix(y0,y1,t),angle:Math.atan2(y1-y0,x1-x0),scale:s};
 }

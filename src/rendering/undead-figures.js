@@ -25,7 +25,7 @@ export function installUndeadArt(R){
   R.undeadSummonEffect=(u,spawn)=>{if(paintedUndead(R,u)&&spawn)u.roadUndSummon={start:R.ROAD.clock,end:R.ROAD.clock+.75};};
   R.undeadBeamOrigin=u=>{
     if(!paintedUndead(R,u)||u.key!=='und_lich')return null;
-    const at=R.pointAt(u.lane,u.offset||0),tip=launchPoint(u.key),s=R.ROAD.h/600*R.ROAD.zoom,face=u.roadFace||(u.side==='enemy'?-1:1);
+    const at=R.pointAt(u.lane,u.offset||0),tip=launchPoint(u.key),s=R.figureDrawScale(),face=u.roadFace||(u.side==='enemy'?-1:1);
     return {x:at.x+tip[0]*s*face,y:at.y+tip[1]*s};
   };
 }
@@ -157,7 +157,7 @@ export function drawUndead(g,R,color,p,elite,pose,key){
   return drawFighter(g,R,color,p,elite,pose,key);
 }
 function projectilePoint(R,a,t){
-  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),s=R.ROAD.h/600*R.ROAD.zoom,face=a.undeadFace||(a.to>=a.lane?1:-1),start=launchPoint(a.key),x0=from.x+start[0]*s*face,y0=from.y+start[1]*s,y1=to.y-25*s,arc=a.key==='und_skeleton_archer'?8*s:0;
+  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),s=R.figureDrawScale(),face=a.undeadFace||(a.to>=a.lane?1:-1),start=launchPoint(a.key),x0=from.x+start[0]*s*face,y0=from.y+start[1]*s,y1=to.y-25*s,arc=a.key==='und_skeleton_archer'?8*s:0;
   return {x:mix(x0,to.x,t),y:mix(y0,y1,t)-Math.sin(t*Math.PI)*arc,angle:Math.atan2(y1-y0-Math.cos(t*Math.PI)*Math.PI*arc,to.x-x0),scale:s};
 }
 export function drawUndeadShot(R,u,a,t){

@@ -1,4 +1,13 @@
-# Roadlords · V4.99.3
+# Roadlords · V4.99.4
+
+## V4.99.4 – A pálya és a kezelősáv arányai
+
+- A hét helyes teszt városa a harctér magasságához igazodik; a 300 képpontos felső korlát megszűnt. A város és az út ugyanazokat a függőleges határokat használja.
+- 30%-kal nagyobb egységmegjelenítés, közös méretezéssel a lövedékekhez, képességhatásokhoz és életerőcsíkokhoz. A városméret már nem fogja vissza a tornyokat 4K-ban.
+- Nagyobb, közvetlenül egymás mellett álló épületlapok. Az alsó sáv mérete a kártyák tényleges szélességéből következik.
+- Keskenyebb, fix sormagasságú bal alsó vezérlőblokk; jól olvasható városi és torony-HP.
+
+A frakciók közös balance-a az ork és élőhalott épületkészlet véglegesítése után következik. [Részletek](docs/seven-slot-human-test-4.99.md).
 
 ## V4.99.3 – Kompakt kezelősáv és vegyes választások
 

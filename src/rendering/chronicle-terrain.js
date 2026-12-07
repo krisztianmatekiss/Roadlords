@@ -29,7 +29,7 @@ export function installChronicleTerrain(R,view,syncCities){
     for(const [name,y,h]of rows){
       if(h<=0)continue;g.save();g.beginPath();g.rect(0,y,1024,h);g.clip();
       if(R.sevenMode?.started&&name!=='road'){
-        // The prototype has a narrow road and needs quiet terrain on both sides.
+        // Keep the prototype road margins quiet so they do not compete with the battle.
         const grass=g.createLinearGradient(0,y,0,y+h);grass.addColorStop(0,'#697c46');grass.addColorStop(1,'#899356');g.fillStyle=grass;g.fillRect(0,y,1024,h);
         let seed=name==='background'?311:719;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
         for(let i=0;i<800;i++){const x=random()*1024,dy=y+random()*h;g.fillStyle=i%2?'#354e2e25':'#ced18a26';g.beginPath();g.ellipse(x,dy,1+random()*5,.5+random()*1.7,0,0,Math.PI*2);g.fill();}

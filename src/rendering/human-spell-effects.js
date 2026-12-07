@@ -2,7 +2,7 @@
 export function installHumanSpellEffects(R){
   const old=R.roadDrawEffects;
   R.roadDrawEffects=()=>{
-    old?.();const g=R.ctx,now=R.ROAD.clock,scale=R.ROAD.h/600*R.ROAD.zoom;
+    old?.();const g=R.ctx,now=R.ROAD.clock,scale=R.figureDrawScale();
     for(const u of R.state.units){
       if(!u.alive)continue;const p=R.pointAt(u.lane,u.offset||0);
       if(p.x< -150||p.x>R.ROAD.w+150)continue;

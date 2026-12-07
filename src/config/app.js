@@ -1,6 +1,6 @@
 export const APP = Object.freeze({
-  version: '4.99.3',
-  label: 'V4.99.3 · KAMPÁNY',
+  version: '4.99.4',
+  label: 'V4.99.4 · KAMPÁNY',
   title: 'Roadlords – Kampány',
   repository: 'krisztianmatekiss/Roadlords',
   musicRoot: 'https://raw.githubusercontent.com/krisztianmatekiss/roadlords-music/main/',

@@ -129,7 +129,7 @@ export function drawOrcRam(g,R,color,p,elite,pose) {
 }
 
 export function wargProjectilePoint(R,a,t) {
-  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),s=R.ROAD.h/600*R.ROAD.zoom,face=a.wargFace||(a.to>=a.lane?1:-1),start=R.wargLaunchPoint(),x0=from.x+start[0]*s*face,y0=from.y+start[1]*s,x1=to.x,y1=to.y-13*s,length=Math.min(Math.hypot(x1-x0,y1-y0)*.5,70*s),cx=x0+Math.cos(RELEASE_ANGLE)*face*length,cy=y0+Math.sin(RELEASE_ANGLE)*length,k=1-t;
+  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),s=R.figureDrawScale(),face=a.wargFace||(a.to>=a.lane?1:-1),start=R.wargLaunchPoint(),x0=from.x+start[0]*s*face,y0=from.y+start[1]*s,x1=to.x,y1=to.y-13*s,length=Math.min(Math.hypot(x1-x0,y1-y0)*.5,70*s),cx=x0+Math.cos(RELEASE_ANGLE)*face*length,cy=y0+Math.sin(RELEASE_ANGLE)*length,k=1-t;
   return {x:k*k*x0+2*k*t*cx+t*t*x1,y:k*k*y0+2*k*t*cy+t*t*y1,angle:Math.atan2(2*k*(cy-y0)+2*t*(y1-cy),2*k*(cx-x0)+2*t*(x1-cx)),scale:s};
 }
 export function drawWargShot(R,u,a,t) {

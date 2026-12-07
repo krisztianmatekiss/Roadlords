@@ -82,7 +82,7 @@ export function drawCatapult(g,R,color,p,elite,pose) {
 // Use the same release point as the last loaded cup pose. The impact endpoint
 // matches the existing rock effect and the target used by real damage resolution.
 export function catapultProjectilePoint(R,a,t) {
-  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),scale=R.ROAD.h/600*R.ROAD.zoom;
+  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),scale=R.figureDrawScale();
   const face=a.catapultFace||(a.to>=a.lane?1:-1),cup=cupAt(RELEASE);
   return {x:mix(from.x+cup[0]*scale*face,to.x,t),y:mix(from.y+cup[1]*scale,to.y-13*scale,t)-Math.sin(t*Math.PI)*65*scale,scale,face};
 }

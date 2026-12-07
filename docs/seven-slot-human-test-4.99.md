@@ -1,4 +1,4 @@
-# V4.99.3 – Hét épülethely · emberi teszt
+# V4.99.4 – Hét épülethely · emberi teszt
 
 Belépés: **Főmenü → Tesztek → Hét épülethely · Emberi teszt**. Közvetlenül: `?mode=seven`.
 
@@ -66,7 +66,7 @@ A termelők jelenlegi két L4-specializációja külön-külön választható é
 
 ## Ellenőrzés
 
-Böngészős teszt: valódi gombos választás, elhelyezés, fejlesztés, húzás; hét hely, szomszédság, pecsétek, összevonás, gazdaság, Lock, garancia, háromszáz másodperc harc és mindkét ág pecsétjeivel vegyes csata. Külön képi ellenőrzés 800×900, 1280×720, 1600×1000, 2048×1152, 2840×2180 és 3840×2160 méreten. A kezelőfelület 1600×900-as alaphoz igazodva egységesen nagyul: kártyák, szövegek, árak, gombok és a csataáttekintő. 4K-ban a nagyítás 2,4×, valódi böngészős kattintás ellenőrzi a célterületeket. Kis szélességen a kártyasor oldalra görgethető, a számok és gombok nem zsugorodnak olvashatatlan méretre. A csatatér magasságának 86%-a járható útként rajzolódik ki. A normál emberi harc, multiplayer, AI-néző mód, kampány, ritkaságok és terep regressziós ellenőrzései is futnak.
+Böngészős teszt: valódi gombos választás, elhelyezés, fejlesztés, húzás; hét hely, szomszédság, pecsétek, összevonás, gazdaság, Lock, garancia, háromszáz másodperc harc és mindkét ág pecsétjeivel vegyes csata. Külön képi ellenőrzés 800×900, 1280×720, 1600×1000, 2048×1152, 2840×2180 és 3840×2160 méreten. A kezelőfelület 1600×900-as alaphoz igazodva egységesen nagyul: kártyák, szövegek, árak, gombok és a csataáttekintő. 4K-ban a nagyítás 2,4×, valódi böngészős kattintás ellenőrzi a célterületeket. Kis szélességen a kártyasor oldalra görgethető, a számok és gombok nem zsugorodnak olvashatatlan méretre. A város legfeljebb a harctér magasságának 96%-át tölti ki, és ugyaneddig ér az út is. A két rögzített város mellett a szélességi korlát megtart egy látható útszakaszt. Nincs 300 képpontos városméretkorlát. A szereplők megjelenítése 30%-kal nagyobb, ugyanazzal a szorzóval a lövedékeknél és a képességhatásoknál; a harci számértékek változatlanok. A normál emberi harc, multiplayer, AI-néző mód, kampány, ritkaságok és terep regressziós ellenőrzései is futnak.
 
 Két böngésző ellenőrzi a host által számolt állapot átvitelét, a vendég saját épületfejlesztését és az összevont termelésfejlesztést, az egységpecséteket, az ismételt/elavult üzenetek elutasítását. Ez a tényleges állapotkódolást és parancsprotokollt vizsgálja, szimulált szállítással; a nyilvános PeerJS-kapcsolat két külön hálózatról külön kipróbálást igényel. A tesztprotokoll verziója 4; a régi multiplayer szabályverziója marad 46.
 
@@ -78,3 +78,7 @@ A kártyák fizikai kerete és szövegmezői ugyanabból a `createCodexCards` me
 A tesztben nem kapható Mágikus sokszorosítás (több Mágustorony már alapból engedett), L3-ig szintező vagy méretet változtató lap, a régi rácshoz/kivett támogatókhoz kötött hatás, illetve a Kancelláriával felváltott Kettős választás. A harcban működő egységfejlesztések és általános hadsereghatások maradnak. A Teljes helyőrséghez kötött termelés, a Nagy helyőrség kapacitása és kapusebessége, valamint a Túltermelés számlálása az új gazdasággal is működik. A normál gyors játék és kampány katalógusa ettől nem módosul.
 
 Szent fogadalom mellett a Pap – Sebzés normál fejlesztés sem kerül a kínálatba: a Pap ilyenkor nem támad, a gyógyítása pedig nem ebből a lapból skálázódik. Az életerő- és gyógyításfejlesztései továbbra is elérhetők.
+
+## Következő tervezési sorrend
+
+Előbb az ork, utána az élőhalott épületek véglegesítése következik. A három faj gazdaságának, árainak, szintjeinek, pecsétjeinek, kínálatának és AI-jának közös balansza ezután jön. A mostani módosítás megjelenítési és elrendezési javítás.

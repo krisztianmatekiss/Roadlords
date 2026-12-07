@@ -134,7 +134,7 @@ export function drawOrcRaider(g,R,color,p,elite,pose,key,variant) {
 }
 
 export function goblinProjectilePoint(R,a,t) {
-  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),scale=R.ROAD.h/600*R.ROAD.zoom,face=a.goblinFace||(a.to>=a.lane?1:-1),start=R.goblinLaunchPoint(a.goblinBow);
+  const from=R.pointAt(a.lane,a.offset),to=R.pointAt(a.to,a.toOffset),scale=R.figureDrawScale(),face=a.goblinFace||(a.to>=a.lane?1:-1),start=R.goblinLaunchPoint(a.goblinBow);
   const x0=from.x+start[0]*scale*face,y0=from.y+start[1]*scale,x1=to.x,y1=to.y-13*scale;
   if(a.goblinBow)return {x:mix(x0,x1,t),y:mix(y0,y1,t)-Math.sin(t*Math.PI)*4*scale,angle:Math.atan2(y1-y0-Math.cos(t*Math.PI)*Math.PI*4*scale,x1-x0),scale};
   const direction=R.goblinLaunchDirection(),length=Math.min(Math.hypot(x1-x0,y1-y0)*.5,160*scale),cx=x0+direction[0]*face*length,cy=y0+direction[1]*length,s=1-t;

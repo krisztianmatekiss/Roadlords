@@ -36,7 +36,8 @@ export function installSevenMode(R){
  const $=s=>root.querySelector(s);
  function resizeInterface(){
   const scale=Math.max(1,Math.min(innerWidth/1600,innerHeight/900)),width=innerWidth/scale,height=innerHeight/scale;
-  const header=width<=850?108:64,overview=width<=850?80:88,dock=Math.max(236,Math.min(380,height*.27));
+  const capital=300,gap=6,card=Math.max(148,(width-capital-24-10-gap*6)/7);
+  const header=width<=850?108:64,overview=width<=850?80:88,dock=Math.max(248,Math.round(card*1.5+16));
   S.uiScale=scale;
   document.body.style.setProperty('--seven-ui-scale',scale);
   for(const [key,value]of Object.entries({header,overview,dock})){
@@ -44,18 +45,24 @@ export function installSevenMode(R){
   }
   root.style.width=width+'px';root.style.height=height+'px';root.style.transform=`scale(${scale})`;
   root.style.setProperty('--seven-ui-height',height+'px');
-  root.style.setProperty('--seven-capital',(width<=850?300:width<=1350?310:Math.min(370,width*.23))+'px');
+  root.style.setProperty('--seven-capital',capital+'px');
   root.style.setProperty('--seven-pick-width',Math.max(166,Math.min(width*.2,(height-dock-header-160)/1.5,280))+'px');
-  hidePreview();requestAnimationFrame(()=>R.battleLayout.line.resize());
+  hidePreview();requestAnimationFrame(()=>{R.roadResize();R.battleLayout.line.resize();});
  }
  window.addEventListener('resize',resizeInterface);
 
  R.battleLayout.setMode('modern',false);R.battleLayout.setCollapsed(true);
- const roadBounds=R.chronicle.roadBounds,lateralScale=R.chronicle.lateralScale;
- R.chronicle.roadBounds=()=>S.started?{top:R.ROAD.h*.07,bottom:R.ROAD.h*.93,height:R.ROAD.h*.86}:roadBounds();
- R.chronicle.lateralScale=()=>S.started?R.ROAD.h*.86/(2*(R.ROAD.half+24)):lateralScale();
  const layoutCities=R.roadLayoutCities;
- R.roadLayoutCities=()=>{layoutCities();const size=Math.min(300,Math.max(170,R.ROAD.h*.78));R.ROAD.city=size;R.ROAD.cityTop=Math.max(0,(R.ROAD.h-size)/2);R.roadWorld.style.setProperty('--road-city-size',size+'px');R.roadWorld.style.setProperty('--road-city-top',R.ROAD.cityTop+'px');R.roadWorld.style.width=R.PATH_LENGTH+size*2+'px';R.roadPositionPinnedCity?.();R.ROAD.gateExits=null;};
+ R.roadLayoutCities=()=>{
+  const previous=R.ROAD.city,scroll=R.roadWar.scrollLeft,oldEnd=R.roadWorld.offsetWidth-R.roadWar.clientWidth;
+  layoutCities();if(!S.started)return;
+  const size=Math.round(Math.min(R.ROAD.h*.96,R.ROAD.w*.42,Math.max(1,R.ROAD.w-160)/2));
+  R.ROAD.city=size;R.ROAD.cityTop=(R.ROAD.h-size)/2;
+  R.roadWorld.style.setProperty('--road-city-size',size+'px');R.roadWorld.style.setProperty('--road-city-top',R.ROAD.cityTop+'px');
+  R.roadWorld.style.width=R.PATH_LENGTH+size*2+'px';
+  if(scroll>1&&size!==previous)R.roadWar.scrollLeft=oldEnd>0&&scroll>=oldEnd-2?R.roadWorld.offsetWidth:scroll+size-previous;
+  R.roadPositionPinnedCity?.();R.ROAD.gateExits=null;
+ };
  const clearLegacy=()=>{R.MP.lobby.style.display='none';R.MP.status.style.display='none';document.body.classList.remove('roadlords-menu-open','spectator-mode','road-test','pregame-active');for(const id of ['choiceOverlay','pickReminder','endOverlay','relicOverlay'])R.$('#'+id)?.classList.add('hidden');R.state.modal=false;R.state.choiceContext=null;};
  S.start=async(role='practice')=>{
   if(S.loading)return false;S.loading=true;S.notice='Egységképek betöltése…';S.changed();
@@ -117,7 +124,7 @@ export function installSevenMode(R){
   const values={army:`${R.fieldUnitCount(c)}/${c.armyCap}`,garrison:`${R.reserveCount(c)}/${c.garrisonCap}`,production:Math.round(levelScale(c.seven.hq.production)*100)+'%',storage:short(c.caps.wood),walls:`${short(c.hp)}/${short(c.maxHp)}`};
   for(const [key,label]of Object.entries(hqLabels)){
    const row=root.querySelector(`[data-hq-row="${key}"]`),button=row.querySelector('button'),cost=S.hqPrice(c,key),value=row.querySelector('[data-hq-value]');
-   value.textContent=values[key];button.disabled=!!c.seven.pending||!R.canPay(c,cost);button.title=label+' fejlesztése · '+(c.seven.hq[key]+1)+'. szint';
+   value.textContent=values[key];value.style.fontSize=values[key].length>6?'16px':'';button.disabled=!!c.seven.pending||!R.canPay(c,cost);button.title=label+' fejlesztése · '+(c.seven.hq[key]+1)+'. szint';
    const costNode=row.querySelector('.seven-upgrade-cost'),costKey=JSON.stringify(cost);if(costNode.dataset.price!==costKey){costNode.dataset.price=costKey;costNode.innerHTML=price(cost);}
    if(key==='walls')row.style.setProperty('--seven-hp',100*Math.max(0,c.hp)/c.maxHp+'%');
   }

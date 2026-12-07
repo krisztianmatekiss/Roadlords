@@ -1,4 +1,15 @@
-# Roadlords · V4.99.2
+# Roadlords · V4.99.3
+
+## V4.99.3 – Kompakt kezelősáv és vegyes választások
+
+- A sereg, helyőrség, termelés, raktár és vár sorában közvetlenül ott van a kis fejlesztőnyíl és a mindig látható, tömör nyersanyagár.
+- Az épületlap fejlesztése a bal felső sarokba került; nincs külön költségdoboz a lap alatt. A pecsétek kontrasztos, névvel ellátott jelölést kapnak.
+- A katonai lap átfordítható az egység portréjára és aktuális statjaira; a fejlesztés, ár és pecsét ezen az oldalon is megmarad.
+- Középre rendezett választások; feliratos újrapörgetés, kitiltás, kihagyás és laponkénti zárolás.
+- Vegyes kínálat, legfeljebb két épülettel. Az azonos épületlap a meglévő példányra kattintva ingyen +1 szintet ad, vagy üres helyen külön épület lehet belőle.
+- A teljes kezelőfelület és a csataáttekintő együtt skálázódik nagy felbontáson, a kattintási területekkel együtt.
+
+[Részletek](docs/seven-slot-human-test-4.99.md). A teszt saját online protokollja **4**.
 
 ## V4.99.2 – Olvashatóbb hét helyes teszt
 

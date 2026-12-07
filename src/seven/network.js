@@ -1,6 +1,6 @@
 // Separate lobby/protocol; only the existing combat snapshot codec is shared.
 export function installSevenNetwork(R,S){
- const VERSION=3;
+ const VERSION=4;
  S.net={role:'practice',conn:null,peer:null,sent:0,received:0,action:0,ack:0,match:null};
  const net=S.net;
  const status=message=>{S.notice=message;S.changed();};

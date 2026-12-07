@@ -7,7 +7,7 @@ const short=n=>n>=1000?(n/1000).toLocaleString('hu-HU',{maximumFractionDigits:1}
 // Transparent, interactive overview of the actual shared match state.
 export function createBattleLine(R,canvas,active){
   const g=canvas.getContext('2d'),portraits=new Map(),motion=new Map();
-  let width=0,height=0,last=-Infinity,hits=[],drag=null;
+  let width=0,height=0,viewScale=1,last=-Infinity,hits=[],drag=null;
   const line={groups:[],displayGroups:[],structures:[],garrisons:[],boundary:0,hits:[]};
   const tip=document.createElement('div');tip.className='battleLineTip';tip.hidden=true;tip.setAttribute('role','tooltip');tip.id='battleLineTip';document.body.append(tip);
   let hovered=null;
@@ -101,16 +101,16 @@ export function createBattleLine(R,canvas,active){
     line.hits=hits;line.geometry={pad,width,height,y};
   };
   function roleIcon(x,y,guard,color){g.save();g.translate(x,y);g.scale(1.25,1.25);g.fillStyle=color;g.strokeStyle='#29332f';g.lineWidth=1.4;if(guard){g.beginPath();g.moveTo(-6,-8);g.lineTo(6,-8);g.lineTo(6,0);g.quadraticCurveTo(4,5,0,7);g.quadraticCurveTo(-4,5,-6,0);g.closePath();g.fill();g.stroke();}else{for(const [dx,dy]of [[-3,1],[4,-3]]){g.beginPath();g.ellipse(dx,dy,2.5,4,-.4,0,TAU);g.fill();g.beginPath();g.arc(dx+2,dy-6,1.8,0,TAU);g.fill();}}g.restore();}
-  line.resize=()=>{const rect=canvas.getBoundingClientRect();width=rect.width;height=rect.height;if(!width||!height)return;const dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);g.setTransform(dpr,0,0,dpr,0,0);line.draw(true);};
+  line.resize=()=>{const rect=canvas.getBoundingClientRect();viewScale=R.sevenMode?.started?R.sevenMode.uiScale||1:1;width=rect.width/viewScale;height=rect.height/viewScale;if(!width||!height)return;const dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);g.setTransform(dpr*viewScale,0,0,dpr*viewScale,0,0);line.draw(true);};
   function navigate(e){
-    const rect=canvas.getBoundingClientRect(),px=e.clientX-rect.left,py=e.clientY-rect.top,hit=hits.findLast(h=>Math.hypot(h.x-px,h.y-py)<h.r);
+    const rect=canvas.getBoundingClientRect(),px=(e.clientX-rect.left)/viewScale,py=(e.clientY-rect.top)/viewScale,hit=hits.findLast(h=>Math.hypot(h.x-px,h.y-py)<h.r);
     if(hit?.capital||hit?.garrison)R.roadWar.scrollLeft=hit.side==='player'?0:R.roadWorld.offsetWidth;
     else R.roadFocusLane(hit?.lane??R.clamp((px-line.geometry.pad)/(width-2*line.geometry.pad),0,1)*R.PATH_LENGTH);
     if(hit?.tower){R.state.selectedBuilding=null;R.state.selectedTowerId=hit.tower.id;R.renderTowerInspectorV496(hit.tower);R.renderBattle(0);}
     line.draw(true);
   }
   canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();drag=e.pointerId;canvas.setPointerCapture(drag);navigate(e);});
-  canvas.addEventListener('pointermove',e=>{if(e.pointerId===drag){tip.hidden=true;navigate(e);return;}const rect=canvas.getBoundingClientRect(),hit=hits.findLast(h=>Math.hypot(h.x-e.clientX+rect.left,h.y-e.clientY+rect.top)<h.r);hovered=hit;tip.hidden=!hit;if(!hit){canvas.removeAttribute('aria-describedby');return;}canvas.setAttribute('aria-describedby',tip.id);tip.innerHTML='<strong>'+escape(hit.label)+'</strong>'+(hit.types||[]).map(t=>'<span>'+escape(R.UNITS[t.key]?.name||t.key)+'<b>'+t.count+'</b></span>').join('')+'<small>Kattintás: ugrás ide</small>';tip.style.left=R.clamp(e.clientX-tip.offsetWidth/2,8,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.max(70,rect.top-tip.offsetHeight-9)+'px';});
+  canvas.addEventListener('pointermove',e=>{if(e.pointerId===drag){tip.hidden=true;navigate(e);return;}const rect=canvas.getBoundingClientRect(),hit=hits.findLast(h=>Math.hypot(h.x-(e.clientX-rect.left)/viewScale,h.y-(e.clientY-rect.top)/viewScale)<h.r);hovered=hit;tip.hidden=!hit;if(!hit){canvas.removeAttribute('aria-describedby');return;}canvas.setAttribute('aria-describedby',tip.id);tip.innerHTML='<strong>'+escape(hit.label)+'</strong>'+(hit.types||[]).map(t=>'<span>'+escape(R.UNITS[t.key]?.name||t.key)+'<b>'+t.count+'</b></span>').join('')+'<small>Kattintás: ugrás ide</small>';tip.style.left=R.clamp(e.clientX-tip.offsetWidth/2,8,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.max(70,rect.top-tip.offsetHeight-9)+'px';});
   canvas.addEventListener('pointerleave',()=>{hovered=null;tip.hidden=true;canvas.removeAttribute('aria-describedby');});
   canvas.addEventListener('lostpointercapture',()=>drag=null);
   canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();e.stopPropagation();if(e.key==='Home'||e.key==='End')R.roadWar.scrollLeft=e.key==='Home'?0:R.roadWorld.offsetWidth;else R.roadWar.scrollLeft+=e.key==='ArrowLeft'?-200:200;line.draw(true);});

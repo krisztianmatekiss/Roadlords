@@ -54,6 +54,11 @@ export function installSevenEngine(R,S){
  S.remove=(c,id)=>{const b=slot(c,id);if(!b)return false;for(const k of R.RES)c.resources[k]=Math.min(c.caps[k],c.resources[k]+Math.floor((b.paid?.[k]||0)*.65));c.seven.slots[c.seven.slots.indexOf(id)]=null;c.buildings=c.buildings.filter(x=>x.id!==id);S.recompute(c);return true;};
  S.move=(c,id,to)=>{const from=c.seven.slots.indexOf(id);if(from<0||!Number.isInteger(to)||to<0||to>=SLOT_COUNT)return false;[c.seven.slots[from],c.seven.slots[to]]=[c.seven.slots[to],id];c.seven.slots.forEach((key,col)=>{const b=slot(c,key);if(b)b.col=col;});S.recompute(c);return true;};
  S.upgrade=(c,id,free=false)=>{const b=slot(c,id);if(!b)return false;const p=S.price(c,b),value=coins(upgradePrice(b.type,b.level));if(!Number.isFinite(value)||!free&&!S.pay(c,p))return false;b.credit=(b.credit||0)+value;b.level++;if(!free){for(const k of R.RES)b.paid[k]=(b.paid[k]||0)+p[k];}S.recompute(c);return true;};
+ S.levelPick=(c,uid,id)=>{
+  const o=c.seven.pending,b=slot(c,id);
+  if(o?.kind!=='building'||o.uid!==uid||!b||b.type!==o.id||!S.upgrade(c,id,true))return false;
+  S.completePick(c,o);return true;
+ };
  S.merge=(c,from,to)=>{const a=slot(c,from),b=slot(c,to);if(!a||!b||a===b||a.type!==b.type)return false;const credit=(a.credit||levelValue(a.type,a.level))+(b.credit||levelValue(b.type,b.level));b.level=mergedLevel(b.type,credit);b.credit=credit;for(const k of R.RES)b.paid[k]=(b.paid[k]||0)+(a.paid[k]||0);if(!b.seal)b.seal=a.seal;b.progress=Math.min(a.progress||0,b.progress||0);c.seven.slots[c.seven.slots.indexOf(a.id)]=null;c.buildings=c.buildings.filter(x=>x.id!==a.id);S.recompute(c);return true;};
  S.hqPrice=(c,key)=>Object.fromEntries(Object.entries(upgradePrice('keep',c.seven.hq[key]||1)).map(([k,v])=>[k,v?Math.max(1,Math.ceil(v*(1-Math.min(.5,.1*R.countNormal(c,'building_discount'))))):0]));
  S.upgradeHq=(c,key)=>{if(!['production','storage','army','garrison','walls'].includes(key)||!S.pay(c,S.hqPrice(c,key)))return false;c.seven.hq[key]=(c.seven.hq[key]||1)+1;S.recompute(c);return true;};
@@ -64,9 +69,40 @@ export function installSevenEngine(R,S){
   b.seal={...s};b.progress=0;S.recompute(c);S.completePick(c,s);return true;
  };
  const rejected=new Set(['mage_proliferation','double_choice','wide_choice','instant_l3','high_keep','royal_district','capital_studies','campaign_feast','supply_hub','armor_extended_range','house_militia','tavern_chain','factory_network','chain_spawn','mobilization','no_food','magic_order']);
- S.pools=c=>{const buildings=Object.keys(D).map(id=>({id,kind:'building',name:D[id].name,description:S.description(c,{type:id,level:1,id:'preview'}),icon:D[id].icon,rarity:D[id].legendary?'legendary':'building'}));const normals=[];for(const r of ['common','uncommon','rare'])for(const o of R.normalRarityPool(c,r))if(!rejected.has(o.id)&&!['production_army'].includes(o.id)&&!(o.id==='priest_dmg'&&R.hasLeg(c,'sacred_vow')))normals.push({...o,kind:'normal',...(o.id==='building_discount'?{description:`Az épületfejlesztések ${10*R.normalOptionPower(o)}%-kal olcsóbbak, legfeljebb 50%-kal.`}:{})});const armyLegends=new Set(['melee_doctrine','siege_doctrine','regen','momentum','specialization','tower_salvo','tower_rebuild','last_line','holy_retribution','double_assault','mono_veteran','glass_cannon','large_garrison','road_rush','combined_assault','full_garrison_economy','overproduction']);const legends=R.eligibleLegendary(c).filter(o=>!rejected.has(o.id)&&(R.upgradeCatalog.requirements.targets(o.id).units.length||armyLegends.has(o.id))).map(o=>({...o,kind:'legendary',rarity:'legendary'}));const seals=GENERAL_SEALS.filter(s=>c.buildings.some(b=>S.sealAllowed(c,b,s))).map(s=>({...s,kind:'seal',rarity:'seal'}));for(const b of c.buildings)if(D[b.type]?.unit)for(const d of R.V4_BRANCHES[b.type]||[]){if(d.id==='elite_swordsmen')continue;const id=b.type+':'+d.id;if(!seals.some(s=>s.id===id))seals.push({id,target:b.type,branch:d.id,name:d.name,description:d.description,icon:d.icon||'✦',kind:'seal',rarity:'seal'});}return{buildings,normals,legends,seals};};
+ S.pools=c=>{const buildings=Object.keys(D).map(id=>({id,kind:'building',name:D[id].name,description:S.description(c,{type:id,level:1,id:'preview'}),icon:D[id].icon,rarity:D[id].legendary?'legendary':'building'}));const normals=[];for(const r of ['common','uncommon','rare'])for(const o of R.normalRarityPool(c,r))if(!c.banned.has(o.id)&&!rejected.has(o.id)&&!['production_army'].includes(o.id)&&!(o.id==='priest_dmg'&&R.hasLeg(c,'sacred_vow')))normals.push({...o,kind:'normal',...(o.id==='building_discount'?{description:`Az épületfejlesztések ${10*R.normalOptionPower(o)}%-kal olcsóbbak, legfeljebb 50%-kal.`}:{})});const armyLegends=new Set(['melee_doctrine','siege_doctrine','regen','momentum','specialization','tower_salvo','tower_rebuild','last_line','holy_retribution','double_assault','mono_veteran','glass_cannon','large_garrison','road_rush','combined_assault','full_garrison_economy','overproduction']);const legends=R.eligibleLegendary(c).filter(o=>!rejected.has(o.id)&&(R.upgradeCatalog.requirements.targets(o.id).units.length||armyLegends.has(o.id))).map(o=>({...o,kind:'legendary',rarity:'legendary'}));const seals=GENERAL_SEALS.filter(s=>c.buildings.some(b=>S.sealAllowed(c,b,s))).map(s=>({...s,kind:'seal',rarity:'seal'}));for(const b of c.buildings)if(D[b.type]?.unit)for(const d of R.V4_BRANCHES[b.type]||[]){if(d.id==='elite_swordsmen')continue;const id=b.type+':'+d.id;if(!seals.some(s=>s.id===id))seals.push({id,target:b.type,branch:d.id,name:d.name,description:d.description,icon:d.icon||'✦',kind:'seal',rarity:'seal'});}return{buildings,normals,legends,seals};};
  S.offerKey=o=>o.kind+':'+o.id+':'+(o.rarity||'');
- S.roll=c=>{if(c.seven.pending)return false;const x=c.seven,p=S.pools(c),selected=[],seen=new Set(),identity=o=>o.kind+':'+o.id;x.offerSerial++;if(x.locked){selected.push({...x.locked});seen.add(identity(x.locked));}const choose=pool=>{const list=pool.filter(o=>!seen.has(identity(o)));if(!list.length)return false;const o={...list[Math.floor(Math.random()*list.length)]};selected.push(o);seen.add(identity(o));return true;};const chance=Math.min(.35,.05*(1+sum(c,'seven_brothel',b=>1+.05*(b.level-1))));const wantLegend=!x.starters&&(x.legendaryDrought>=19||Math.random()<chance);let legend=false;while(selected.length<4){let pool;if(x.picks===0&&selected.length===0)pool=p.buildings.filter(o=>D[o.id].unit&&!D[o.id].legendary);else if(x.starters>0)pool=p.buildings.filter(o=>!D[o.id].legendary);else if(!legend&&wantLegend){pool=[...p.legends,...p.buildings.filter(o=>D[o.id].legendary)];legend=true;}else{const r=Math.random();pool=r<.32?p.buildings.filter(o=>!D[o.id].legendary):r<.5?p.seals:p.normals;if(pool===p.normals){const draw=Math.random(),rarity=draw<.7?'common':draw<.95?'uncommon':'rare';pool=p.normals.filter(o=>o.rarity===rarity);}}if(!choose(pool)&&!choose(p.buildings.filter(o=>!D[o.id].legendary)))break;}if(!x.starters)x.legendaryDrought=legend?0:x.legendaryDrought+1;x.taken=0;x.offers=selected.map(o=>({...o,uid:S.offerKey(o)}));};
+ S.roll=(c,avoid=[])=>{
+  if(c.seven.pending)return false;
+  const x=c.seven,p=S.pools(c),selected=[],seen=new Set(),identity=o=>o.kind+':'+o.id;
+  const buildings=p.buildings.filter(o=>!D[o.id].legendary),upgrades=[...p.normals,...p.seals];
+  x.offerSerial++;
+  if(x.locked){selected.push({...x.locked});seen.add(identity(x.locked));}
+  const choose=pool=>{
+   let list=pool.filter(o=>!seen.has(identity(o))),fresh=list.filter(o=>!avoid.includes(identity(o)));
+   if(fresh.length)list=fresh;
+   if(!list.length)return false;
+   const o={...list[Math.floor(Math.random()*list.length)]};selected.push(o);seen.add(identity(o));return true;
+  };
+  const chance=Math.min(.35,.05*(1+sum(c,'seven_brothel',b=>1+.05*(b.level-1))));
+  const wantLegend=x.legendaryDrought>=19||Math.random()<chance;
+  let legend=selected.some(o=>o.rarity==='legendary');
+  while(selected.length<4){
+   const buildingCount=selected.filter(o=>o.kind==='building').length;
+   let pool;
+   if(x.picks===0&&!selected.length)pool=buildings.filter(o=>D[o.id].unit);
+   else if(wantLegend&&!legend){pool=[...p.legends,...p.buildings.filter(o=>D[o.id].legendary)];}
+   else if(selected.length===3&&buildingCount===0)pool=buildings;
+   else if(buildingCount>=2)pool=upgrades;
+   else{
+    const draw=Math.random();pool=draw<.32?buildings:draw<.5?p.seals:p.normals;
+    if(pool===p.normals){const draw=Math.random(),rarity=draw<.7?'common':draw<.95?'uncommon':'rare';pool=p.normals.filter(o=>o.rarity===rarity);}
+   }
+   if(!choose(pool)&&!choose(upgrades)&&!(buildingCount<2&&choose(buildings)))break;
+   legend=selected.some(o=>o.rarity==='legendary');
+  }
+  x.legendaryDrought=legend?0:x.legendaryDrought+1;x.taken=0;
+  x.offers=selected.map(o=>({...o,uid:S.offerKey(o)}));
+ };
  S.grant=c=>{if(c.seven.offers.length)c.seven.picksDue++;else S.roll(c);};
  S.completePick=(c,o)=>{
   const x=c.seven;x.pending=null;
@@ -87,7 +123,21 @@ export function installSevenEngine(R,S){
  };
  S.cancelPending=c=>{if(!c.seven.pending)return false;c.seven.pending=null;return true;};
  S.lock=(c,uid,serial)=>{if(c.seven.pending||serial!==c.seven.offerSerial)return false;const o=c.seven.offers.find(a=>a.uid===uid);if(!o)return false;c.seven.locked=c.seven.locked&&S.offerKey(c.seven.locked)===S.offerKey(o)?null:{...o};return true;};
- S.reroll=c=>{if(c.seven.pending||!c.seven.offers.length||c.seven.rerolls<1)return false;c.seven.rerolls--;const drought=c.seven.legendaryDrought,taken=c.seven.taken;S.roll(c);c.seven.legendaryDrought=drought;c.seven.taken=taken;return true;};
+ S.reroll=c=>{if(c.seven.pending||!c.seven.offers.length||c.seven.rerolls<1)return false;c.seven.rerolls--;const drought=c.seven.legendaryDrought,taken=c.seven.taken;S.roll(c,c.seven.offers.map(o=>o.kind+':'+o.id));c.seven.legendaryDrought=drought;c.seven.taken=taken;return true;};
+ S.ban=(c,uid,serial)=>{
+  const x=c.seven,o=x.offers.find(o=>o.uid===uid);
+  if(x.pending||serial!==x.offerSerial||!o||o.kind!=='normal'||c.bans<1)return false;
+  c.bans--;c.banned.add(o.id);if(x.locked?.id===o.id)x.locked=null;
+  const used=x.offers.filter(a=>a!==o).map(a=>a.kind+':'+a.id);
+  const pool=S.pools(c).normals.filter(a=>!used.includes(a.kind+':'+a.id));
+  const same=pool.filter(a=>a.rarity===o.rarity),list=same.length?same:pool;
+  const replacement=list.length?list[Math.floor(Math.random()*list.length)]:null;
+  x.offers=x.offers.flatMap(a=>a===o?replacement?[{...replacement,uid:S.offerKey(replacement)}]:[]:[a]);x.offerSerial++;return true;
+ };
+ S.skip=(c,serial)=>{
+  const x=c.seven;if(x.pending||!x.offers.length||serial!==x.offerSerial)return false;
+  x.picks++;x.offers=[];x.taken=0;if(x.picksDue>0){x.picksDue--;S.roll(c);}return true;
+ };
  S.reset=c=>{R.roadResetCity(c,'human');c.seven=defaultSevenCity();c.seven.hq.walls=1;c.buildings=c.buildings.filter(b=>b.type==='keep');c.terrain=Array(100).fill(null);c.resources=R.C(230,180,140);c.gateMode='auto';c.unlocked=new Set(['keep']);STARTING_BUILDINGS.forEach((type,index)=>S.insert(c,type,index));S.recompute(c,false);};
  S.stepCity=(c,dt)=>{const x=c.seven,flow=S.flow(c);let produced=0;for(const k of R.RES){const n=Math.min(Math.max(0,c.caps[k]-c.resources[k]),flow.gain[k]*dt);c.resources[k]+=n;produced+=n;if(R.hasLeg(c,'overproduction'))c.overflowProgress=(c.overflowProgress||0)+Math.max(0,flow.gain[k]*dt-n);}if((c.overflowProgress||0)>=500){const count=Math.floor(c.overflowProgress/500);c.overflowProgress-=500*count;R.onOverflowStack(c,count);}x.produced+=produced;const merchantPower=sum(c,'seven_merchant',b=>levelScale(b.level));if(merchantPower>0)x.merchantProgress+=produced;const threshold=merchantPower>0?10000/merchantPower:Infinity;if(Number.isFinite(threshold)&&x.merchantProgress>=threshold){x.merchantProgress-=threshold;S.grant(c);}for(const b of c.buildings){if(D[b.type]?.unit){const p=S.profile(c,b);if(!S.room(c))continue;b.progress=Math.min(p.time,(b.progress||0)+dt);if(b.progress>=p.time){const cost=Object.fromEntries(R.RES.map(k=>[k,(p.cost[k]||0)*p.paid]));if(c.garrisonCap-R.reserveCount(c)>=p.batch&&S.pay(c,cost)){S.emit(c,b,p.batch);b.progress=0;}}}else if(b.type==='seven_gym'){const {neighbors,time:t}=S.gymProfile(c,b);if(!neighbors.length||!S.room(c))continue;b.progress=(b.progress||0)+dt;if(b.progress>=t){b.progress%=t;S.emit(c,neighbors[Math.floor(Math.random()*neighbors.length)]);}}else if(b.type==='library'){const t=Math.max(2,60/(1+.08*(b.level-1)));b.progress=(b.progress||0)+dt;if(b.progress>=t){b.progress%=t;x.rerolls+=S.power(c,b);}}else if(b.type==='mastersguild'){const t=Math.max(5,180/(1+.08*(b.level-1)));b.progress=(b.progress||0)+dt;if(b.progress>=t){b.progress%=t;const targets=c.buildings.filter(a=>a.type!=='keep'&&a.type!=='mastersguild');for(let i=0;i<Math.floor(S.power(c,b))&&targets.length;i++)S.upgrade(c,targets[Math.floor(Math.random()*targets.length)].id,true);}}}x.nextPick-=dt;if(x.nextPick<=0){x.timedPicks++;x.nextPick=35*1.035**Math.min(40,x.timedPicks);S.grant(c);}};
  const preview=R.upgradeCopyPreview;
@@ -96,6 +146,6 @@ export function installSevenEngine(R,S){
   return {...p,description:`Az épületfejlesztések ${10*R.normalOptionPower(o)}%-kal olcsóbbak, legfeljebb 50%-kal.`,rows:p.rows.map(row=>({...row,label:'Fejlesztési költség'}))};
  };
  S.description=(c,b)=>{const n=Math.max(0,b.level-1),d=D[b.type],fmt=v=>Math.round(v*10)/10;if(d?.unit)return `${R.UNITS[d.unit].name} képzése · ${fmt((R.UNITS[d.unit].train||20)/levelScale(b.level))} mp.`;if(d?.economy)return `+${fmt(levelScale(b.level))} ${d.economy==='wood'?'fa':d.economy==='stone'?'kő':'élelem'}/mp.`;return({warehouse:`+${150+30*n} tároló minden nyersanyaghoz.`,house:`+${10+3*n} sereghely.`,guardhouse:`+${10+3*n} helyőrségi férőhely.`,armorsmith:`Szomszédos termelők: ${30+3*n}% életerőnyi kezdőpajzs.`,tavern:`Szomszédos termelők: +${30+3*n}% sebzés, +${10+n}% támadásköz.`,townhall:`Szomszédos támogatók hatása +${100+10*n}%.`,seven_brothel:`Legendásesély +${100+5*n}%.`,library:`${Math.ceil(60/(1+.08*n))} mp-enként +1 újrasorsolás.`,mastersguild:`${Math.ceil(180/(1+.08*n))} mp-enként ingyenes szint egy másik épületnek.`,seven_gym:`${fmt(40/levelScale(b.level))} mp-enként ingyen kiképez 1 egységet az egyik mellette álló katonai épületből. Két azonos katonai szomszéddal: ${fmt(20/levelScale(b.level))} mp.`,seven_chancery:`${Math.min(80,10+n)}% esély két lap elvitelére.`,guildhouse:`+${50+5*n}% nyersanyagtermelés.`,seven_merchant:`${Math.round(10000/levelScale(b.level))} megtermelt nyersanyag után egy választás.`,builders:`Szomszédos épületek fejlesztése ${Math.min(80,20+.8*n)}%-kal olcsóbb.`})[b.type]||'';};
- S.command=(c,a)=>{if(!c?.seven||!a||typeof a!=='object'||R.state.ended)return false;if(c.seven.pending&&!['place','seal','cancel','gate','speed','pause'].includes(a.type))return false;let ok=false;switch(a.type){case'cancel':ok=S.cancelPending(c);break;case'place':ok=S.place(c,a.id,a.index,!!a.replace);break;case'upgrade':ok=S.upgrade(c,a.id);break;case'hq':ok=S.upgradeHq(c,a.key);break;case'remove':ok=S.remove(c,a.id);break;case'move':ok=S.move(c,a.id,a.index);break;case'merge':ok=S.merge(c,a.id,a.target);break;case'seal':ok=S.applySeal(c,a.id,a.token);break;case'pick':ok=S.take(c,a.uid,a.serial);break;case'lock':ok=S.lock(c,a.uid,a.serial);break;case'reroll':ok=S.reroll(c);break;case'gate':if(['open','closed','auto'].includes(a.mode)){c.gateMode=a.mode;if(a.mode==='open')R.openWave(c);ok=true;}break;case'speed':if([1,2,3,4].includes(a.value)){R.state.speed=a.value;ok=true;}break;case'pause':R.state.running=!R.state.running;R.$('#pauseBtn').classList.toggle('on',!R.state.running);R.$('#pauseBtn').textContent=R.state.running?'Ⅱ':'▶';ok=true;break;}if(ok){S.notice='';S.changed();return true;}return false;};
+ S.command=(c,a)=>{if(!c?.seven||!a||typeof a!=='object'||R.state.ended)return false;if(c.seven.pending&&!['place','level-pick','seal','cancel','gate','speed','pause'].includes(a.type))return false;let ok=false;switch(a.type){case'cancel':ok=S.cancelPending(c);break;case'place':ok=S.place(c,a.id,a.index,!!a.replace);break;case'level-pick':ok=S.levelPick(c,a.uid,a.id);break;case'ban':ok=S.ban(c,a.uid,a.serial);break;case'skip':ok=S.skip(c,a.serial);break;case'upgrade':ok=S.upgrade(c,a.id);break;case'hq':ok=S.upgradeHq(c,a.key);break;case'remove':ok=S.remove(c,a.id);break;case'move':ok=S.move(c,a.id,a.index);break;case'merge':ok=S.merge(c,a.id,a.target);break;case'seal':ok=S.applySeal(c,a.id,a.token);break;case'pick':ok=S.take(c,a.uid,a.serial);break;case'lock':ok=S.lock(c,a.uid,a.serial);break;case'reroll':ok=S.reroll(c);break;case'gate':if(['open','closed','auto'].includes(a.mode)){c.gateMode=a.mode;if(a.mode==='open')R.openWave(c);ok=true;}break;case'speed':if([1,2,3,4].includes(a.value)){R.state.speed=a.value;ok=true;}break;case'pause':R.state.running=!R.state.running;R.$('#pauseBtn').classList.toggle('on',!R.state.running);R.$('#pauseBtn').textContent=R.state.running?'Ⅱ':'▶';ok=true;break;}if(ok){S.notice='';S.changed();return true;}return false;};
  return S;
 }

@@ -18,7 +18,7 @@ export const SEVEN_BUILDINGS={
 export const GENERAL_SEALS=[
  {id:'haste',name:'Gyorsított képzés',icon:'◷',description:'Az épület képzési ideje feleződik.',military:true},
  {id:'elite',name:'Elitképzés',icon:'★',description:'Az épület eliteket képez. Képzési ideje megduplázódik.',military:true},
- {id:'batch',name:'Tömeges képzés',icon:'♟',description:'+2 egység képzésenként; legendás termelőnél +1. Minden egység árát kifizeted.',military:true},
+ {id:'batch',name:'Tömeges képzés',icon:'♟',description:'Képzésenként +2 egység; legendás termelőnél +1.',military:true},
  {id:'global',name:'Kiterjesztett hatás',icon:'↔',description:'A szomszédsági támogatás minden megfelelő épületre hat.',supports:['armorsmith','tavern','townhall','builders','seven_gym']},
  {id:'double',name:'Kettős hatás',icon:'×2',description:'Az épület támogatói hatása megduplázódik.',supports:['armorsmith','tavern','townhall','mastersguild','seven_brothel','library','seven_chancery','guildhouse','seven_merchant','builders','seven_gym']},
 ];

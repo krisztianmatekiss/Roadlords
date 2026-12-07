@@ -3,7 +3,8 @@ import {effectText,escapeText} from '../ui/card-presentation.js';
 import {hydrateCardImages} from '../assets/card-loading.js';
 import {fitCardText} from '../ui/card-text-fit.js';
 import {unitTraitIcons} from '../ui/unit-traits.js';
-import {HQ_ICONS} from './icons.js';
+import {HQ_ICONS,ACTION_ICONS} from './icons.js';
+import {formatMetres,formatSpeed} from '../world/measurements.js';
 import {SEVEN_BUILDINGS as D,levelScale} from './data.js';
 
 // The prototype uses the codex's actual frame, scene atlas, typography and text
@@ -39,18 +40,28 @@ export function createSevenCards(R,S){
   if(!compact&&b.type==='seven_gym')body=`<p>Katonai szomszédjából 1 ingyenes egység / ${(40/levelScale(b.level)).toLocaleString('hu-HU',{maximumFractionDigits:1})} mp.</p><p>Két azonos szomszéddal: ${(20/levelScale(b.level)).toLocaleString('hu-HU',{maximumFractionDigits:1})} mp.</p>`;
   if(d.unit){
    const p=S.profile(c,b),cost=R.cardBuildingCopy.costText(p.cost,'human'),time=p.time.toLocaleString('hu-HU',{maximumFractionDigits:1});
-   body=`<div class="productionFacts"><div><span class="producerUnitName">${escapeText(R.UNITS[p.unit].name)}${p.batch>1?' ×'+p.batch:''}${unitTraitIcons(R,p.unit,c,'inlineTraits')}</span><b>◷ ${time} mp</b></div><div><span>Egységár</span><b>${escapeText(cost)}</b></div></div>`;
+   body=`<div class="seven-producer-pick"><div><strong>${escapeText(R.UNITS[p.unit].name)}${p.batch>1?' ×'+p.batch:''}</strong>${unitTraitIcons(R,p.unit,c,'inlineTraits')}</div><div><b>◷ ${time} mp</b></div><div>${escapeText(cost)}</div></div>`;
+   if(compact)body=`<div class="seven-producer-summary"><div><strong>${escapeText(R.UNITS[p.unit].name)}</strong><b>◷ ${time} mp</b></div><div>${escapeText(cost)}${p.batch>1?` <b>×${p.batch}</b>`:''}</div></div>`;
   }
   let html=codex.face({id:art,kind:'building',race:'human',name:d.name,category:definition?.category||'support',art:R.cardBuildingImageTag(art,'lexBuildingImg','human'),body,price:''});
   if(d.legendary)html=html.replace('>ÉPÜLET</span>','>LEGENDÁS ÉPÜLET</span>');
   return compact?html.replace('cardFace illustratedCard','cardFace illustratedCard seven-compact-card'):html;
  }
+ function unit(c,b,compact=true){
+  const key=D[b.type].unit,entry=S.entry(c,b),st=R.statsFor(c,entry),base=R.UNITS[key];
+  if(!compact)return faceOf(codex.unit(key,{...base,hp:st.hp,damage:key==='priest'&&R.hasLeg(c,'sacred_vow')?0:st.dmg,heal:st.heal??base.heal,cooldown:st.cooldown,range:st.range,speed:st.speed},'human'));
+  const number=v=>Number(v).toLocaleString('hu-HU',{maximumFractionDigits:1});
+  const extra=st.heal>0?['✚',number(st.heal),'Gyógyítás']:st.aoe>0?['◎',formatMetres(st.aoe),'Területi sugár']:entry.shieldPct>0?['◈',Math.round(entry.shieldPct*100)+'%','Kezdőpajzs']:['⧖',number(S.profile(c,b).time)+'s','Képzési idő'];
+  const stats=[['♥',number(st.hp),'Életerő'],['⚔',number(key==='priest'&&R.hasLeg(c,'sacred_vow')?0:st.dmg),'Sebzés'],['◷',number(st.cooldown)+'s','Támadásköz'],['↔',formatMetres(st.range),'Hatótáv'],['➜',formatSpeed(st.speed),'Mozgás'],extra];
+  const body=`<div class="seven-unit-stats">${stats.map(([icon,value,label])=>`<span title="${label}"><i aria-label="${label}">${icon}</i><b>${value}</b></span>`).join('')}</div>`;
+  return codex.face({id:key,kind:'unit',race:'human',name:base.name,category:'common',art:R.unitImageTag(key,'lexUnitImg'),body}).replace('cardFace illustratedCard','cardFace illustratedCard seven-unit-card');
+ }
  function upgrade(c,o,summary=null){return faceOf(codex.upgrade(o,o.kind,'human',c,summary,{owned:!!summary}));}
  function seal(c,o){
   const art=o.target?(D[o.target]?.art||o.target):'production',kind=o.target?'building':'normal';
-  return codex.face({id:art,kind,race:'human',name:o.name,category:'common',rarity:kind==='normal'?'common':null,art:'',body:`<p>${effectText(o.description)}</p>`}).replace(/<span class="cardFooter">.*?<\/span>/,'<span class="cardFooter">PECSÉT</span>');
+  return codex.face({id:art,kind,race:'human',name:o.name,category:'common',rarity:kind==='normal'?'common':null,art:'',mark:`<span class="seven-seal-tag">${ACTION_ICONS.seal}<b>PECSÉT</b></span>`,body:`<p>${effectText(o.description)}</p>`}).replace(/<span class="cardFooter">.*?<\/span>/,'<span class="cardFooter">PECSÉT</span>');
  }
- const choice=(c,o)=>o.kind==='building'?building(c,{type:o.id,level:1,id:'preview'}):o.kind==='seal'?seal(c,o):upgrade(c,o);
+ const choice=(c,o,unitView=false)=>o.kind==='building'?(unitView&&D[o.id].unit?unit(c,{type:o.id,level:1,id:'preview'},true):building(c,{type:o.id,level:1,id:'preview'})):o.kind==='seal'?seal(c,o):upgrade(c,o);
  const refresh=root=>{hydrateCardImages(root);requestAnimationFrame(()=>root.querySelectorAll('.cardFace').forEach(fitCardText));};
- return {building,upgrade,seal,choice,refresh};
+ return {building,unit,upgrade,seal,choice,refresh};
 }

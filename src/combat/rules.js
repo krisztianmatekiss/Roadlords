@@ -1,3 +1,4 @@
+import {unitHasBranch} from './unit-branch.js';
 import { trainingCostMultiplier } from '../data/human-upgrade-balance.js';
 import { SPEAR_VOLLEY_RANGE, rangedRange } from '../data/ranged-balance.js';
 import { assetUrl } from '../assets/urls.js';
@@ -561,7 +562,7 @@ export function register(runtime) {
     if (!target.alive) return 0;
     const before = target.hp,
       c = runtime.cityForSide(target.side);
-    if (type === 'physical' && target.key === 'knight' && runtime.hasBranch(c, 'stable', 'armored_knights')) amount *= .5;
+    if (type === 'physical' && target.key === 'knight' && unitHasBranch(runtime,target, 'stable', 'armored_knights')) amount *= .5;
     // Reached only after faction dodges and complete damage wards resolve.
     amount = runtime.undSuccessfulHitDamage?.(target, amount, type) ?? amount;
     amount=runtime.absorbHumanShields(target,amount);

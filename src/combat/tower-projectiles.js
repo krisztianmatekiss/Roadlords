@@ -1,3 +1,4 @@
+import {unitHasBranch} from './unit-branch.js';
 // Tower arrows use the battle clock, like unit projectiles. They share the
 // incoming-damage budget, but are never actors or unit-ability sources.
 export function installTowerProjectiles(R) {
@@ -18,7 +19,7 @@ export function installTowerProjectiles(R) {
     const source={id:`tower:${tower.id}`,key:'tower_arrow',side,lane:tower.lane,offset:(tower.lateral||0)+offset,alive:true};
     const a={start,launch:start,hit:start+.22,end:start+.22,recovery:0,lane:source.lane,offset:source.offset,to:target.lane,toOffset:target.offset||0,ranged:true,key:'tower_arrow',originHeight:42*(tower.gateTower?1.18:1)};
     let reserved=damage*(1+.25*R.orcCursePower(target,'curse'));
-    if(target.key==='orc_ram'||target.key==='knight'&&R.hasBranch(victim,'stable','armored_knights'))reserved*=.5;
+    if(target.key==='orc_ram'||target.key==='knight'&&unitHasBranch(R,target,'stable','armored_knights'))reserved*=.5;
     if(target.key.startsWith('und_skeleton'))reserved*=1-Math.min(.9,.25+.05*R.countNormal(victim,'skeleton_common_ranged_res'));
     target.roadIncomingDamage=(target.roadIncomingDamage||0)+reserved;
     R.ROAD.pending.push({u:source,t:target,a,structure:false,towerShot:true,damage,reserved});

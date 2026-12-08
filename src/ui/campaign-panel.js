@@ -1,3 +1,4 @@
+import {SEVEN_BUILDINGS as SLOT_BUILDINGS} from '../seven/data.js';
 import { createCodexCards } from './codex-cards.js';
 import { escapeText as esc } from './card-presentation.js';
 import { fitCardText } from './card-text-fit.js';
@@ -9,14 +10,15 @@ export function createCampaignPanel(R,C) {
   document.body.append(overlay);
   const cards=createCodexCards(R);let returnFocus=null;
   const button=(action,label,primary=false)=>`<button type="button" data-campaign-action="${action}" class="${primary?'primary':''}">${esc(label)}</button>`;
-  const definition=id=>C.run.race==='undead'?window.__ROADLORDS_UNDEAD__.buildings[id]:R.BUILDINGS[id];
+  const definition=id=>R.sevenMode?(id==='keep'?R.BUILDINGS.keep:SLOT_BUILDINGS[id]):C.run.race==='undead'?window.__ROADLORDS_UNDEAD__.buildings[id]:R.BUILDINGS[id];
   function passiveCard(html) {
     const template=document.createElement('template');template.innerHTML=html;
     template.content.querySelectorAll('nav,details,.upgradeRequirement,.deckBuildingBranch').forEach(el=>el.remove());
     return template.innerHTML;
   }
-  const upgradeCard=entry=>passiveCard(cards.upgrade(C.cardOption(entry),entry.kind,C.run.race));
+  const upgradeCard=entry=>R.sevenMode?R.sevenMode.cards.upgrade(R.sevenMode.previewCity(C.run.race),C.cardOption(entry)):passiveCard(cards.upgrade(C.cardOption(entry),entry.kind,C.run.race));
   const buildingCard=(id,level,branch=null)=>{
+    if(R.sevenMode){const S=R.sevenMode,c=S.previewCity(C.run.race);if(id==='keep'){for(const k of Object.keys(c.seven.hq))c.seven.hq[k]=level;S.recompute(c,false);return S.cards.capital(c);}return S.cards.building(c,{type:id,id:'preview',level});}
     const city=R.cardBuildingCopy.cityFor(C.run.race,id,level)[0];
     if(branch)city.l4Branches[id]=branch;
     return passiveCard(cards.building(id,C.run.race,city));
@@ -26,7 +28,7 @@ export function createCampaignPanel(R,C) {
     if(!type)return `<p class="campaignLead">Válassz egy jutalmat. A hatása a kampány végéig megmarad.</p><div class="campaignRewardTypes">${options.map(o=>`<button type="button" data-campaign-reward-type="${o.type}"${o.enabled?'':' disabled'}><strong>${esc(o.title)}</strong><span>${esc(o.description)}</span>${o.enabled?'':`<small>${o.type==='legendary'?'Ebben a harcban nem szereztél legendás lapot.':o.type==='normal'?'Legalább három új fejlesztéspéldány szükséges.':o.type==='starter'?'Nincs új, továbbvihető épülettípus.':'Minden startered L4-es.'}</small>`}</button>`).join('')}</div>`;
     const back=button('reward-back','Másik jutalom');
     if(type==='starter'||type==='level'){
-      const ids=type==='starter'?run.loot.unlocked.filter(id=>!Object.hasOwn(run.starters,id)):Object.keys(run.starters).filter(id=>run.starters[id].level<4);
+      const ids=type==='starter'?run.loot.unlocked.filter(id=>!Object.hasOwn(run.starters,id)):Object.keys(run.starters).filter(id=>R.sevenMode||run.starters[id].level<4);
       if(C.rewardBuilding){
         const id=C.rewardBuilding;
         return `${back}<p class="campaignLead">${esc(definition(id).name)} · válassz L4 ágat</p><div class="campaignBranchChoices">${C.branches(run.race,id).map(b=>`<button type="button" data-campaign-branch="${b.id}"><strong>${esc(b.name)}</strong><span>${esc(b.description)}</span></button>`).join('')}</div>`;
@@ -67,8 +69,8 @@ export function createCampaignPanel(R,C) {
     const setup=`<div class="campaignNew"><label for="campaignRace">Válassz népet</label><select id="campaignRace">${Object.entries(R.FACTIONS).map(([id,d])=>`<option value="${id}"${run?.race===id?' selected':''}>${esc(d.name)}</option>`).join('')}</select>${button('new','Új kampány indítása',true)}${run?'<small>Új kampány indításakor a korábbi végigjátszás mentése felülíródik.</small>':''}</div>`;
     const owned=run?`<details class="campaignOwned"><summary>Kampányelőnyök · ${Object.keys(run.starters).length} starter · ${run.permanent.reduce((n,c)=>n+c.count,0)} fejlesztés</summary><h3>Kezdéskor elérhető épületek</h3><ul class="campaignStarterList">${Object.entries(run.starters).map(([id,b])=>`<li><b>${esc(definition(id).name)}</b> · L${b.level}${b.branch?' · '+esc(C.branches(run.race,id).find(x=>x.id===b.branch)?.name||''):''}</li>`).join('')}</ul>${run.permanent.length?`<h3>Permanens fejlesztések</h3><div class="campaignRelicShelf">${run.permanent.map(entry=>`<div><span class="campaignCardLabel">${entry.count} példány</span>${upgradeCard(entry)}</div>`).join('')}</div>`:''}</details>`:'';
     const results=run?.results.length?`<p class="campaignResults">Megnyert harcok: ${run.results.length} / 5 · Összes játékidő: ${R.fmt(run.results.reduce((n,r)=>n+r.time,0))}</p>`:'';
-    overlay.innerHTML=`<section class="campaignPanel"><header><div><small>ROADLORDS · HADJÁRAT</small><h2 id="campaignTitle">${title}</h2></div>${button('menu','Főmenü')}</header>${progress}${body}${results}${owned}${run?`<details class="campaignNewDetails"><summary>Új kampány</summary>${setup}</details>`:setup}<footer><p>A starter szintek és permanens lapok megmaradnak. Az épületeket minden harcban ki kell fizetned és felépítened.</p><p class="campaignSaveStatus" role="status">${esc(C.message||'A kampány a harcok között automatikusan mentődik ebben a böngészőben.')}</p>${R.state.ended&&C.active?button('summary','Csataösszesítő'):''}</footer></section>`;
-    overlay.querySelectorAll('.cardFace').forEach(fitCardText);
+    overlay.innerHTML=`<section class="campaignPanel"><header><div><small>ROADLORDS · HADJÁRAT</small><h2 id="campaignTitle">${title}</h2></div>${button('menu','Főmenü')}</header>${progress}${body}${results}${owned}${run?`<details class="campaignNewDetails"><summary>Új kampány</summary>${setup}</details>`:setup}<footer><p>${R.sevenMode?'A starter épületeid ingyen, a megszerzett kezdőszintjükön állnak fel. A permanens lapok megmaradnak.':'A starter szintek és permanens lapok megmaradnak. Az épületeket minden harcban ki kell fizetned és felépítened.'}</p><p class="campaignSaveStatus" role="status">${esc(C.message||'A kampány a harcok között automatikusan mentődik ebben a böngészőben.')}</p>${R.state.ended&&C.active?button('summary','Csataösszesítő'):''}</footer></section>`;
+    overlay.querySelectorAll('.cardFace').forEach(fitCardText);if(R.sevenMode)R.sevenMode.cards.refresh(overlay);
     const panel=overlay.querySelector('.campaignPanel');panel.dataset.campaignView=viewKey;panel.scrollTop=scroll;
     if(C.loading){const b=overlay.querySelector('[data-campaign-action="battle"]');if(b){b.disabled=true;b.textContent='Egységképek betöltése…';}}
     if(focused){

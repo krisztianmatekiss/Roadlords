@@ -70,10 +70,11 @@ initializeCardTextFit();
 installChronicleWorld(game);
 installBattlePresentationBudget(game);
 installBattleLayout(game);
+const slots=installSevenMode(game);
 installCampaign(game);
-if (!sevenRequested()) installCardArtPreloader(game);
+slots?.integrateCampaign(game.campaign);
+installCardArtPreloader(game);
 installOpeningMenu(game);
-installSevenMode(game);
 applyAppIdentity();
 window.__ROADLORDS_RUNTIME__ = game;
 // The static legacy board must not paint before the menu and its styles exist.

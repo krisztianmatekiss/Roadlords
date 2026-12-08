@@ -1,3 +1,4 @@
+import {unitHasBranch} from '../../combat/unit-branch.js';
 import { UNDEAD_FACTION_PATCH as PATCH } from '../../data/undead-faction-patch.js';
 import { necromancerSummonInterval } from '../../combat/unit-update.js';
 import { WORLD_UNITS_PER_METRE } from '../../world/measurements.js';
@@ -159,7 +160,7 @@ export function initializeUndeadCombat(R) {
     u.orcLastEvaded = true;
     mirror(u);
     R.undAfterGhostDodge?.(u);
-    if (!secondary && source?.alive && R.hasBranch(own(u), 'und_ghost_spawner', 'revenant'))
+    if (!secondary && source?.alive && unitHasBranch(R,u, 'und_ghost_spawner', 'revenant'))
       withSource({ source: u, attack: true, secondary: true }, () =>
         R.damageUnit(source, amount * 0.5, 'magic'),
       );
@@ -394,7 +395,7 @@ export function initializeUndeadCombat(R) {
       }
       if (u.key === 'und_zombie') {
         R.undZombiePoisonBurst(u);
-        if (!u.undCorpseClaim && R.hasBranch(c, 'und_morgue', 'dismantling'))
+        if (!u.undCorpseClaim && unitHasBranch(R,u, 'und_morgue', 'dismantling'))
           for(let i=0;i<2;i++)R.undSpawn(c, 'und_skeleton', deadLane, deadOffset+(i?6:-6), {
             undSummoned: !!u.undSummoned,
             undNoArmySlot: !!u.undNoArmySlot,
@@ -430,7 +431,7 @@ export function initializeUndeadCombat(R) {
       }
     if (credit?.alive && credit.key === 'und_vampire' && credit.side !== side) {
       if (leg(credit, 'vampire_leg_frenzy')) credit.undFrenzy = (credit.undFrenzy || 0) + 1;
-      if (R.hasBranch(own(credit), 'und_vampire_castle', 'blood_hunt')) {
+      if (unitHasBranch(R,credit, 'und_vampire_castle', 'blood_hunt')) {
         const target = near(credit, opposite(credit.side), 120)
           .filter((v) => v !== u)
           .sort((a, b) => R.roadDistance(a, credit) - R.roadDistance(b, credit))[0];
@@ -455,7 +456,7 @@ export function initializeUndeadCombat(R) {
           u.undSummonClock %= interval;
           const spirits = leg(u, 'necro_leg_spirits'),
             siege = leg(u, 'necro_leg_siege'),
-            swarm = R.hasBranch(c, 'und_necro_spawner', 'skeleton_swarm');
+            swarm = unitHasBranch(R,u, 'und_necro_spawner', 'skeleton_swarm');
           const n = (3 + Number(spirits) + Number(siege)) * (swarm ? 2 : 1),
             target = siege && (u.roadAim?.alive ? u.roadAim : u.roadSeek?.alive ? u.roadSeek : null),
             center = target || u;
@@ -468,18 +469,18 @@ export function initializeUndeadCombat(R) {
                 (center.offset || 0) + Math.sin(a) * 24,
                 { undSummoned: true, undNoArmySlot: true, undSummonerId: u.id },
               );
-            if (spawn && !R.hasBranch(c, 'und_necro_spawner', 'eternal_army')) spawn.temporary = swarm ? 20 : 10;
+            if (spawn && !unitHasBranch(R,u, 'und_necro_spawner', 'eternal_army')) spawn.temporary = swarm ? 20 : 10;
             if (spawn) R.undeadSummonEffect?.(u, spawn);
           }
           const zombies=R.undLegendStacks(c,'necro_leg_zombie');
           for(let i=0;i<zombies*(swarm?2:1);i++){
             const born=R.undSpawn(c,'und_zombie',center.lane+(i%3-1)*16,(center.offset||0)+16,{undSummoned:true,undNoArmySlot:true,undSummonerId:u.id});
-            if(born&&!R.hasBranch(c,'und_necro_spawner','eternal_army'))born.temporary=swarm?20:10;
+            if(born&&!unitHasBranch(R,u,'und_necro_spawner','eternal_army'))born.temporary=swarm?20:10;
             if(born)R.undeadSummonEffect?.(u,born);
           }
         }
       }
-      if (u.key === 'und_zombie' && R.hasBranch(c, 'und_morgue', 'epidemic')) {
+      if (u.key === 'und_zombie' && unitHasBranch(R,u, 'und_morgue', 'epidemic')) {
         u.undAuraClock = (u.undAuraClock || 0) + dt;
         if (u.undAuraClock >= 1) {
           u.undAuraClock %= 1;

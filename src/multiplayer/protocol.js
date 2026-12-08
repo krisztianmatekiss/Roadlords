@@ -17,6 +17,7 @@ export function register(runtime) {
     return out;
   };
   runtime.mpSend = function mpSend(data) {
+    if (runtime.mpSendTransport?.(data)) return;
     if (runtime.MP.conn?.open) runtime.MP.conn.send(data);
   };
   runtime.mpStrategy = function mpStrategy(c) {

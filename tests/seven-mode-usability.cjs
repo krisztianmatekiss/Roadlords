@@ -1,0 +1,58 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+ const report={checks:[],errors:[]},check=(name,ok)=>{assert(ok,name);report.checks.push(name);console.log('PASS',name);};
+ try{
+  const p=await browser.newPage({viewport:{width:1600,height:1000}});await p.route('https://**/*',r=>r.abort());p.on('pageerror',e=>report.errors.push(e.message));
+  const url=new URL(process.env.ROADLORDS_TEST_URL||'http://127.0.0.1:4173/Roadlords/');url.searchParams.set('mode','seven');await p.goto(url.href);await p.waitForFunction(()=>window.__ROADLORDS_RUNTIME__?.sevenMode);
+  await p.locator('[data-ui=practice]').click();await p.waitForFunction(()=>__ROADLORDS_RUNTIME__.sevenMode.started);await p.evaluate(()=>{__ROADLORDS_RUNTIME__.state.running=false;__ROADLORDS_RUNTIME__.$('#pauseBtn').classList.add('on');});
+  const reserve=await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__,S=R.sevenMode,c=R.P,o=R.upgradeCatalog.option('gate_discipline','common');o.uid=S.offerKey(o);c.seven.offers=[o];c.seven.offerSerial++;S.changed();return c.garrisonCap;});
+  await p.locator('.seven-pick').click();
+  check('Gate Discipline adds its reserve capacity immediately, without buying a building level',await p.evaluate(before=>__ROADLORDS_RUNTIME__.P.garrisonCap===before+10,reserve));
+  await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__,S=R.sevenMode,c=R.P,o=S.pools(c).buildings.find(o=>o.id==='barracks');o.uid=S.offerKey(o);c.seven.offers=[o];c.seven.offerSerial++;S.changed();});
+  await p.locator('.seven-pick').click();await p.keyboard.press('Escape');
+  check('Escape cancels targeting and returns the same unspent building card',await p.evaluate(()=>{const x=__ROADLORDS_RUNTIME__.P.seven;return !x.pending&&x.picks===1&&x.offers.length===1&&x.offers[0].id==='barracks';})&&await p.locator('.seven-pick').isVisible());
+  await p.locator('.seven-pick').click();await p.locator('[data-empty="4"]').click();
+  await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__,S=R.sevenMode,c=R.P,b=c.buildings.find(b=>b.type==='barracks');c.garrison=Array.from({length:c.garrisonCap},()=>S.entry(c,b));S.changed();});
+  check('A full reserve is explained on the producer instead of silently stopping its progress',await p.locator('[data-slot="4"] .seven-work-state').isVisible()&&await p.locator('[data-slot="4"] .seven-work-state').innerText().then(s=>s==='Helyőrség tele'));
+  await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__,S=R.sevenMode,c=R.P,b=c.buildings.find(b=>b.type==='barracks');c.garrison=[];c.resources=R.C();b.progress=S.profile(c,b).time;S.changed();});
+  report.blocked=await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__,c=R.P,b=c.buildings.find(b=>b.type==='barracks'),e=document.querySelector('[data-slot="4"]');return {resources:c.resources,progress:b.progress,time:R.sevenMode.profile(c,b).time,status:e.querySelector('.seven-work-state').textContent,shortages:e.querySelectorAll('.seven-shortage').length,disabled:e.querySelector('[data-upgrade]').disabled};});
+  check('An unpaid recruit and missing upgrade resources are visibly distinguished',await p.locator('[data-slot="4"] .seven-work-state').innerText().then(s=>s==='Kevés nyersanyag')&&await p.locator('[data-slot="4"] .seven-shortage').count()>0&&await p.locator('[data-slot="4"] [data-upgrade]').isDisabled());
+  await p.locator('[data-ui=hq]').click();check('Capital detail upgrades also disable unaffordable purchases',await p.locator('#sevenPanel [data-hq]:disabled').count()===5);await p.locator('#sevenPanel').click({position:{x:5,y:5}});
+  check('Clicking the dialog backdrop closes the detail view',!await p.locator('#sevenPanel').isVisible());
+  await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__;R.P.resources={...R.P.caps};R.sevenMode.changed();});
+  check('Affordability colours recover as soon as the stock is replenished',await p.locator('[data-slot="4"] .seven-shortage').count()===0&&!await p.locator('[data-slot="4"] [data-upgrade]').isDisabled());
+  await p.locator('[data-ui=demolish]').click();check('Demolition mode has a persistent selected state',await p.locator('[data-ui=demolish]').getAttribute('aria-pressed')==='true');await p.keyboard.press('Escape');
+  check('Escape clears demolition mode and its selected state',await p.locator('[data-ui=demolish]').getAttribute('aria-pressed')==='false');
+  const source=p.locator('[data-slot="4"] .seven-slot-face');await source.hover();await p.waitForTimeout(600);
+  check('Hover enlargement waits rather than obscuring a quick pointer movement',!await p.locator('#sevenPreview').isVisible());await p.waitForTimeout(1100);await p.waitForFunction(()=>!document.getElementById('sevenPreview').hidden);
+  const original=await source.boundingBox(),preview=await p.locator('#sevenPreview').boundingBox();
+  await p.mouse.move(original.x+original.width/2,original.y-4);await p.waitForTimeout(60);await p.mouse.move(preview.x+preview.width/2,preview.y+preview.height-15);await p.waitForTimeout(350);
+  check('The preview survives crossing the gap and remains readable under the pointer',await p.locator('#sevenPreview').isVisible());await p.mouse.move(30,25);await p.waitForFunction(()=>document.getElementById('sevenPreview').hidden);
+  check('The preview closes after leaving both the source and enlargement',!await p.locator('#sevenPreview').isVisible());
+  const details=await p.evaluate(()=>{
+   const R=__ROADLORDS_RUNTIME__,S=R.sevenMode,c=R.P;c.buildings=c.buildings.filter(b=>b.type==='keep');c.seven.slots.fill(null);c.seven.offers=[];c.garrison=[];R.state.units=[];
+   const hall=S.insert(c,'townhall',0),armor=S.insert(c,'armorsmith',1),a=S.insert(c,'barracks',2),gym=S.insert(c,'seven_gym',3),b=S.insert(c,'barracks',4),library=S.insert(c,'library',5),otherHall=S.insert(c,'townhall',6);
+   S.recompute(c);const out={armor:S.description(c,armor),library:S.description(c,library),links:S.linkedBuildings(c,armor),a:a.id,hall:hall.id};
+   gym.seal={id:'double'};out.gymTime=S.gymProfile(c,gym).time;out.gymCopy=S.description(c,gym);
+   library.level=10000;out.libraryPeriod=S.supportPeriod(library);out.libraryCopy=S.description(c,library);library.level=1;
+   a.seal={id:'batch',name:'Tömeges képzés'};const prof=S.profile(c,a);out.price=R.RES.filter(k=>prof.cost[k]>0).map(k=>prof.cost[k]*prof.paid);S.changed();return out;
+  });
+  check('Supported building descriptions use the actual doubled effects',details.armor.includes('60%')&&details.library.includes('+2'));
+  check('The Practice Ground description uses its actual seal-adjusted training clock',details.gymTime===10&&details.gymCopy.includes('10 mp'));
+  check('Support timer descriptions respect the same minimum as the simulation',details.libraryPeriod===2&&details.libraryCopy.startsWith('2 mp'));
+  check('Support links identify the real producer and Town Hall relationship',details.links.includes(details.a)&&details.links.includes(details.hall));
+  await p.locator('[data-slot="1"] .seven-slot-face').hover();check('Hovering a support highlights the linked building cards',await p.locator('[data-slot="2"].seven-linked').count()===1&&await p.locator('[data-slot="0"].seven-linked').count()===1);
+  check('Batch training displays the total resource payment for the entire batch',await p.locator('[data-slot="2"] .seven-producer-summary').innerText().then(s=>details.price.every(n=>s.includes(String(n)))));
+  await p.mouse.move(20,25);
+  await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__;for(const rarity of ['common','uncommon'])R.applyChoice(R.P,R.upgradeCatalog.option('all_damage',rarity));R.sevenMode.changed();});await p.locator('[data-ui=deck]').click();
+  check('The deck groups editions into one upgrade with separate rarity counts',await p.locator('.seven-deck-rarities').count()===2&&await p.locator('.seven-deck-rarities').last().innerText().then(s=>s.toLocaleLowerCase('hu').includes('gyakori ×1')&&s.toLocaleLowerCase('hu').includes('ritka ×1')));await p.screenshot({path:'artifacts/seven-usability-deck.png'});await p.keyboard.press('Escape');
+  const lock=await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__,S=R.sevenMode,c=R.P;c.seven.locked={...S.pools(c).seals.find(o=>o.id==='haste')};for(const b of [...c.buildings])if(R.BUILDINGS[b.type]?.unit)S.remove(c,b.id);S.roll(c);return !c.seven.locked&&!c.seven.offers.some(o=>o.kind==='seal'&&o.id==='haste');});
+  check('A locked military seal cannot be stranded after its last valid producer is removed',lock);
+  check('Capacity bonuses remain whole numbers under fractional Town Hall multipliers',await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__,S=R.sevenMode,c=R.P;for(const b of [...c.buildings])if(b.type!=='keep')S.remove(c,b.id);const hall=S.insert(c,'townhall',0),house=S.insert(c,'house',1);hall.level=2;house.level=2;S.recompute(c);return Number.isInteger(c.armyCap)&&c.armyCap===60+S.capacityBonus(c,house)&&S.description(c,house).includes(String(S.capacityBonus(c,house)));}));
+  check('The legacy gate fragments are hidden beside the prototype capital',await p.locator('#playerGate').isHidden()&&await p.locator('.chronicleDoor').first().isHidden());
+  check('The practice bot uses duplicate picks as free levels instead of replacing its starter',await p.evaluate(()=>{const R=__ROADLORDS_RUNTIME__,S=R.sevenMode,c=R.E,x=c.seven,b=c.buildings.find(b=>b.type==='farm'),before={count:c.buildings.length,level:b.level},o=S.pools(c).buildings.find(o=>o.id==='farm');o.uid=S.offerKey(o);x.pending={...o};x.offers=[o];x.ai={seed:123,next:1e9,arrange:1e9};R.state.running=true;R.tick(.1);R.state.running=false;return c.buildings.length===before.count&&b.level===before.level+1&&!x.pending;}));
+  await p.evaluate(()=>__ROADLORDS_RUNTIME__.sevenMode.changed());await p.screenshot({path:'artifacts/seven-usability-play.png'});
+  check('The usability flow has no browser errors',report.errors.length===0);
+ }finally{fs.mkdirSync('artifacts',{recursive:true});fs.writeFileSync('artifacts/seven-mode-usability.json',JSON.stringify(report,null,2));await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

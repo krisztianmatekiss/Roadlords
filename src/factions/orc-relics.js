@@ -431,7 +431,7 @@ export function initializeFactionsOrcRelics(runtime) {
     if (orc(c)) {
       for (const ram of c.garrison.filter(e => e.key === 'orc_ram')) {
         ram.orcCargo ||= [];
-        const cap = runtime.ramCargoCapacity(c);
+        const cap = runtime.ramCargoCapacity(c,ram);
         let slots = ram.orcCargo.reduce((n, e) => n + runtime.orcArmyWeight(e, c), 0);
         for (let i = 0; i < c.garrison.length && ram.orcCargo.length < cap;) {
           const e = c.garrison[i],

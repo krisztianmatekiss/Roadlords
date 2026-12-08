@@ -1,3 +1,4 @@
+import {unitHasBranch} from './unit-branch.js';
 import { incomingDamageEstimate } from './target-budget.js';
 import { installHumanSpellEffects } from '../rendering/human-spell-effects.js';
 
@@ -146,7 +147,7 @@ export function installHumanUnitReview(R) {
     }
   };
   R.makeHumanRocks=u=>{
-    const scatter=R.hasBranch(own(u),'siegeworks','shrapnel'),copies=has(u,'catapult_double')?2:1,rocks=[];
+    const scatter=unitHasBranch(R,u,'siegeworks','shrapnel'),copies=has(u,'catapult_double')?2:1,rocks=[];
     const size=1+.1*R.countNormal(own(u),'cat_build');
     for(let copy=0;copy<copies;copy++){
       const count=scatter?3+Math.floor(Math.random()*3):1,weights=Array.from({length:count},()=>scatter?.5+Math.random():1),sum=weights.reduce((a,b)=>a+b,0);
@@ -176,12 +177,12 @@ export function installHumanUnitReview(R) {
   };
   R.updateHumanSpells=(u,opps,dt)=>{
     if(u.key!=='mage')return;
-    const now=R.ROAD.clock,c=own(u),flame=R.hasBranch(c,'magetower','flamethrower');
+    const now=R.ROAD.clock,c=own(u),flame=unitHasBranch(R,u,'magetower','flamethrower');
     if(!flame&&!has(u,'mage_fire_aura'))return;
     if(u.stunTime>0){u.humanFlameUntil=0;return;}
     if(flame&&(!(u.humanFlameAim?.alive)||now>=(u.humanFlameScan||0))){u.humanFlameAim=near(u,u.range,opposite(u.side)).filter(v=>R.roadCanPursue(u,v)).sort((a,b)=>R.roadDistance(u,a)-R.roadDistance(u,b)||a.id-b.id)[0];u.humanFlameScan=now+.2;}
     const target=flame&&u.humanFlameAim;
-    if(R.hasBranch(c,'magetower','flamethrower')&&target&&now>=(u.humanFlameReady||0)&&!(u.humanFlameUntil>now)){
+    if(unitHasBranch(R,u,'magetower','flamethrower')&&target&&now>=(u.humanFlameReady||0)&&!(u.humanFlameUntil>now)){
       u.humanFlameUntil=now+5;u.humanFlameReady=now+12;u.humanFlameTick=now;u.humanFlameLane=target.lane;u.humanFlameOffset=target.offset||0;
     }
     if(u.humanFlameUntil>now||u.humanFlameTick<u.humanFlameUntil){

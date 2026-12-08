@@ -1,10 +1,10 @@
 import { CAMPAIGN_RACES, campaignCardKey } from './definitions.js';
 
 export function installCampaignRewards(R,C) {
-  C.branches=(race,id)=>race==='undead'?window.__ROADLORDS_UNDEAD__.buildings[id]?.branches||[]
+  C.branches=(race,id)=>R.sevenMode?[]:race==='undead'?window.__ROADLORDS_UNDEAD__.buildings[id]?.branches||[]
     :race==='orc'&&id==='keep'?window.__ROADLORDS_ORCS__.keepBranches:R.V4_BRANCHES[id]||[];
   C.catalog=Object.fromEntries(CAMPAIGN_RACES.map(race=>[race,{
-    basics:[...R.factionBasics(race)],
+    basics:[...R.factionBasics(race)],slotRules:!!R.sevenMode,seals:Object.fromEntries(Object.keys(R.BUILDINGS).map(id=>[id,R.BUILDINGS[id]?.unit?(R.V4_BRANCHES[id]||[]).map(b=>b.id):[]])),
     buildings:Object.fromEntries(Object.entries(R.BUILDINGS).filter(([id,d])=>R.factionMatches(race,d,id)).map(([id])=>[id,C.branches(race,id).map(b=>b.id)])),
     normals:Object.fromEntries(R.NORMAL.filter(d=>(d.race||'human')===race).map(d=>[d.id,Object.keys(R.upgradeCatalog.editions(d.id))])),
     legends:R.LEGENDARY.filter(d=>(d.race||'human')===race).map(d=>d.id),
@@ -15,8 +15,8 @@ export function installCampaignRewards(R,C) {
     const run=C.run,loot=run?.loot;
     if(run?.status!=='reward'||!loot)return [];
     return [
-      {type:'level',title:'Starter fejlesztése',description:'Egy kezdő épülettípusod +1 kezdőszintet kap.',enabled:Object.values(run.starters).some(b=>b.level<4)},
-      {type:'starter',title:'Új starter',description:'Egy most feloldott épülettípus ezentúl kezdettől elérhető.',enabled:loot.unlocked.some(id=>!Object.hasOwn(run.starters,id))},
+      {type:'level',title:'Starter fejlesztése',description:'Egy kezdő épülettípusod +1 kezdőszintet kap.',enabled:R.sevenMode||Object.values(run.starters).some(b=>b.level<4)},
+      {type:'starter',title:'Új starter',description:'Egy most feloldott épülettípus ezentúl kezdettől elérhető.',enabled:(!R.sevenMode||Object.keys(run.starters).length<8)&&loot.unlocked.some(id=>!Object.hasOwn(run.starters,id))},
       {type:'normal',title:'3 permanens fejlesztés',description:'Tarts meg három gyakori, ritka vagy epikus lappéldányt.',enabled:loot.cards.filter(c=>c.kind==='normal').reduce((n,c)=>n+c.count,0)>=3},
       {type:'legendary',title:'1 permanens legendás',description:'Tarts meg egy ebben a csatában megszerzett legendás lapot.',enabled:loot.cards.some(c=>c.kind==='legendary')},
     ];
@@ -30,11 +30,12 @@ export function installCampaignRewards(R,C) {
     if(C.loading||!run||!choice||!C.rewardOptions().some(o=>o.type===choice.type&&o.enabled))return false;
     if(choice.type==='level'){
       if(!Object.hasOwn(run.starters,choice.id))return false;
-      const b=run.starters[choice.id];if(!b||b.level>=4)return false;
+      const b=run.starters[choice.id];if(!b||!R.sevenMode&&b.level>=4)return false;
       const branches=C.branches(run.race,choice.id),target=b.level+1;
       if(target===4&&branches.length&&!branches.some(b=>b.id===choice.branch))return false;
       b.level=target;b.branch=target===4&&branches.length?choice.branch:null;
     }else if(choice.type==='starter'){
+      if(R.sevenMode&&Object.keys(run.starters).length>=8)return false;
       if(!run.loot.unlocked.includes(choice.id)||Object.hasOwn(run.starters,choice.id)||!Object.hasOwn(C.catalog[run.race].buildings,choice.id))return false;
       run.starters[choice.id]={level:1,branch:null};
     }else{

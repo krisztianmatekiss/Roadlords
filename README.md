@@ -1,4 +1,15 @@
-# Roadlords · V4.99.4
+# Roadlords · V5.0.0
+
+## V5.0.0 – Hét épülethely, mindhárom néppel
+
+- A gyors játék, kampány, többjátékos és AI–AI ugyanazt az új rendszert használja. Hét átrendezhető épülethely, külön fejleszthető főépület.
+- Ingyenes épületválasztás, azonnali elhelyezés; duplikált lapból +1 szint. Nyersanyagos szintezés, összevonás, épületenként egy pecsét.
+- Ork és élőhalott épületkészlet, szomszédsági támogatók. Nincs élőhalott épületfenntartás vagy Lélekhorgony. A Sötét Őrtorony növekvő sebzésű sugarakkal működik.
+- Közös kártyaadatok a választásokban, lexikonban, pakliban és kampányban. A régi katonai L4-ágak pecsétek, a támogatóké megszűntek.
+- Közös, külön-külön futó AI, amely az aktuális gazdaságot, befektetéseket és szomszédságokat értékeli.
+- Javított hover, látható árak, termelési akadályok, egységoldal és pecsétjelölés. Saját pakli bal alul, ellenfél paklija jobb felül.
+
+[Részletek, induló balansz és ellenőrzés](docs/new-rules-5.0.md). Az online szabályprotokoll **5**; a régi emberi teszt nem külön játékmód többé.
 
 ## V4.99.4 – A pálya és a kezelősáv arányai
 

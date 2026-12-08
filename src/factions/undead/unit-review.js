@@ -1,3 +1,4 @@
+import {unitHasBranch} from '../../combat/unit-branch.js';
 import { UNDEAD_REVIEW as B, UNDEAD_REVIEW_LEGENDS } from '../../data/undead-unit-review.js';
 
 // One authoritative implementation for normal play, campaign and spectator games.
@@ -30,7 +31,7 @@ export function installUndeadUnitReview(R){
   const register=(u,t,b)=>{let owners=beamOwners.get(t.id);if(!owners)beamOwners.set(t.id,owners=new Map());owners.set(u.id,{u,beam:b});};
   R.undReviewBeamConnected=(u,t,b)=>{
     register(u,t,b);
-    if(R.hasBranch(own(u),'und_lich_spawner','wither_bond')){b.stunUntil=now()+B.lichStun;t.stunTime=Math.max(t.stunTime||0,B.lichStun);}
+    if(unitHasBranch(R,u,'und_lich_spawner','wither_bond')){b.stunUntil=now()+B.lichStun;t.stunTime=Math.max(t.stunTime||0,B.lichStun);}
     if(has(u,'lich_leg_curse'))curse(t,.2);
   };
   R.undReviewBeamTick=(u,t,b)=>{
@@ -114,17 +115,17 @@ export function installUndeadUnitReview(R){
     if(!['und_ghost','und_vampire','und_lich'].includes(u.key))return false;
     if((u.undReviewScanAt||0)>now())return false;u.undReviewScanAt=now()+.2;
     const ready=u.undReviewReady||{};
-    if(u.key==='und_ghost'&&R.hasBranch(own(u),'und_ghost_spawner','phasewalker')&&(ready.teleport||0)<=now()){
+    if(u.key==='und_ghost'&&unitHasBranch(R,u,'und_ghost_spawner','phasewalker')&&(ready.teleport||0)<=now()){
       const t=near(u,B.ghostVision,opposite(u.side)).filter(v=>v.tags.includes('ranged')&&R.roadCanPursue(u,v)).sort((a,b)=>R.roadDistance(u,a)-R.roadDistance(u,b)||a.id-b.id)[0];
       if(t){const from=u.lane,offset=u.offset||0;R.setBattleLane(u,t.lane-(u.side==='player'?1:-1)*15);u.offset=t.offset||0;u.roadHomeOffset=u.offset;u.roadAim=t;u.roadSeek=t;u.cooldown=0;(u.undReviewReady||={}).teleport=now()+B.ghostTeleportCooldown;R.undConvergenceFx(own(u),'shadow',from,offset,.6);R.undConvergenceFx(own(u),'shadow',u.lane,u.offset,.6);R.roadReindex();}
     }
     if(u.key==='und_vampire'){
-      if(R.hasBranch(own(u),'und_vampire_castle','blood_brotherhood')&&(ready.hypnosis||0)<=now()){
+      if(unitHasBranch(R,u,'und_vampire_castle','blood_brotherhood')&&(ready.hypnosis||0)<=now()){
         const t=near(u,B.hypnosisRange,opposite(u.side)).filter(v=>R.roadCanPursue(u,v)&&!v.orcHeldBy&&!v.orcFlight).sort((a,b)=>R.roadDistance(u,a)-R.roadDistance(u,b)||a.id-b.id)[0];if(t){startCast(u,'hypnosis',t,B.hypnosisCooldown);return true;}
       }
       if(has(u,'vampire_leg_bite')&&(ready.bite||0)<=now()){const t=near(u,u.range,opposite(u.side)).find(v=>R.roadCanPursue(u,v));if(t){startCast(u,'bite',t,B.biteCooldown);return true;}}
     }
-    if(u.key==='und_lich'&&R.hasBranch(own(u),'und_lich_spawner','endless_hunger')&&(ready.lich_pulse||0)<=now()&&near(u,B.lichPulseRange,opposite(u.side)).some(v=>R.roadCanPursue(u,v)&&!u.undBeams.some(b=>b.id===v.id))){startCast(u,'lich_pulse',null,B.lichPulseCooldown);return true;}
+    if(u.key==='und_lich'&&unitHasBranch(R,u,'und_lich_spawner','endless_hunger')&&(ready.lich_pulse||0)<=now()&&near(u,B.lichPulseRange,opposite(u.side)).some(v=>R.roadCanPursue(u,v)&&!u.undBeams.some(b=>b.id===v.id))){startCast(u,'lich_pulse',null,B.lichPulseCooldown);return true;}
     return false;
   };
   const battle=R.updateBattle;

@@ -17,7 +17,7 @@ export function installCardArtPreloader(R){
     };
     for(const race of ['human','orc','undead']){
       const matches=(d,key)=>R.factionMatches(race,d,key);
-      for(const [key,d]of Object.entries(R.BUILDINGS))if(matches(d,key))collect(cards.building(key,race));
+      for(const [key,d]of Object.entries(R.BUILDINGS))if(matches(d,key)){if(R.sevenMode){const S=R.sevenMode,c=S.previewCity(race);collect(key==='keep'?S.cards.capital(c):S.cards.building(c,{type:key,level:1,id:'preview'}));}else collect(cards.building(key,race));}
       for(const [key,d]of Object.entries(R.UNITS))if(matches(d,key))collect(cards.unit(key,d,race));
       for(const [list,kind]of [[R.NORMAL,'normal'],[R.LEGENDARY,'legendary']])for(const d of list)if(matches(d,d.id))collect(cards.upgrade(d,kind,race));
       // Give the progress bar and title a paint opportunity between factions.

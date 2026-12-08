@@ -1,3 +1,4 @@
+import {unitHasBranch} from './unit-branch.js';
 import { ORC_REVIEW as B, ORC_REVIEW_LEGENDS, ORC_REVIEW_BRANCHES } from '../data/orc-unit-review.js';
 import { installOrcTrollAbilities } from './orc-troll-abilities.js';
 import { installOrcRamPassengers } from './orc-ram-passengers.js';
@@ -38,8 +39,8 @@ export function installOrcUnitReview(R){
   return {description:R.LEGENDARY.find(d=>d.id===o.id).description,context:'',specialization:'',stacking:o.id==='orc_warg_all_spears'?`Felvéve: ${n}/3 → ${next}/3`:'Halmozható.',rows:o.id==='orc_warg_all_spears'?[{label:'Dobás gyakorisága',before:`Minden ${4-n}. támadás`,after:next===3?'Minden támadás':`Minden ${4-next}. támadás`}]:[{label:'Kritikus esély / sebzés',before:`+${50*n}% / +${50*n}%`,after:`+${50*next}% / +${50*next}%`}]};
  };
  R.wargMeleeRange=u=>30*(1+.1*R.countNormal(own(u),'orc_warg_range'));
- R.wargThrowRange=u=>230*(1+.1*R.countNormal(own(u),'orc_warg_range'))*(R.hasBranch(own(u),'orc_warg','pack')?.5:1);
- R.ramCargoCapacity=c=>(4+2*R.countNormal(c,'orc_cargo'))*(R.hasBranch(c,'orc_ram','rush')?2:1);
+ R.wargThrowRange=u=>230*(1+.1*R.countNormal(own(u),'orc_warg_range'))*(unitHasBranch(R,u,'orc_warg','pack')?.5:1);
+ R.ramCargoCapacity=(c,u=null)=>(4+2*R.countNormal(c,'orc_cargo'))*((u?unitHasBranch(R,u,'orc_ram','rush',c):R.hasBranch(c,'orc_ram','rush'))?2:1);
  const stats=R.statsFor;
  R.statsFor=(c,e)=>{const s=stats(c,e);if(e.key==='orc_warg')s.range=(stacks(c,'orc_warg_all_spears')>=3?230*(R.hasBranch(c,'orc_warg','pack')?.5:1):s.range)*(1+.1*R.countNormal(c,'orc_warg_range'));if(e.key==='orc_troll')s.hp+=e.orcConsumedHp||0;return s;};
  const crit=window.__ROADLORDS_ORCS__.critMult;
@@ -50,7 +51,7 @@ export function installOrcUnitReview(R){
   return (base+.5*n)**(full+(rest>0&&Math.random()<rest?1:0));
  };
  const baseDamage=R.attackBaseDamage;
- R.attackBaseDamage=(u,t,m=1)=>baseDamage(u,t,m)*(u.key==='orc_warg'&&!u.orcUsingSpear&&!u.orcSpearReady&&R.hasBranch(own(u),'orc_warg','pack')?2:1);
+ R.attackBaseDamage=(u,t,m=1)=>baseDamage(u,t,m)*(u.key==='orc_warg'&&!u.orcUsingSpear&&!u.orcSpearReady&&unitHasBranch(R,u,'orc_warg','pack')?2:1);
  R.orcShieldDamageFactor=(source,ctx)=>source?.key==='orc_shaman'&&ctx?.attack&&has(source,'orc_shaman_shield')?3:1;
  const attackSpeed=R.orcAttackSpeedMult13;
  R.orcAttackSpeedMult13=u=>attackSpeed(u)*(u.key==='orc_troll'&&u.hp<u.maxHp*.1&&has(u,'orc_last_rampage')?3:1);
@@ -93,7 +94,7 @@ export function installOrcUnitReview(R){
     for(let i=0;i<5&&v;i++){
      seen.add(v.id);R.orcReviewFx?.('lightning',last,v);
      R.damageUnit(v,R.attackBaseDamage(u,v,m*2**-i),u.damageType);
-     if(v.alive&&!v.orcLastEvaded)window.__ROADLORDS_ORCS__.applyCurse(v,'curse',4,(Math.min(.6,.25+.04*R.countNormal(own(u),'orc_curse_duration')))/.25,R.hasBranch(own(u),'orc_shaman','strong_curses'));
+     if(v.alive&&!v.orcLastEvaded)window.__ROADLORDS_ORCS__.applyCurse(v,'curse',4,(Math.min(.6,.25+.04*R.countNormal(own(u),'orc_curse_duration')))/.25,unitHasBranch(R,u,'orc_shaman','strong_curses'));
      last=v;v=near(last,B.chainRange,opposite(u.side)).filter(x=>!seen.has(x.id)&&!primaries.has(x.id)).sort((a,b)=>R.roadDistance(last,a)-R.roadDistance(last,b)||a.id-b.id)[0];
     }
    });
@@ -105,14 +106,14 @@ export function installOrcUnitReview(R){
  const structure=R.roadRealStructure;
  R.roadRealStructure=(u,t,...args)=>{
   if((u.orcBlindTime||0)>0&&Math.random()<B.blindMiss){missAttack(u);return;}
-  const melee=u.key==='orc_warg'&&!u.orcSpearReady,m=(melee&&R.hasBranch(own(u),'orc_warg','pack')?2:1)*(u.cat!=='siege'&&!t.capital&&(t.orcBreachUntil||0)>R.ROAD.clock?B.ramBreachMultiplier:1);
+  const melee=u.key==='orc_warg'&&!u.orcSpearReady,m=(melee&&unitHasBranch(R,u,'orc_warg','pack')?2:1)*(u.cat!=='siege'&&!t.capital&&(t.orcBreachUntil||0)>R.ROAD.clock?B.ramBreachMultiplier:1);
   const d=u.damage,b=u.buildingDamage,opening=R.openingAttackMultiplier(u);u.damage*=m;u.buildingDamage*=m;
   try{
    const out=structure(u,t,...args);
    if(u.key==='orc_ram'&&t.alive&&!t.capital&&has(u,'orc_ram_breach'))t.orcBreachUntil=R.ROAD.clock+B.ramBreachDuration;
    if(u.key==='orc_troll'){
     u.attackCount=(u.attackCount||0)+1;
-    const quake=has(u,'orc_troll_quake')&&u.attackCount%3===0,center={lane:t.lane,offset:t.offset??t.lateral??0},radius=u.aoe*(quake?3:1),ratio=R.hasBranch(own(u),'orc_troll','earthshaker')?1:.5;
+    const quake=has(u,'orc_troll_quake')&&u.attackCount%3===0,center={lane:t.lane,offset:t.offset??t.lateral??0},radius=u.aoe*(quake?3:1),ratio=unitHasBranch(R,u,'orc_troll','earthshaker')?1:.5;
     R.withCombatSource(u,{ranged:false,kind:'troll_splash'},()=>{for(const v of near(center,radius,opposite(u.side))){R.damageUnit(v,R.attackBaseDamage(u,v,opening*ratio),'physical');if(quake&&v.alive&&!v.orcLastEvaded)v.stunTime=Math.max(v.stunTime||0,1);}});
    }
    return out;

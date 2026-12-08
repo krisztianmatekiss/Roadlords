@@ -24,6 +24,7 @@ export function initializeEconomyMatchStatistics(runtime) {
     maxGarrison: 0
   });
   const statsOf = c => c._matchStats || (c._matchStats = makeStats());
+  runtime.matchStatistics={of:statsOf,reset:c=>(c._matchStats=makeStats())};
   statsOf(runtime.P);
   statsOf(runtime.E);
   runtime.P.resources = startingResources(runtime.P.race);

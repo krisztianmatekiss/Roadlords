@@ -105,11 +105,22 @@ export function readCampaignRun(text,catalog) {
       else if(id==='barracks'&&value.starters[id]?.branch==='cavalry_barracks')value.starters[id].branch='dual_blades';
     }
     if(Array.isArray(value.loot?.unlocked))value.loot.unlocked=value.loot.unlocked.filter(id=>!REMOVED_BUILDINGS.has(id));
+    if(rules.slotRules){
+      for(const id of Object.keys(value.starters||{}))if(!Object.hasOwn(rules.buildings,id))delete value.starters[id];
+      for(const id of ['keep',...rules.basics])if(!Object.hasOwn(value.starters,id))value.starters[id]={level:1,branch:null};
+      for(const entries of [value.permanent,value.loot?.cards])if(Array.isArray(entries))for(let i=entries.length-1;i>=0;i--)if(entries[i].kind==='legendary'?!rules.legends.includes(entries[i].id):!rules.normals[entries[i].id])entries.splice(i,1);
+      if(value.loot?.unlocked)value.loot.unlocked=value.loot.unlocked.filter(id=>Object.hasOwn(rules.buildings,id));
+    }
     const building=id=>Object.hasOwn(rules.buildings,id);
     const card=entry=>entry&&Number.isInteger(entry.count)&&entry.count>0&&entry.count<=10000&&(entry.kind==='normal'?rules.normals[entry.id]?.includes(entry.rarity):entry.kind==='legendary'&&rules.legends.includes(entry.id)&&!entry.rarity);
-    if(!value.starters||Array.isArray(value.starters)||Object.keys(value.starters).length>rules.basics.length+5)return null;
+    if(!value.starters||Array.isArray(value.starters)||Object.keys(value.starters).length>(rules.slotRules?8:rules.basics.length+5))return null;
     for(const id of ['keep',...rules.basics])if(!Object.hasOwn(value.starters,id))return null;
-    for(const [id,b]of Object.entries(value.starters))if(!building(id)||!b||!Number.isInteger(b.level)||b.level<1||b.level>4||(b.level===4&&rules.buildings[id].length?!rules.buildings[id].includes(b.branch):b.branch!==null))return null;
+    if(rules.slotRules)for(const [id,b]of Object.entries(value.starters)){
+      if(b.branch&&rules.seals[id]?.includes(b.branch))b.seal=b.branch;
+      b.branch=null;
+      if(b.seal&&!rules.seals[id]?.includes(b.seal))delete b.seal;
+    }
+    for(const [id,b]of Object.entries(value.starters))if(!building(id)||!b||!Number.isInteger(b.level)||b.level<1||b.level>(rules.slotRules?10000:4)||(!rules.slotRules&&(b.level===4&&rules.buildings[id].length?!rules.buildings[id].includes(b.branch):b.branch!==null)))return null;
     if(!Array.isArray(value.permanent)||!value.permanent.every(card)||value.permanent.reduce((n,c)=>n+c.count,0)>stage*3||new Set(value.permanent.map(campaignCardKey)).size!==value.permanent.length)return null;
     if(!Array.isArray(value.rewards)||value.rewards.length>stage)return null;
     const loot=value.loot;
@@ -117,6 +128,6 @@ export function readCampaignRun(text,catalog) {
       if(!loot||!Array.isArray(loot.unlocked)||!loot.unlocked.every(building)||new Set(loot.unlocked).size!==loot.unlocked.length||!Array.isArray(loot.cards)||!loot.cards.every(card)||new Set(loot.cards.map(campaignCardKey)).size!==loot.cards.length)return null;
     }else if(loot!==null)return null;
     const clean=c=>({id:c.id,kind:c.kind,...(c.rarity?{rarity:c.rarity}:{}),count:c.count});
-    return {...newCampaignRun(race,seed,rules.basics),stage,status,starters:Object.fromEntries(Object.entries(value.starters).map(([id,b])=>[id,{level:b.level,branch:b.branch}])),permanent:value.permanent.map(clean),rewards:value.rewards.slice(),loot:loot?{unlocked:[...loot.unlocked],cards:loot.cards.map(clean)}:null,results:Array.isArray(value.results)?value.results.slice(0,5).filter(x=>Number.isFinite(x?.time)&&x.time>=0).map(x=>({time:x.time})):[],...(value.migrated?{migrated:true}:{})};
+    return {...newCampaignRun(race,seed,rules.basics),stage,status,starters:Object.fromEntries(Object.entries(value.starters).map(([id,b])=>[id,{level:b.level,branch:b.branch,...(b.seal?{seal:b.seal}:{})}])),permanent:value.permanent.map(clean),rewards:value.rewards.slice(),loot:loot?{unlocked:[...loot.unlocked],cards:loot.cards.map(clean)}:null,results:Array.isArray(value.results)?value.results.slice(0,5).filter(x=>Number.isFinite(x?.time)&&x.time>=0).map(x=>({time:x.time})):[],...(value.migrated?{migrated:true}:{})};
   }catch{return null;}
 }

@@ -123,7 +123,7 @@ export function installSevenMode(R){
  S.changed=()=>{
   renderNotice();if(!S.started){if(S.room){$('#sevenRoom').hidden=false;$('#sevenRoom').innerHTML=`<p>Szobakód</p><input readonly value="${escape(S.room)}"><button data-ui="copy-room">Meghívó másolása</button>`;}return;}
   const c=R.P,f=S.flow(c);for(const city of [R.P,R.E]){const st=R.matchStatistics.of(city);st.maxField=Math.max(st.maxField,R.fieldUnitCount(city));st.maxGarrison=Math.max(st.maxGarrison,R.reserveCount(city));}
-  const resources=$('#sevenResources'),resourceKeys=c.race==='undead'?['wood']:R.RES,resourceKind=c.race==='undead'?'souls':'materials';
+  const resources=$('#sevenResources'),resourceKeys=c.race==='undead'?['wood']:R.RES,resourceKind=c.race;
   if(resources.dataset.kind!==resourceKind){
    resources.dataset.kind=resourceKind;
    resources.innerHTML=resourceKeys.map(k=>`<div data-stock-resource="${k}"><span>${R.resourceIconTag(k,true)}</span><div class="seven-stock"><b></b><small></small></div><div class="seven-rates" title="Termelés és teljes képzési fogyasztás másodpercenként"><i></i><em></em></div></div>`).join('');

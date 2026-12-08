@@ -5,6 +5,7 @@ export {SLOT_STARTERS,SLOT_BALANCE,SLOT_REMOVED_UPGRADES} from './faction-data.j
 export const SLOT_COUNT=7;
 export const STARTING_BUILDINGS=Object.freeze(['lumber','stonecutter','farm','warehouse']);
 export const PRICE_GROWTH=1.32;
+export const PICK_RULES=Object.freeze({legendaryChance:.2,legendaryMisses:5,legendaryWait:180,sealChance:.15});
 const b=(name,icon,wood,stone,extra={})=>({race:'human',name,icon,cost:{wood,stone,food:0},...extra});
 export const SEVEN_BUILDINGS={
  lumber:b('Favágó','🪓',35,10,{economy:'wood'}),stonecutter:b('Kővágó','⛏',30,20,{economy:'stone'}),farm:b('Farm','🌾',30,10,{economy:'food'}),
@@ -43,4 +44,4 @@ export function mergedLevel(type,credit){const base=coins(upgradePrice(type,1));
 // Capacity follows cumulative investment; support percentages retain their own level curves.
 export const capacityScale=level=>1+(PRICE_GROWTH**Math.min(256,Math.max(0,level-1))-1)/(PRICE_GROWTH-1);
 export const levelScale=level=>1+.1*Math.max(0,level-1);
-export const defaultSevenCity=()=>({slots:Array(SLOT_COUNT).fill(null),pending:null,hq:{production:1,storage:1,army:1,garrison:1,walls:1},offers:[],offerSerial:0,locked:null,picksDue:0,nextPick:35,timedPicks:0,starters:0,serial:1,produced:0,rewardQueue:[],pickLog:[],portalUntil:0,portalReady:0,bankClock:0,merchantProgress:0,guildProgress:0,libraryProgress:0,legendaryDrought:0,rerolls:10,picks:0});
+export const defaultSevenCity=()=>({slots:Array(SLOT_COUNT).fill(null),pending:null,hq:{production:1,storage:1,army:1,garrison:1,walls:1},offers:[],offerSerial:0,locked:null,picksDue:0,nextPick:35,timedPicks:0,starters:0,serial:1,produced:0,rewardQueue:[],pickLog:[],portalUntil:0,portalReady:0,bankClock:0,merchantProgress:0,guildProgress:0,libraryProgress:0,legendaryDrought:0,lastLegendaryAt:0,rerolls:10,picks:0});

@@ -137,7 +137,7 @@ export function installSevenEngine(R,S){
    case'speed':if([1,2,3,4].includes(a.value)){R.state.speed=a.value;ok=true;}break;
    case'pause':R.state.running=!R.state.running;R.$('#pauseBtn').classList.toggle('on',!R.state.running);R.$('#pauseBtn').textContent=R.state.running?'Ⅱ':'▶';ok=true;break;
   }
-  if(ok){S.notice='';S.changed();return true;}return false;
+  if(ok){S.refreshSealOffers(c);S.notice='';S.changed();return true;}return false;
  };
  return S;
 }

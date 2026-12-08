@@ -45,6 +45,7 @@ export function installRoadCities(R) {
       const c = R.cityForSide(side), hp = Math.max(0, Math.ceil(c.hp));
       bar.setAttribute('aria-valuenow', hp); bar.setAttribute('aria-valuemax', Math.ceil(c.maxHp));
       max.textContent = Math.ceil(c.maxHp);
+      R.$(side==='player'?'#playerHp':'#enemyHp').textContent=hp;
       fill.style.width = `${R.clamp(c.hp / Math.max(1, c.maxHp), 0, 1) * 100}%`;
       fill.style.backgroundColor = R.unitTeamFill({side});
       const own = side === 'player', units = R.state.units.filter(u => u.alive && u.side === side);

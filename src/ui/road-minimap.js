@@ -11,10 +11,10 @@ export function installRoadMinimap(R) {
   let width = 0, height = 0, last = -Infinity, dragging = null;
   R.roadLayoutMinimap = () => {
     const bounds = map.getBoundingClientRect();
-    width = bounds.width; height = bounds.height;
+    width = map.clientWidth; height = map.clientHeight;
     if (!width || !height) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    map.width = Math.round(width * dpr); map.height = Math.round(height * dpr);
+    map.width = Math.round(bounds.width * dpr); map.height = Math.round(bounds.height * dpr);
     g.setTransform(map.width / width, 0, 0, map.height / height, 0, 0);
     R.roadDrawMinimap(true);
   };
@@ -57,7 +57,7 @@ export function installRoadMinimap(R) {
   };
   function navigate(event) {
     const rect = map.getBoundingClientRect();
-    const fraction = R.clamp((event.clientX - rect.left - 4) / (width - 8), 0, 1);
+    const fraction = R.clamp(((event.clientX - rect.left) / rect.width * width - 4) / (width - 8), 0, 1);
     const visible = R.roadWar.clientWidth - (R.ROAD.enemyPinned ? R.ROAD.city : 0);
     R.roadWar.scrollLeft = fraction * R.roadWorld.offsetWidth - visible / 2;
     R.roadDrawMinimap(true);

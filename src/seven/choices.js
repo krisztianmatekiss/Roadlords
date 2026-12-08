@@ -1,4 +1,4 @@
-import {SEVEN_BUILDINGS as D,GENERAL_SEALS,buildingsForRace,SLOT_REMOVED_UPGRADES as removed} from './data.js';
+import {SEVEN_BUILDINGS as D,GENERAL_SEALS,PICK_RULES,buildingsForRace,SLOT_REMOVED_UPGRADES as removed} from './data.js';
 
 export function installSlotChoices(R,S){
  const shuffle=list=>{const out=[...list];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;};
@@ -13,7 +13,7 @@ export function installSlotChoices(R,S){
   return !t.units.length&&!t.buildings.length||S.active(c).some(b=>t.buildings.includes(b.type)||t.units.includes(D[b.type]?.unit)||D[b.type]?.unit==='und_skeleton'&&t.units.includes('und_skeleton_archer'));
  };
  S.sealAllowed=(c,b,s)=>{
-  if(!b||D[b.type]?.effect==='mirror'||b.type==='keep')return false;
+  if(!b||b.seal||D[b.type]?.effect==='mirror'||b.type==='keep')return false;
   const d=D[b.type];if(!d)return false;
   if(s.target)return s.target===b.type;if(s.military)return !!d.unit;
   if(s.neighborSupport)return !!d.neighbors||['armorsmith','tavern','townhall','builders','seven_gym'].includes(b.type);
@@ -42,7 +42,23 @@ export function installSlotChoices(R,S){
    if(b.type==='orc_troll'&&d.id==='breeding')description='A Trollok életereje, sebzése és képzési ára feleződik. Két sereghelyet foglalnak.';
    seals.push({id,target:b.type,branch:d.id,name:d.name,description,icon:d.icon||'✦',kind:'seal',rarity:'seal'});
   }
-  return {buildings,normals,legends,seals};
+  return {buildings,normals,legends,seals:seals.filter(s=>c.buildings.some(b=>S.sealAllowed(c,b,s)))};
+ };
+ S.refreshSealOffers=c=>{
+  const x=c.seven,valid=o=>c.buildings.some(b=>S.sealAllowed(c,b,o));let changed=false;
+  if(x.locked?.kind==='seal'&&!valid(x.locked)){x.locked=null;changed=true;}
+  const invalid=x.offers.filter(o=>o.kind==='seal'&&!valid(o));
+  if(invalid.length){
+   const p=S.pools(c),used=new Set(x.offers.filter(o=>!invalid.includes(o)).map(o=>o.kind+':'+o.id));
+   let buildingCount=x.offers.filter(o=>o.kind==='building').length;
+   x.offers=x.offers.flatMap(o=>{
+    if(!invalid.includes(o))return [o];
+    const list=[...p.normals,...(buildingCount<2?p.buildings.filter(o=>o.rarity!=='legendary'):[])].filter(o=>!used.has(o.kind+':'+o.id));
+    const replacement=list[Math.floor(Math.random()*list.length)];if(!replacement)return [];
+    used.add(replacement.kind+':'+replacement.id);if(replacement.kind==='building')buildingCount++;return [{...replacement,uid:S.offerKey(replacement)}];
+   });changed=true;
+  }
+  if(changed)x.offerSerial++;
  };
  S.offerKey=o=>o.kind+':'+o.id+':'+(o.rarity||'');
  S.roll=(c,avoid=[],source='timer')=>{
@@ -53,7 +69,7 @@ export function installSlotChoices(R,S){
    const types=[...new Set(c.buildings.filter(b=>b.type!=='keep').map(b=>b.type))];
    x.offers=shuffle(types).slice(0,4).map(id=>({id,kind:'level',name:D[id].name,description:'+1 ingyenes szint.',uid:'level:'+id,rarity:'building'}));x.taken=0;return;
   }
-  const buildings=p.buildings.filter(o=>!D[o.id].legendary),upgrades=[...p.normals,...p.seals];
+  const buildings=p.buildings.filter(o=>!D[o.id].legendary);
   const opening=x.starters>0||source==='start';
   if(opening){
    // Opening buildings do not advance legendary pity or force a military card.
@@ -67,18 +83,26 @@ export function installSlotChoices(R,S){
    let list=pool.filter(o=>!seen.has(identity(o))),fresh=list.filter(o=>!avoid.includes(identity(o)));if(fresh.length)list=fresh;if(!list.length)return false;
    const o={...list[Math.floor(Math.random()*list.length)]};selected.push(o);seen.add(identity(o));return true;
   };
-  const chance=Math.min(.5,.10*(1+S.sum(c,'seven_brothel',b=>1+.05*(b.level-1))));
-  const wantLegend=x.legendaryDrought>=19||Math.random()<chance;let legend=selected.some(o=>o.rarity==='legendary');
+  const chance=Math.min(.5,PICK_RULES.legendaryChance*(1+S.sum(c,'seven_brothel',b=>1+.05*(b.level-1))));
+  const due=x.legendaryDrought>=PICK_RULES.legendaryMisses||R.state.time-(x.lastLegendaryAt||0)>=PICK_RULES.legendaryWait;
+  const wantLegend=due||Math.random()<chance,wantSeal=Math.random()<PICK_RULES.sealChance;
+  // A carried card neither consumes a fresh legendary roll nor resets pity.
+  const freshLegend=()=>selected.some(o=>o.rarity==='legendary'&&(!x.locked||identity(o)!==identity(x.locked)));
+  const sealPool=()=>wantSeal&&!selected.some(o=>o.kind==='seal')?p.seals:[];
   while(selected.length<4){
    const buildingCount=selected.filter(o=>o.kind==='building').length;let pool;
-   if(wantLegend&&!legend){const legendaryBuildings=p.buildings.filter(o=>D[o.id].legendary),preferBuildings=Math.random()<.5;pool=preferBuildings?legendaryBuildings:p.legends;if(!pool.length)pool=preferBuildings?p.legends:legendaryBuildings;}
+   if(wantLegend&&!freshLegend()){
+    const available=list=>list.filter(o=>!seen.has(identity(o))),legendaryBuildings=available(p.buildings.filter(o=>D[o.id].legendary)),legends=available(p.legends),preferBuildings=Math.random()<.5;
+    pool=preferBuildings?legendaryBuildings:legends;if(!pool.length)pool=preferBuildings?legends:legendaryBuildings;
+   }
+   else if(sealPool().length)pool=sealPool();
    else if(selected.length===3&&buildingCount===0)pool=buildings;
-   else if(buildingCount>=2)pool=upgrades;
-   else{const draw=Math.random();pool=draw<.32?buildings:draw<.5?p.seals:p.normals;if(pool===p.normals){const draw=Math.random(),rarity=draw<.7?'common':draw<.95?'uncommon':'rare';pool=p.normals.filter(o=>o.rarity===rarity);}}
-   if(!choose(pool)&&!choose(upgrades)&&!(buildingCount<2&&choose(buildings)))break;
-   legend=selected.some(o=>o.rarity==='legendary');
+   else if(buildingCount>=2)pool=p.normals;
+   else{pool=Math.random()<.32?buildings:p.normals;if(pool===p.normals){const draw=Math.random(),rarity=draw<.7?'common':draw<.95?'uncommon':'rare';pool=p.normals.filter(o=>o.rarity===rarity);}}
+   if(!choose(pool)&&!choose(p.normals)&&!(buildingCount<2&&choose(buildings))&&!choose(sealPool()))break;
   }
-  x.legendaryDrought=legend?0:x.legendaryDrought+1;x.taken=0;x.offers=selected.map(o=>({...o,uid:S.offerKey(o)}));return true;
+  if(freshLegend()){x.legendaryDrought=0;x.lastLegendaryAt=R.state.time;}else x.legendaryDrought++;
+  x.taken=0;x.offers=selected.map(o=>({...o,uid:S.offerKey(o)}));return true;
  };
  S.grant=(c,source='timer')=>{if(c.seven.offers.length||c.seven.pending){c.seven.picksDue++;c.seven.rewardQueue.push(source);}else S.roll(c,[],source);};
  const next=c=>{const x=c.seven;x.offers=[];if(x.picksDue>0){x.picksDue--;S.roll(c,[],x.rewardQueue.shift()||'timer');}};
@@ -95,10 +119,10 @@ export function installSlotChoices(R,S){
   if(double&&x.offers.length>1){x.offers=x.offers.filter(a=>a.uid!==o.uid);x.offerSerial++;return true;}
   next(c);return true;
  };
- S.take=(c,uid,serial)=>{const x=c.seven;if(x.pending||serial!==x.offerSerial)return false;const o=x.offers.find(o=>o.uid===uid);if(!o)return false;if(['building','seal','level'].includes(o.kind)){x.pending={...o};return true;}return S.completePick(c,o);};
+ S.take=(c,uid,serial)=>{const x=c.seven;if(x.pending||serial!==x.offerSerial)return false;const o=x.offers.find(o=>o.uid===uid);if(!o||o.kind==='seal'&&!c.buildings.some(b=>S.sealAllowed(c,b,o)))return false;if(['building','seal','level'].includes(o.kind)){x.pending={...o};return true;}return S.completePick(c,o);};
  S.cancelPending=c=>{if(!c.seven.pending)return false;c.seven.pending=null;return true;};
  S.lock=(c,uid,serial)=>{const x=c.seven;if(x.pending||serial!==x.offerSerial)return false;const o=x.offers.find(o=>o.uid===uid);if(!o||o.kind==='level')return false;x.locked=x.locked&&S.offerKey(x.locked)===S.offerKey(o)?null:{...o};return true;};
- S.reroll=c=>{const x=c.seven;if(x.pending||!x.offers.length||x.rerolls<1)return false;x.rerolls--;const drought=x.legendaryDrought,taken=x.taken;S.roll(c,x.offers.map(o=>o.kind+':'+o.id),x.offerSource);x.legendaryDrought=drought;x.taken=taken;return true;};
+ S.reroll=c=>{const x=c.seven;if(x.pending||!x.offers.length||x.rerolls<1)return false;x.rerolls--;const drought=x.legendaryDrought,taken=x.taken;S.roll(c,x.offers.map(o=>o.kind+':'+o.id),x.offerSource);x.legendaryDrought=Math.min(drought,x.legendaryDrought);x.taken=taken;return true;};
  S.ban=(c,uid,serial)=>{
   const x=c.seven,o=x.offers.find(o=>o.uid===uid);if(x.pending||serial!==x.offerSerial||!o||!['normal','building'].includes(o.kind)||c.bans<1)return false;
   c.bans--;c.banned.add(o.id);if(x.locked?.id===o.id)x.locked=null;

@@ -1,4 +1,13 @@
-# Roadlords · V5.1.0
+# Roadlords · V5.2.0
+
+## V5.2.0 – Választások és olvashatóság
+
+- Pecsét 15%-os eséllyel kínálatonként, legfeljebb egy, kizárólag megfelelő szabad épülethez. A lerakott pecsét végleges.
+- 20% alap legendásesély. Öt sikertelen kínálat vagy három perc legendás nélkül a következő rendes kínálatban garanciát ad; a zárolt lap nem indítja újra a számlálót.
+- Kártyánként széles, zöld fejlesztőgomb alul, nyíllal és árakkal. Rendezettebb főépület-kezelők és következetesen skálázott minitérkép.
+- 50%-kal nagyobb egységek és úttornyok; javított város-HP felirat. A város belső elrendezése változatlan.
+
+[Részletek](docs/picks-and-readability-5.2.md). Online szabályprotokoll: **7**.
 
 ## V5.1.0 – Gazdaság és csatatér
 

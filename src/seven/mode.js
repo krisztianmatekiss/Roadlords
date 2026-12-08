@@ -21,7 +21,7 @@ export function installSevenMode(R){
  const price=p=>R.RES.filter(k=>p?.[k]>0).map(k=>`<span data-price-resource="${k}" data-price-amount="${p[k]}">${R.resourceIconTag(k,true)} ${short(p[k])}</span>`).join('');
  const hqLabels={army:'Sereg',garrison:'Helyőrség',production:'Termelés',storage:'Raktár',walls:'Vár'};
  const hqIcon=key=>HQ_ICONS[key];
- const upgradeControl=(attributes,level,cost,label)=>`<span class="seven-upgrade-action"><button ${attributes} class="seven-upgrade" aria-label="${escape(label)}" title="${escape(label)} · ${level}. szint">${ACTION_ICONS.upgrade}</button><span class="seven-upgrade-cost" aria-label="Fejlesztési költség">${price(cost)}</span></span>`;
+ const upgradeControl=(attributes,level,cost,label)=>`<button ${attributes} class="seven-upgrade-action seven-upgrade" aria-label="${escape(label)}" title="${escape(label)} · ${level}. szint"><span class="seven-upgrade-arrow">${ACTION_ICONS.upgrade}</span><span class="seven-upgrade-cost" aria-label="Fejlesztési költség">${price(cost)}</span></button>`;
  let dockSignature='',choiceSignature='',targetSignature='',panelKind=null;
  const root=document.createElement('div');root.id='sevenRoot';root.innerHTML=`
  <header id="sevenHeader"><button data-ui="menu" title="Főmenü" aria-label="Főmenü">☰</button><div id="sevenResources"></div><span id="sevenClock">00:00</span><button data-ui="pause" aria-label="Szünet">Ⅱ</button><button data-ui="speed" aria-label="Játéksebesség">1×</button><button data-ui="enemy-deck" aria-label="Ellenfél paklija" title="Ellenfél paklija">${DECK_ICON}</button><button data-ui="help" aria-label="Súgó">?</button></header>
@@ -40,7 +40,7 @@ export function installSevenMode(R){
  function resizeInterface(){
   const preferred=Number(window.__ROADLORDS_UI_SCALE__?.get())/100||1,scale=Math.max(1,Math.min(innerWidth/1600,innerHeight/900))*preferred,width=innerWidth/scale,height=innerHeight/scale;
   const capital=300,gap=6,card=Math.max(148,(width-capital-24-10-gap*6)/7);
-  const header=width<=850?108:64,overview=0,dock=Math.max(286,Math.round(card*1.5+16));
+  const header=width<=850?108:64,overview=0,dock=Math.max(286,Math.round(card*1.5+56));
   S.uiScale=scale;
   document.body.style.setProperty('--seven-ui-scale',scale);
   for(const [key,value]of Object.entries({header,overview,dock})){
@@ -48,7 +48,7 @@ export function installSevenMode(R){
   }
   root.style.width=width+'px';root.style.height=height+'px';root.style.transform=`scale(${scale})`;
   root.style.setProperty('--seven-ui-height',height+'px');
-  root.style.setProperty('--seven-capital',capital+'px');
+  root.style.setProperty('--seven-capital',capital+'px');root.style.setProperty('--seven-card-height',card*1.5+'px');
   root.style.setProperty('--seven-pick-width',Math.max(166,Math.min(width*.2,(height-dock-header-160)/1.5,280))+'px');
   hidePreview();requestAnimationFrame(()=>{R.roadResize();R.battleLayout.line.resize();});
  }
@@ -93,15 +93,15 @@ export function installSevenMode(R){
   const c=R.P,x=c.seven;$('#sevenChoice').hidden=!!x.pending||!x.offers.length||!!R.state.ended;
   const signature=JSON.stringify([x.offerSerial,x.offers.map(o=>o.uid),x.locked?.uid,Math.floor(x.rerolls),c.bans,S.banMode,[...S.offerUnitViews]]);
   if(signature===choiceSignature)return;choiceSignature=signature;
-  $('#sevenChoiceTitle').textContent=x.starters?'Kezdő épület · '+(5-x.starters)+'/4':'Válassz egy lapot';$('#sevenReroll').disabled=x.rerolls<1;$('#sevenReroll b').textContent=Math.floor(x.rerolls);$('#sevenBan b').textContent=c.bans;$('#sevenBan').disabled=c.bans<1||!x.offers.some(o=>['normal','building'].includes(o.kind));$('#sevenBan').classList.toggle('active',S.banMode);$('#sevenBan').setAttribute('aria-pressed',String(S.banMode));$('#sevenChoiceHint').textContent=S.banMode?'Válaszd ki a kitiltandó lapot.':'';
-  $('#sevenOffers').innerHTML=x.offers.map(o=>`<article class="seven-offer ${S.banMode&&['normal','building'].includes(o.kind)?'seven-ban-target':''}"><button class="seven-pick" data-pick="${escape(o.uid)}" data-serial="${x.offerSerial}" ${S.banMode&&!['normal','building'].includes(o.kind)?'disabled':''}>${cards.choice(c,o,S.offerUnitViews.has(o.uid))}</button>${o.kind==='building'&&D[o.id].unit?`<button class="seven-offer-flip" data-offer-flip="${escape(o.uid)}" aria-label="Épület vagy egység mutatása" title="Épület / egység">⇄</button>`:''}<button class="seven-lock ${x.locked?.uid===o.uid?'active':''}" data-lock="${escape(o.uid)}" data-serial="${x.offerSerial}" aria-pressed="${x.locked?.uid===o.uid}" aria-label="${x.locked?.uid===o.uid?'Zárolás feloldása':'Lap zárolása'}" title="Lap megtartása a következő választásra">${x.locked?.uid===o.uid?ACTION_ICONS.lock:ACTION_ICONS.unlock}<span>${x.locked?.uid===o.uid?'Zárolva':'Zárolás'}</span></button></article>`).join('');cards.refresh($('#sevenOffers'));
+  const hasLegend=x.offers.some(o=>o.rarity==='legendary');$('#sevenChoice').classList.toggle('has-legendary',hasLegend);$('#sevenChoiceTitle').textContent=x.starters?'Kezdő épület · '+(5-x.starters)+'/4':hasLegend?'✦ Legendás lap elérhető':'Válassz egy lapot';$('#sevenReroll').disabled=x.rerolls<1;$('#sevenReroll b').textContent=Math.floor(x.rerolls);$('#sevenBan b').textContent=c.bans;$('#sevenBan').disabled=c.bans<1||!x.offers.some(o=>['normal','building'].includes(o.kind));$('#sevenBan').classList.toggle('active',S.banMode);$('#sevenBan').setAttribute('aria-pressed',String(S.banMode));$('#sevenChoiceHint').textContent=S.banMode?'Válaszd ki a kitiltandó lapot.':'';
+  $('#sevenOffers').innerHTML=x.offers.map(o=>`<article class="seven-offer ${o.rarity==='legendary'?'seven-legendary-offer':''} ${S.banMode&&['normal','building'].includes(o.kind)?'seven-ban-target':''}"><button class="seven-pick" data-pick="${escape(o.uid)}" data-serial="${x.offerSerial}" ${S.banMode&&!['normal','building'].includes(o.kind)?'disabled':''}>${cards.choice(c,o,S.offerUnitViews.has(o.uid))}</button>${o.kind==='building'&&D[o.id].unit?`<button class="seven-offer-flip" data-offer-flip="${escape(o.uid)}" aria-label="Épület vagy egység mutatása" title="Épület / egység">⇄</button>`:''}<button class="seven-lock ${x.locked?.uid===o.uid?'active':''}" data-lock="${escape(o.uid)}" data-serial="${x.offerSerial}" aria-pressed="${x.locked?.uid===o.uid}" aria-label="${x.locked?.uid===o.uid?'Zárolás feloldása':'Lap zárolása'}" title="Lap megtartása a következő választásra">${x.locked?.uid===o.uid?ACTION_ICONS.lock:ACTION_ICONS.unlock}<span>${x.locked?.uid===o.uid?'Zárolva':'Zárolás'}</span></button></article>`).join('');cards.refresh($('#sevenOffers'));
 
  }
  function renderTarget(){
   const o=R.P.seven.pending;$('#sevenTarget').hidden=!o||R.state.ended;document.body.classList.toggle('seven-targeting',!!o&&!R.state.ended);
   const signature=o?.uid||'';if(signature===targetSignature)return;targetSignature=signature;hidePreview();if(!o)return;
   closePanel();$('#sevenTargetCard').innerHTML=cards.choice(R.P,o);$('#sevenTargetTitle').textContent=o.kind==='building'?'Válassz épülethelyet':o.kind==='level'?'Válassz fejlesztendő épületet':'Válassz épületet';
-  $('#sevenTargetHint').textContent=o.kind==='building'?'Üres hely: új épület. Azonos épület: +1 szint.':o.kind==='level'?'Azonos épületre kattintva: +1 ingyenes szint.':'Kattints egy kiemelt kártyára a pecséthez.';cards.refresh($('#sevenTargetCard'));
+  $('#sevenTargetHint').textContent=o.kind==='building'?'Üres hely: új épület. Azonos épület: +1 szint.':o.kind==='level'?'Azonos épületre kattintva: +1 ingyenes szint.':'Válassz egy megfelelő, pecsét nélküli épületet.';cards.refresh($('#sevenTargetCard'));
  }
  function syncPanelActions(){
   for(const button of root.querySelectorAll('#sevenPanel [data-hq]'))button.disabled=!!R.P.seven.pending||!S.canPay(R.P,S.hqPrice(R.P,button.dataset.hq),true);
@@ -151,8 +151,7 @@ export function installSevenMode(R){
    if(b.type===o.id){act({type:'level-pick',uid:o.uid,id:b.id});return;}
    openPanel('replace',`<h2>Épület cseréje</h2><p>${escape(D[b.type].name)} → ${escape(o.name)}</p>${b.seal?'<p>A régi épület pecsétje elvész.</p>':''}<button data-replace="${index}" class="seven-primary">Csere</button>`);
   }else if(o.kind==='seal'&&b&&S.sealAllowed(c,b,o)){
-   if(b.seal)openPanel('replace-seal',`<h2>Pecsét cseréje</h2><p>${escape(b.seal.name)} → ${escape(o.name)}</p><button data-apply-seal="${escape(id)}" class="seven-primary">Csere</button>`);
-   else act({type:'seal',id,token:o.uid});
+   act({type:'seal',id,token:o.uid});
   }
  }
  root.addEventListener('click',async e=>{
@@ -169,7 +168,7 @@ export function installSevenMode(R){
    case'deck':if(!R.P.seven.pending)deck();break;case'enemy-deck':if(!R.P.seven.pending)deck(R.E);break;
    case'close':closePanel();break;
    case'ban-mode':S.banMode=!S.banMode;S.changed();break;
-   case'help':openPanel('help','<h2>Hét épülethely</h2><p>Az épületpick ingyen ad egy épületet. Rögtön válassz neki helyet. A pecsétet is azonnal helyezd egy megfelelő épületre.</p><p>A ↑ nyíllal szintezel; mellette mindig látszik az ár. Azonos épületlapot a meglévő épületre kattintva +1 szintként használhatsz fel. Húzással helyet cserélsz, két egyforma épület összevonható. A támogatók leírása jelöli, mely épületekre hatnak.</p><p>A / D: pályamozgatás · F: front · Szóköz: szünet</p>');break;
+   case'help':openPanel('help','<h2>Hét épülethely</h2><p>Az épületpick ingyen ad egy épületet. Rögtön válassz neki helyet. A pecsétet is azonnal helyezd egy megfelelő épületre. Épületenként egy végleges pecsét lehet.</p><p>A ↑ nyíllal szintezel; mellette mindig látszik az ár. Azonos épületlapot a meglévő épületre kattintva +1 szintként használhatsz fel. Húzással helyet cserélsz, két egyforma épület összevonható. A támogatók leírása jelöli, mely épületekre hatnak.</p><p>A / D: pályamozgatás · F: front · Szóköz: szünet</p>');break;
   }return;}
   if(d.gate){act({type:'gate',mode:d.gate});return;}
   if(d.action){S.banMode=false;act({type:d.action,serial:R.P.seven.offerSerial});return;}
@@ -183,7 +182,7 @@ export function installSevenMode(R){
   if(d.training){act({type:'training',id:d.id,mode:d.training});inspect(d.id);return;}
   if('portal'in d){act({type:'portal'});if(S.selected)inspect(S.selected);return;}
   if(d.replace!=null){const o=R.P.seven.pending;if(o)act({type:'place',id:o.uid,index:+d.replace,replace:true});closePanel();return;}
-  if(d.applySeal){const o=R.P.seven.pending;if(o)act({type:'seal',id:d.applySeal,token:o.uid});closePanel();return;}
+
   if(d.merge){act({type:'merge',id:d.merge,target:d.target});inspect(d.target);return;}
   if(d.shift){const at=R.P.seven.slots.indexOf(d.id);act({type:'move',id:d.id,index:at+Number(d.shift)});inspect(d.id);return;}
   if(d.swap!=null){act({type:'move',id:S.dragged,index:+d.swap});closePanel();}

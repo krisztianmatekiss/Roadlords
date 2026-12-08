@@ -1,6 +1,6 @@
 // One authoritative simulation. Both clients use the same slot rules and combat codec.
 export function installSevenNetwork(R,S){
- const VERSION=6;
+ const VERSION=7;
  const races=new Set(['human','orc','undead']),name=v=>String(v||'Játékos').replace(/[<>]/g,'').trim().slice(0,18)||'Játékos';
  S.net={version:VERSION,role:'practice',conn:null,peer:null,sent:0,received:0,action:0,ack:0,match:null};
  const net=S.net;

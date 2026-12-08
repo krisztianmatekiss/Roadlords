@@ -52,8 +52,8 @@ export function installSlotWorld(R,S){
    gun.cooldown=st.cooldown;
   }
  };
- const figureScale=R.figureDrawScale;R.figureDrawScale=()=>figureScale()/(S.started?1.3:1);
- R.towerVisualScale=()=>R.ROAD.h/600*R.ROAD.zoom;
+ R.figureDrawScale=()=>R.ROAD.h/600*(R.ROAD.zoom||1)*1.5;
+ R.towerVisualScale=()=>R.ROAD.h/600*(R.ROAD.zoom||1)*1.5;
  S.updateWorld=()=>{
   for(const c of [R.P,R.E]){
    const grid=R.$(c===R.P?'#playerGrid':'#enemyGrid');R.renderCity(grid,c,c===R.P);

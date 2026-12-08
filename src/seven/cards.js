@@ -16,14 +16,14 @@ export function createSevenCards(R,S){
  function compactBody(c,b){
   const d=D[b.type],n=b.level-1,power=S.power(c,b),number=v=>v.toLocaleString('hu-HU',{maximumFractionDigits:1});
   const stat=(icon,value,label='')=>`<div class="seven-card-stat" title="${escapeText(label)}"><span>${icon}</span><b>${effectText(value)}</b></div>`;
-  if(typeof d.economy==='string')return stat(resourceIcon(R,d.economy,c.race,true),'+'+number(levelScale(b.level))+'/mp');
+  if(typeof d.economy==='string')return stat(resourceIcon(R,d.economy,c.race,true),'+'+number(S.producerOutput(b)[d.economy])+'/mp');
   switch(S.effect(b)){
    case'warehouse':return stat(HQ_ICONS.storage,'+'+number(S.capacityBonus(c,b)),'Tárolókapacitás mindhárom nyersanyaghoz');
    case'house':case'crypt':return stat(HQ_ICONS.army,'+'+number(S.capacityBonus(c,b)),'Sereghely');
    case'hut':return stat(HQ_ICONS.army,'+'+number(S.capacityBonus(c,b))+' / +'+number(S.capacityBonus(c,b)),'Sereg és helyőrség');
-   case'work':return stat(resourceIcon(R,'wood',c.race,true),'+'+number(2*levelScale(b.level))+'/mp')+stat(resourceIcon(R,'stone',c.race,true),'+'+number(1.5*levelScale(b.level))+'/mp');
-   case'hunt':return stat(resourceIcon(R,'food',c.race,true),'+'+number(2*levelScale(b.level))+'/mp');
-   case'well':return stat(resourceIcon(R,'wood',c.race,true),'+'+number(4*levelScale(b.level))+'/mp');
+   case'work':return stat(resourceIcon(R,'wood',c.race,true),'+'+number(S.producerOutput(b).wood)+'/mp')+stat(resourceIcon(R,'stone',c.race,true),'+'+number(S.producerOutput(b).stone)+'/mp');
+   case'hunt':return stat(resourceIcon(R,'food',c.race,true),'+'+number(S.producerOutput(b).food)+'/mp');
+   case'well':return stat(resourceIcon(R,'wood',c.race,true),'+'+number(S.producerOutput(b).wood)+'/mp');
    case'overseer':return `<p>${effectText('+'+number((B.overseerBase+B.overseerGrowth*n)*power*100)+'% képzés')}</p><p>80% HP-val indul</p>`;
    case'arena':return stat('★',number(Math.min(1,(B.arenaBase+B.arenaGrowth*n/(n+B.arenaScale))*power)*100)+'% elit');
    case'fortitude':return `<p>${effectText('+'+number(B.fortitudeHp*levelScale(b.level)*power*100)+'% HP')}</p><p>${effectText('−'+number(Math.min(.9,B.fortitudeDamage*power)*100)+'% sebzés')}</p>`;
@@ -74,7 +74,7 @@ export function createSevenCards(R,S){
   const body=`<div class="seven-unit-stats">${stats.map(([icon,value,label])=>`<span title="${label}"><i aria-label="${label}">${icon}</i><b>${value}</b></span>`).join('')}</div>`;
   return codex.face({id:key,kind:'unit',race:c.race,name:base.name,category:'common',art:R.unitImageTag(key,'lexUnitImg'),body}).replace('cardFace illustratedCard','cardFace illustratedCard seven-unit-card');
  }
- function upgrade(c,o,summary=null){return faceOf(codex.upgrade(o,o.kind,c.race,c,summary,{owned:!!summary}));}
+ function upgrade(c,o,summary=null){o={...o,description:S.optionCopy(c,o)};if(summary)summary={...summary,description:S.optionCopy(c,{...o,description:summary.description})};return faceOf(codex.upgrade(o,o.kind,c.race,c,summary,{owned:!!summary}));}
  function seal(c,o){
   const art=o.target?(D[o.target]?.art||o.target):c.race==='orc'?'orc_as':c.race==='undead'?'gen_soul_abundance':'production',kind=o.target?'building':'normal';
   return codex.face({id:art,kind,race:c.race,name:o.name,category:'common',rarity:kind==='normal'?'common':null,art:'',mark:`<span class="seven-seal-tag">${ACTION_ICONS.seal}<b>PECSÉT</b></span>`,body:`<p>${effectText(o.description)}</p>`}).replace(/<span class="cardFooter">.*?<\/span>/,'<span class="cardFooter">PECSÉT</span>');

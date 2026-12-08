@@ -1,4 +1,5 @@
-import {SEVEN_BUILDINGS as D,SLOT_COUNT,defaultSevenCity,upgradePrice,levelValue,mergedLevel,coins,starterBuildings} from './data.js';
+import {HQ_PRICES} from './economy-reference.js';
+import {PRICE_GROWTH,capacityScale,SEVEN_BUILDINGS as D,SLOT_COUNT,defaultSevenCity,upgradePrice,levelValue,mergedLevel,coins,starterBuildings} from './data.js';
 import {installSlotProduction} from './production.js';
 import {installSlotChoices} from './choices.js';
 import {installSlotCopy} from './copy.js';
@@ -46,8 +47,8 @@ export function installSevenEngine(R,S){
   return S.active(c).filter(a=>a.id!==b.id&&(receives(b,a)&&S.affects(c,b,a)||receives(a,b)&&S.affects(c,a,b))).map(a=>a.id);
  };
  S.capacityBonus=(c,b)=>{
-  const n=b.level-1,effect=S.effect(b),base=effect==='warehouse'?150+30*n:['house','guardhouse'].includes(effect)?10+3*n:effect==='hut'?25+5*n:effect==='crypt'?20+4*n:0;
-  return Math.round(base*S.power(c,b));
+  const effect=S.effect(b),base=effect==='warehouse'?150:['house','guardhouse'].includes(effect)?10:effect==='hut'?25:effect==='crypt'?20:0;
+  return Math.round(base*capacityScale(b.level)*S.power(c,b));
  };
  const capacity=(c,effects)=>S.active(c).filter(b=>effects.includes(S.effect(b))).reduce((n,b)=>n+S.capacityBonus(c,b),0);
  S.discount=(c,b)=>Math.max(.15,S.support(c,b,'builders').reduce((m,a)=>m*Math.max(.2,1-(.2+.008*(a.level-1))*S.power(c,a)),1))*Math.max(.5,1-Math.min(.5,.1*R.countNormal(c,'building_discount')));
@@ -58,11 +59,11 @@ export function installSevenEngine(R,S){
  S.recompute=(c,preserve=true)=>{
   const old=c.maxHp||20000,ratio=preserve?Math.max(0,c.hp)/old:1,l=c.seven.hq;
   const keep=c.buildings.find(b=>b.type==='keep');if(keep)keep.level=1+Object.values(l).reduce((n,v)=>n+v-1,0);
-  c.maxHp=20000+2000*((l.walls||1)-1);c.hp=Math.min(c.maxHp,c.maxHp*ratio);
-  c.armyCap=Math.min(750,60+10*(l.army-1)+capacity(c,['house','hut','crypt']));
-  c.garrisonCap=Math.min(750,(25+5*(l.garrison-1)+capacity(c,['guardhouse','hut'])+10*R.countNormal(c,'gate_discipline'))*(R.hasLeg(c,'large_garrison')?2:1));
+  c.maxHp=20000+2000*(capacityScale(l.walls)-1);c.hp=Math.min(c.maxHp,c.maxHp*ratio);
+  c.armyCap=Math.min(750,Math.round(60+10*(capacityScale(l.army)-1)+capacity(c,['house','hut','crypt'])));
+  c.garrisonCap=Math.min(750,Math.round((25+10*(capacityScale(l.garrison)-1)+capacity(c,['guardhouse','hut'])+10*R.countNormal(c,'gate_discipline'))*(R.hasLeg(c,'large_garrison')?2:1)));
   c.armyCapBase=c.armyCap;c.towerGuardSlots=0;c.rallyCap=0;
-  let cap=(c.race==='undead'?800:350)+100*(l.storage-1)+capacity(c,['warehouse']);
+  let cap=(c.race==='undead'?800:350)+100*(capacityScale(l.storage)-1)+capacity(c,['warehouse']);
   if(c.race==='undead')cap*=1+S.sum(c,'bank',b=>1+.1*(b.level-1));
   cap=Math.round(cap);c.caps=R.C(cap,c.race==='undead'?0:cap,c.race==='undead'?0:cap);
   for(const k of R.RES)c.resources[k]=Math.min(c.caps[k],Math.max(c.race==='undead'&&k==='wood'?Math.min(c.resources.wood||0,-S.credit(c)):0,c.resources[k]||0));
@@ -111,12 +112,12 @@ export function installSevenEngine(R,S){
  S.levelPick=(c,uid,id)=>{const o=c.seven.pending,b=S.raw(c,id);if(!o||!['building','level'].includes(o.kind)||o.uid!==uid||!b||b.type!==o.id||!S.upgrade(c,id,true))return false;S.onPaidUpgrade?.(c,b);S.completePick(c,o);return true;};
  S.merge=(c,from,to)=>{const a=S.raw(c,from),b=S.raw(c,to);if(!a||!b||a===b||a.type!==b.type)return false;const credit=(a.credit||levelValue(a.type,a.level))+(b.credit||levelValue(b.type,b.level));b.level=mergedLevel(b.type,credit);b.credit=credit;for(const k of R.RES)b.paid[k]=(b.paid[k]||0)+(a.paid[k]||0);if(!b.seal)b.seal=a.seal;b.progress=Math.min(a.progress||0,b.progress||0);c.seven.slots[c.seven.slots.indexOf(a.id)]=null;c.buildings=c.buildings.filter(x=>x.id!==a.id);S.recompute(c);return true;};
  S.hqPrice=(c,key)=>{
-  const p=upgradePrice('keep',c.seven.hq[key]||1),discount=1-Math.min(.5,.1*R.countNormal(c,'building_discount'));
-  if(c.race==='undead')return R.C(Math.ceil((p.wood+p.stone)*discount));
+  const p=Object.fromEntries(Object.entries(HQ_PRICES[key]||HQ_PRICES.production).map(([k,n])=>[k,n?Math.ceil(n*PRICE_GROWTH**Math.max(0,(c.seven.hq[key]||1)-1)):0])),discount=1-Math.min(.5,.1*R.countNormal(c,'building_discount'));
+  if(c.race==='undead')return R.C(Math.ceil((p.wood+p.stone)*(key==='production'?4/3:1)*discount));
   return Object.fromEntries(Object.entries(p).map(([k,n])=>[k,n?Math.max(1,Math.ceil(n*discount)):0]));
  };
  S.upgradeHq=(c,key)=>{if(!['production','storage','army','garrison','walls'].includes(key)||!S.pay(c,S.hqPrice(c,key),true))return false;c.seven.hq[key]=(c.seven.hq[key]||1)+1;R.matchStatistics.of(c).buildingUpgrades++;S.recompute(c);return true;};
- S.reset=(c,race=c.race||'human')=>{delete c.seven;R.roadResetCity(c,race);c.seven=defaultSevenCity();c.buildings=c.buildings.filter(b=>b.type==='keep');c.terrain=Array(100).fill(null);c.resources=race==='undead'?R.C(280):R.C(230,180,140);c.gateMode='auto';c.unlocked=new Set(['keep']);starterBuildings(race).forEach((type,index)=>S.insert(c,type,index));S.recompute(c,false);};
+ S.reset=(c,race=c.race||'human')=>{delete c.seven;R.roadResetCity(c,race);c.seven=defaultSevenCity();c.buildings=c.buildings.filter(b=>b.type==='keep');c.terrain=Array(100).fill(null);c.resources=race==='undead'?R.C(280):race==='human'?R.C(110,20,10):R.C(90,20,10);c.bans=5;c.gateMode='auto';c.unlocked=new Set(['keep']);starterBuildings(race).forEach((type,index)=>S.insert(c,type,index));S.recompute(c,false);};
  installSlotProduction(R,S);
  installSlotChoices(R,S);
  installSlotSupportEffects(R,S);

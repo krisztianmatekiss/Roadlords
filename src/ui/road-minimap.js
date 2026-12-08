@@ -77,4 +77,6 @@ export function installRoadMinimap(R) {
     R.roadDrawMinimap(true);
   });
   new ResizeObserver(() => R.roadLayoutMinimap()).observe(map);
+  // Layouts may move the same interactive canvas without replacing its input handlers.
+  R.minimap={element:map,resize:R.roadLayoutMinimap,draw:R.roadDrawMinimap};
 }

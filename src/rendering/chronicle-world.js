@@ -19,6 +19,7 @@ export function installChronicleWorld(R){
     const grid=R.$(side==='player'?'#playerGrid':'#enemyGrid'),city=grid.closest('.cityzone'),frame=grid.closest('.cityframe'),gate=R.$(side==='player'?'#playerGate':'#enemyGate');city.dataset.chronicleSide=side;
     cities.push({side,city,frame,gate});
   }
+  view.syncCities=syncCities;
   function syncCities(){
     for(const {side,city,frame,gate}of cities){
       const c=R.cityForSide(side),race=CHRONICLE_THEMES[c.race]?c.race:'human',theme=CHRONICLE_THEMES[race],color=R.unitTeamFill({side}),raceChanged=city.dataset.race!==race;if(raceChanged)city.dataset.race=race;

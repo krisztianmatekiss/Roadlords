@@ -1,6 +1,6 @@
 // The production slot catalog. Rules are shared; faction differences are data.
 const cost=(wood=0,stone=0,food=0)=>({wood,stone,food});
-const building=(race,name,icon,price,extra={})=>({race,name,icon,cost:price,upgrade:Object.fromEntries(Object.entries(price).map(([k,n])=>[k,n?Math.max(8,Math.round(n*.3)):0])),...extra});
+const building=(race,name,icon,price,extra={})=>({race,name,icon,cost:price,...extra});
 const orc=(name,icon,wood,stone,extra={})=>building('orc',name,icon,cost(wood,stone),extra);
 const dead=(name,icon,souls,extra={})=>building('undead',name,icon,cost(souls),extra);
 export const SLOT_FACTION_BUILDINGS={
@@ -57,5 +57,5 @@ export const SLOT_REMOVED_UPGRADES=new Set([
  'mage_proliferation','double_choice','wide_choice','instant_l3','high_keep','royal_district',
  'capital_studies','campaign_feast','supply_hub','armor_extended_range','house_militia',
  'tavern_chain','factory_network','chain_spawn','mobilization','no_food','magic_order',
- 'production_army',
+ 'production_army','rally_cavalry_rush',
 ]);

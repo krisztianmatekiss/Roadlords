@@ -5,11 +5,11 @@ export function installSlotCopy(R,S){
  S.description=(c,b)=>{
   const n=Math.max(0,b.level-1),d=D[b.type],power=S.power(c,b),effect=S.effect(b),scope=b.seal?.id==='global'?'Minden megfelelő termelő':'Szomszédos termelők';
   if(d?.unit)return `${R.UNITS[S.profile(c,b).unit].name} képzése · ${fmt(S.profile(c,b).time)} mp.`;
-  if(typeof d?.economy==='string')return `+${fmt(levelScale(b.level))} ${d.economy==='wood'?'fa':d.economy==='stone'?'kő':'élelem'}/mp.`;
+  if(typeof d?.economy==='string')return `+${fmt(S.producerOutput(b)[d.economy])} ${d.economy==='wood'?'fa':d.economy==='stone'?'kő':'élelem'}/mp.`;
   switch(effect){
-   case'work':return `+${fmt(2*levelScale(b.level))} fa és +${fmt(1.5*levelScale(b.level))} kő/mp.`;
-   case'hunt':return `+${fmt(2*levelScale(b.level))} élelem/mp.`;
-   case'well':return `+${fmt(4*levelScale(b.level))} Lélek/mp.`;
+   case'work':return `+${fmt(S.producerOutput(b).wood)} fa és +${fmt(S.producerOutput(b).stone)} kő/mp.`;
+   case'hunt':return `+${fmt(S.producerOutput(b).food)} élelem/mp.`;
+   case'well':return `+${fmt(S.producerOutput(b).wood)} Lélek/mp.`;
    case'warehouse':return `+${fmt(S.capacityBonus(c,b))} tároló minden nyersanyaghoz.`;
    case'house':case'crypt':return `+${fmt(S.capacityBonus(c,b))} sereghely.`;
    case'guardhouse':return `+${fmt(S.capacityBonus(c,b))} helyőrségi férőhely.`;

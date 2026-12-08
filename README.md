@@ -1,4 +1,14 @@
-# Roadlords · V5.0.0
+# Roadlords · V5.1.0
+
+## V5.1.0 – Gazdaság és csatatér
+
+- A régi, tényleges építési árakhoz igazított fizetett termelési és képzési kapacitás; a támogatók kisebb szintlépései külön árazást kapnak.
+- Négy kezdő épületválasztás, 10 újrapörgetés, 5 kitiltás; épület is kitiltható. 10% alap legendásesély, legendás dobáskor fele-fele eséllyel épület vagy fejlesztés.
+- A felső csataegyenes helyett bal alsó minitérkép. Nincs városrögzítés, bontógomb vagy apró főépület-gomb. Teljes útszélességű, térképi épületgrafikákból összeállított város.
+- A város előtti két külön torony megszűnt: a főváros két helyről lő, egy HP-ja van. Visszaállított egységlépték.
+- Az AI gazdasági beruházásra is félretesz: a kiképzés nem fogyasztja el az erre szánt nyersanyagot.
+
+[Részletes változások és arányok](docs/slot-economy-and-layout-5.1.md) · [Vizuális referenciák](docs/ui-references-5.1.md). Online szabályprotokoll: **6**.
 
 ## V5.0.0 – Hét épülethely, mindhárom néppel
 

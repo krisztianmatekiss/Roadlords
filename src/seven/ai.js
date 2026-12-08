@@ -103,21 +103,42 @@ export function installSlotAI(R,S){
   }
   if(x.offers.length||x.pending)return;
   const flow=S.flow(c),reserves=Object.fromEntries(R.RES.map(k=>[k,Math.min(c.caps[k]*.3,flow.use[k]*15)]));
-  const canBuy=p=>S.canPay(c,p)&&R.RES.every(k=>c.resources[k]-(p[k]||0)>=reserves[k]*.6);
+  const budget=p=>Object.fromEntries(R.RES.map(k=>[k,Math.min(c.caps[k],(p[k]||0)+reserves[k]*.6)]));
+  const canBuy=p=>S.canPay(c,p)&&R.RES.every(k=>c.resources[k]+1e-8>=budget(p)[k]);
   const demand=Object.fromEntries(R.RES.map(k=>[k,(k==='food'?.7:2)+(flow.use[k]||0)*1.25]));
   const weights=Object.fromEntries(R.RES.map(k=>[k,(c.race==='undead'&&k!=='wood')?0:(demand[k]/Math.max(.1,flow.gain[k]))*(1+Math.max(0,1-c.resources[k]/Math.max(1,c.caps[k])))]));
-  const candidates=[];
+  const candidates=[],economicPlans=[];ai.savings=null;
   function economic(key,b){
-   const price=b?S.price(c,b):S.hqPrice(c,'production');if(!canBuy(price))return;
+   const price=b?S.price(c,b):S.hqPrice(c,'production');
    const before=flow.gain,level=b?b.level:x.hq.production;if(b)b.level++;else x.hq.production++;
    const after=S.flow(c).gain;if(b)b.level=level;else x.hq.production=level;
    const gain=R.RES.reduce((n,k)=>n+Math.max(0,after[k]-before[k])*weights[k],0),cost=R.RES.reduce((n,k)=>n+(price[k]||0),0);
-   candidates.push({value:gain/Math.max(1,cost)*100,run:()=>b?S.upgrade(c,b.id):S.upgradeHq(c,'production')});
+   const plan={price,value:gain/Math.max(1,cost)*100,run:()=>b?S.upgrade(c,b.id):S.upgradeHq(c,'production')};
+   economicPlans.push(plan);if(canBuy(price))candidates.push(plan);
   }
   economic('production');for(const b of c.buildings)if(D[b.type]?.economy)economic(null,b);
   const strained=R.RES.some(k=>flow.use[k]>flow.gain[k]*.85||flow.use[k]>0&&c.resources[k]<flow.use[k]*8);
+  if(strained){
+   const desired=economicPlans.sort((a,b)=>b.value-a.value)[0];
+   if(desired&&!canBuy(desired.price)){
+    // Saving is part of the production budget, not a race-specific build order.
+    const fits=R.RES.every(k=>(desired.price[k]||0)<=c.caps[k]);
+    const price=fits?desired.price:S.hqPrice(c,'storage');
+    if(R.RES.every(k=>(price[k]||0)<=c.caps[k])){
+     ai.savings=budget(price);
+     if(!fits&&canBuy(price)){S.upgradeHq(c,'storage');ai.savings=null;return;}
+     if(!canBuy(price))return;
+    }
+   }
+  }
   for(const b of c.buildings)if(D[b.type]&&!D[b.type].economy&&canBuy(S.price(c,b))){
-   const d=D[b.type],cost=Object.values(S.price(c,b)).reduce((a,b)=>a+b,0),priority=d.unit?(strained?0.2:1.6):d.neighbors?(strained?0.1:1):0.6;
+   const d=D[b.type],cost=Object.values(S.price(c,b)).reduce((a,b)=>a+b,0),priority=d.unit?(strained?0.2:1.6):d.neighbors?(strained?0.1:0.35):0.35;
+   // Do not pay for throughput that is already stopped by both population caps.
+   if(d.unit){
+    if(R.reserveCount(c)>=c.garrisonCap&&R.fieldUnitCount(c)>=c.armyCap*.95)continue;
+    const before=S.profile(c,b).time;b.level++;const after=S.profile(c,b).time;b.level--;
+    if(after>=before-1e-8)continue;
+   }
    candidates.push({value:priority*(1+buildingValue(c,b)/20)/(Math.max(15,cost)/35),run:()=>S.upgrade(c,b.id)});
   }
   for(const key of ['army','garrison','storage','walls']){

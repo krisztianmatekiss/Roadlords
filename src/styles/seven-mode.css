@@ -1,21 +1,27 @@
-body.seven-mode{--seven-gold:#d6b66e;--seven-header:64px;--seven-overview:88px;--seven-capital:300px;--seven-dock:280px;--seven-pick-width:clamp(166px,min(20vw,calc((100dvh - var(--seven-dock) - var(--seven-header) - 160px)/1.5)),280px);background:#141d1b;color:#f8e8bf}
+body.seven-mode{--seven-gold:#d6b66e;--seven-header:64px;--seven-overview:0px;--seven-capital:300px;--seven-dock:280px;--seven-pick-width:clamp(166px,min(20vw,calc((100dvh - var(--seven-dock) - var(--seven-header) - 160px)/1.5)),280px);background:#141d1b;color:#f8e8bf}
 body.seven-mode :is(.mpLobby,.openingMenu,.opening-screen,#uiTrialDrawer,#chronicleTools,#gateControls,#demolitionTool,#roadRoster,#roadHud,#roadMinimap,.topbar,.command,.cityhead,.cityfoot,.roadCityRoster,#pregameSetup,.chronicleCityTop,.chronicleCityBottom){display:none!important}
 body.seven-mode #app{display:block!important;visibility:visible!important;opacity:1!important;position:fixed;inset:0;padding:0!important;transform:none!important}
 html body.seven-mode #app>.war{position:fixed!important;left:0!important;right:0!important;top:calc(var(--seven-header) + var(--seven-overview))!important;bottom:var(--seven-dock)!important;width:100%!important;height:auto!important;display:block!important;margin:0!important;overflow-x:auto!important;overflow-y:hidden!important;border:0!important;background:#65744b;scrollbar-width:thin;scrollbar-color:#b39455 #182d24}
 html body.seven-mode .roadWorld{height:100%!important;min-height:0!important}
 html body.seven-mode.ui-trial.chronicle #app :is(#gateControls,#uiTrialDrawer,#chronicleTools,#roadRoster,.topbar,.command){display:none!important}
-html body.seven-mode.ui-trial.chronicle #app #uiTrialOverview{position:fixed!important;left:0!important;right:0!important;top:var(--seven-header)!important;height:var(--seven-overview)!important;display:block!important;padding:0!important;border:0!important;background:linear-gradient(#1d352a,#13271f)!important;z-index:51}
+html body.seven-mode.ui-trial.chronicle #app #uiTrialOverview{display:none!important}
 html body.seven-mode.ui-trial.chronicle #app #uiTrialOverview>aside{display:none!important}
 body.seven-mode #uiTrialOverview .uiTrialTrack{position:absolute;inset:0;border:0}
 html body.seven-mode.ui-trial.chronicle #app .roadWorld .cityzone{width:var(--road-city-size)!important;height:var(--road-city-size)!important;max-width:var(--road-city-size)!important;min-width:0!important;top:var(--road-city-top)!important;bottom:auto!important;align-self:start!important;padding:0!important}
 html body.seven-mode.ui-trial.chronicle #app .roadWorld .cityframe{height:100%!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 html body.seven-mode.ui-trial.chronicle #app .roadWorld .cityframe:before,html body.seven-mode.ui-trial.chronicle #app .roadWorld .cityframe:after{display:none!important}
 html body.seven-mode.ui-trial.chronicle #app .roadWorld .citygrid{width:100%!important;height:100%!important;display:block!important;background:none!important}
-html body.seven-mode.ui-trial.chronicle #app .roadWorld :is(.chronicleWalls,.chronicleDoor,.gate,.corner,.roadOwnPane,.roadEnemyPane){display:none!important}
+html body.seven-mode.ui-trial.chronicle #app .roadWorld :is(.gate,.corner,.roadOwnPane,.roadEnemyPane){display:none!important}
 body.seven-mode .enemyPickReveal{display:none!important}
-.seven-world-capital{position:relative;display:grid;place-items:center;width:100%;height:100%;z-index:2;background:radial-gradient(ellipse,#75804b77,transparent 70%)}
-.seven-world-capital>img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 8px #0006)}
-.seven-world-capital>span:last-child{position:absolute;bottom:7px;left:45%;color:var(--chronicle-team);text-shadow:0 1px 2px #101b16;font-size:30px}
+/* The city is scenery: reuse the proper map atlas inside the full enclosure. */
+html body.seven-mode.ui-trial.chronicle #app .roadWorld :is(.chronicleWalls,.chronicleDoor){display:block!important}
+.seven-world-capital{position:relative;width:100%;height:100%;z-index:2;background:var(--chronicle-courtyard) center/100% 100% no-repeat}
+.seven-town-keep,.seven-town-building{position:absolute;width:24%;height:24%;transform:translate(-50%,-50%);pointer-events:none}
+.seven-town-keep{left:47%;top:47%;width:35%;height:35%;z-index:2}
+.seven-world-capital .bspriteWrap{position:relative;display:block;width:100%;height:100%}
+.seven-town-building{filter:drop-shadow(0 3px 2px #17201733)}
+html body.seven-mode.chronicle #app .roadCapitalHealth{bottom:auto;top:3%;left:50%;right:auto;z-index:8;padding:4px 8px;border:1px solid #b8a67e99;border-radius:4px;background:#17231df0;color:#fff0cd;text-shadow:none;font:700 clamp(16px,1.15vw,24px)/1.1 'Roadlords Copy',Georgia}
+html body.seven-mode .roadCapitalTrack{height:8px;margin-bottom:3px;background:#593834}
 /* Compact command panel: each value, upgrade and price share one row. */
 #sevenRoot{position:fixed;top:0;left:0;transform-origin:top left;pointer-events:none;z-index:80;font:17px/1.2 'Roadlords Copy',Georgia,serif;color:#f5e8ca;--seven-ink:#111b18;--seven-panel:#1d2b25}
 #sevenRoot :is(button,input,a){pointer-events:auto;font:inherit}
@@ -39,16 +45,16 @@ body.seven-mode .enemyPickReveal{display:none!important}
 .seven-rates i{font-style:normal;color:#a6e17c}.seven-rates em{font-style:normal;color:#f39278}
 #sevenClock{font-size:24px;font-variant-numeric:tabular-nums}
 #sevenDock{position:absolute;inset:auto 0 0;height:var(--seven-dock);display:grid;grid-template-columns:var(--seven-capital) minmax(0,1fr);gap:10px;padding:7px 12px;box-sizing:border-box;pointer-events:auto;background:linear-gradient(#27352cf7,#16241f);border-top:1px solid #ab925b;box-shadow:0 -4px 16px #0e171655}
-#sevenCapital{display:grid;grid-template-rows:40px auto 22px;gap:4px;align-self:center;align-content:center;min-height:0;padding:0 12px 0 0;border-right:1px solid #a48b5344;box-sizing:border-box}
-.seven-capital-head{display:flex;align-items:center;gap:12px;min-height:0}
-#sevenRoot .seven-capital-art{width:54px;height:43px;flex:none;padding:0;border:0;background:none;box-shadow:none}
-.seven-capital-art img,.seven-capital-art svg{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #0005)}
+#sevenCapital{display:grid;grid-template-rows:36px 165px 65px;gap:4px;align-self:center;align-content:center;min-height:0;padding:0 12px 0 0;border-right:1px solid #a48b5344;box-sizing:border-box}
+.seven-capital-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:0}
+#sevenRoot .seven-capital-head>[data-ui=deck]{width:38px;height:34px;padding:4px;background:none;border:0;box-shadow:none;color:#d7c58e}.seven-capital-head>[data-ui=deck] svg{width:28px;height:28px}
+#sevenMinimap{height:65px;min-height:0}
+body.seven-mode #sevenMinimap #roadMinimap{display:block!important;width:100%;height:100%;box-sizing:border-box;border:1px solid #8e825a88;border-radius:4px;background:#1a2821;cursor:crosshair}
 #sevenGates{display:flex;gap:6px}
 #sevenRoot #sevenGates button{width:35px;height:35px;padding:5px;border-radius:50%;border:1px solid #998761;background:#27342d;color:#a4b09f}
 #sevenGates svg{width:100%;height:100%}
 #sevenRoot #sevenGates .active{border-color:#ffe8a8;color:#fff0b5;box-shadow:0 0 0 1px #111c16,inset 0 0 0 1px #fff3}
 #sevenRoot #sevenGates [data-gate=open].active{background:#446e3e}#sevenRoot #sevenGates [data-gate=closed].active{background:#8c4232}#sevenRoot #sevenGates [data-gate=auto].active{background:#8a702d}
-#sevenRoot .seven-demolition{width:34px;height:34px;padding:3px;margin-left:auto;border:0;background:none;box-shadow:none}.seven-demolition svg{width:100%;height:100%}#sevenRoot .seven-demolition.active{background:#8a4533}
 #sevenHqUpgrades{display:grid;grid-template-rows:repeat(5,33px);min-height:0}
 .seven-hq-row{display:grid;grid-template-columns:22px 69px minmax(42px,1fr) auto;gap:5px;align-items:center;border-bottom:1px solid #c5b07a22;position:relative;min-width:0}
 .seven-hq-icon svg{display:block;width:22px;height:22px}.seven-hq-name{font-size:16px;color:#cfccb6}
@@ -59,7 +65,6 @@ body.seven-mode .enemyPickReveal{display:none!important}
 .seven-upgrade>svg{width:22px;height:22px}
 .seven-upgrade-cost{display:flex;align-items:center;gap:7px;min-width:58px;font:700 17px/1.05 'Roadlords Copy',Georgia;font-variant-numeric:tabular-nums;white-space:nowrap;color:#f5e8c3}
 .seven-upgrade-cost>span{display:flex;align-items:center;gap:3px}.seven-upgrade-cost .costIcon{width:15px;height:15px;object-fit:contain}
-.seven-next-choice{display:flex;align-items:center;gap:6px;color:#c5c6ad;font-size:14px}.seven-next-choice>svg{width:20px;height:20px}.seven-next-choice>b{margin-left:auto;font-size:17px;color:#efcf83}
 #sevenSlots{display:grid;grid-template-columns:repeat(7,minmax(148px,1fr));gap:6px;align-items:center;min-height:0;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#bda269 #1a3026}
 .seven-slot{position:relative;min-height:0;min-width:0;width:100%;aspect-ratio:2/3;justify-self:center;box-sizing:border-box}
 #sevenRoot .seven-slot-face{position:relative;display:block;width:100%;height:100%;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left}
@@ -79,7 +84,6 @@ body.seven-mode .enemyPickReveal{display:none!important}
 #sevenRoot .seven-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:1px dashed #aa935766;background:#172b2422;border-radius:6px}.seven-empty>span{font-size:36px;color:#cdb16c}.seven-empty>small{font-size:16px;color:#a6af9b}
 #sevenRoot .targetable{outline:2px solid #d2de93;outline-offset:0;border-radius:5px;box-shadow:0 0 12px #c0cb6a44}
 .seven-level-target{position:absolute;inset:auto 6% 14%;padding:5px;text-align:center;background:#425d25f5;border:1px solid #c9e795;color:#f0ffcb;font-size:19px;z-index:7}
-#sevenRoot .seven-slot.demolition{outline:2px solid #e48768;outline-offset:-2px}
 #sevenRoot .seven-compact-card .rlCodexContent{overflow:hidden;line-height:1.04;font-size:var(--card-copy-size,18px)}
 #sevenRoot .seven-compact-card .rlCodexContent p{margin:0 0 3px}
 .seven-card-stat{display:flex;align-items:center;justify-content:center;gap:5px;min-height:25px}.seven-card-stat>span{display:inline-flex;align-items:center;font-size:20px}.seven-card-stat>span>svg{width:25px;height:25px}.seven-card-stat .costIcon{width:25px;height:25px;object-fit:contain}.seven-card-stat>b{font:700 clamp(21px,1.5vw,29px)/1.04 'Roadlords Copy',Georgia;white-space:nowrap}
@@ -125,7 +129,7 @@ body.seven-mode .roadCapitalLabel{font-size:calc(18px*var(--seven-ui-scale,1))!i
 body.seven-mode .roadCapitalTrack{height:calc(5px*var(--seven-ui-scale,1))}
 @media(max-width:1350px){body.seven-mode{--seven-capital:310px}#sevenHeader{gap:8px;padding-inline:8px}#sevenResources{gap:9px}#sevenResources>div{gap:4px;padding-right:7px}.seven-rates{margin-left:4px}.seven-stock b{font-size:28px}.seven-stock small{font-size:16px}.seven-hq-name{font-size:15px}.seven-hq-row{grid-template-columns:20px 64px minmax(40px,1fr) auto;gap:4px}.seven-upgrade-cost{font-size:16px;gap:5px}.seven-hq-row>b{font-size:20px}#sevenCapital{padding-right:8px}}
 @media(max-width:1000px){#sevenResources>div>span .costIcon{width:26px;height:26px}.seven-stock b{font-size:25px}.seven-stock small{font-size:15px}.seven-rates{font-size:16px}#sevenHeader{gap:5px}#sevenHeader>button{min-width:36px;height:38px;padding:4px}#sevenClock{font-size:21px}}
-@media(max-width:850px){body.seven-mode{--seven-header:108px;--seven-overview:80px;--seven-capital:300px}#sevenHeader{flex-wrap:wrap;align-content:center;justify-content:center;height:108px}#sevenResources{order:-1;flex-basis:100%;height:48px;flex-grow:1;margin:0}#sevenResources>div{justify-content:center}.seven-rates{margin-left:8px}#sevenClock{margin-left:auto;margin-right:8px}#sevenChoice{max-width:calc(100vw - 16px)}#sevenOffers{gap:7px}#sevenRoot .seven-choice-actions>button{font-size:16px;padding:7px 10px;gap:5px}#sevenChoiceTitle{font-size:18px}#sevenTarget{max-width:94vw;width:max-content}#sevenTargetCard{width:124px}.seven-detail-heading{grid-template-columns:minmax(150px,210px) minmax(0,1fr);gap:12px}}
+@media(max-width:850px){body.seven-mode{--seven-header:108px;--seven-overview:0px;--seven-capital:300px}#sevenHeader{flex-wrap:wrap;align-content:center;justify-content:center;height:108px}#sevenResources{order:-1;flex-basis:100%;height:48px;flex-grow:1;margin:0}#sevenResources>div{justify-content:center}.seven-rates{margin-left:8px}#sevenClock{margin-left:auto;margin-right:8px}#sevenChoice{max-width:calc(100vw - 16px)}#sevenOffers{gap:7px}#sevenRoot .seven-choice-actions>button{font-size:16px;padding:7px 10px;gap:5px}#sevenChoiceTitle{font-size:18px}#sevenTarget{max-width:94vw;width:max-content}#sevenTargetCard{width:124px}.seven-detail-heading{grid-template-columns:minmax(150px,210px) minmax(0,1fr);gap:12px}}
 
 .seven-producer-summary{display:grid;gap:6px;font-size:16px;line-height:1.05}.seven-producer-summary>div{display:flex;align-items:center;justify-content:space-between;gap:3px;white-space:nowrap}.seven-producer-summary strong{font-weight:500;overflow:hidden;text-overflow:ellipsis}.seven-producer-summary b{font-weight:700}.seven-producer-summary .costIcon{width:16px;height:16px;object-fit:contain;vertical-align:middle}
 #sevenChoice .upgradeComparison{margin-top:5px;padding-top:4px}#sevenChoice .upgradeMetric{display:none}#sevenChoice .upgradeRow{display:block}#sevenChoice .upgradeValues{font-size:16px;line-height:1.1}

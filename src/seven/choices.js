@@ -1,6 +1,7 @@
 import {SEVEN_BUILDINGS as D,GENERAL_SEALS,buildingsForRace,SLOT_REMOVED_UPGRADES as removed} from './data.js';
 
 export function installSlotChoices(R,S){
+ const shuffle=list=>{const out=[...list];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;};
  // One live catalog drives offers, the codex, campaign grants and deck faces.
  for(const list of [R.NORMAL,R.LEGENDARY])for(let i=list.length-1;i>=0;i--)if(removed.has(list[i].id))list.splice(i,1);
  const faction=R.factionMatches;R.factionMatches=(race,def,id)=>id==='keep'?true:Object.hasOwn(R.BUILDINGS,id)?buildingsForRace(race).includes(id):faction(race,def,id);
@@ -23,13 +24,16 @@ export function installSlotChoices(R,S){
   if(o.id==='building_discount')return `Az épületfejlesztések ${10*R.normalOptionPower(o)}%-kal olcsóbbak, legfeljebb 50%-kal.`;
   if(o.id==='orc_refund')return `Épületfejlesztéskor ${12*R.normalOptionPower(o)}% eséllyel visszakapod az árát. Legfeljebb 60%.`;
   if(o.id==='garden_chance')return `Holtak kertje: +${2*R.normalOptionPower(o)} százalékpont feltámasztási esély.`;
+  if(o.id==='orc_siege_loot')return 'Lerombolt ellenséges tornyonként kétszer fejleszthetsz egy épületet +1 szinttel.';
+  if(o.id==='tower_salvo')return 'A tornyaid és a fővárosod lövési pontjai támadásonként +1 teljes sebzésű lövedéket lőnek.';
   return o.description;
  };
+ for(const list of [R.NORMAL,R.LEGENDARY])for(const o of list)o.description=S.optionCopy(R.P,o);
  S.pools=c=>{
-  const buildings=buildingsForRace(c.race).map(id=>({id,kind:'building',name:D[id].name,description:S.description(c,{type:id,level:1,id:'preview'}),icon:D[id].icon,rarity:D[id].legendary?'legendary':'building',race:c.race}));
+  const buildings=buildingsForRace(c.race).filter(id=>!c.banned.has(id)).map(id=>({id,kind:'building',name:D[id].name,description:S.description(c,{type:id,level:1,id:'preview'}),icon:D[id].icon,rarity:D[id].legendary?'legendary':'building',race:c.race}));
   const normals=[];
   for(const rarity of ['common','uncommon','rare'])for(const o of R.normalRarityPool(c,rarity))if(!c.banned.has(o.id)&&!removed.has(o.id)&&!(o.id==='priest_dmg'&&R.hasLeg(c,'sacred_vow')))normals.push({...o,kind:'normal',description:S.optionCopy(c,o)});
-  const legends=R.eligibleLegendary(c).filter(o=>!removed.has(o.id)).map(o=>({...o,kind:'legendary',rarity:'legendary'}));
+  const legends=R.eligibleLegendary(c).filter(o=>!removed.has(o.id)).map(o=>({...o,description:S.optionCopy(c,o),kind:'legendary',rarity:'legendary'}));
   const seals=GENERAL_SEALS.filter(s=>c.buildings.some(b=>S.sealAllowed(c,b,s))).map(s=>({...s,kind:'seal',rarity:'seal'}));
   for(const b of S.active(c))if(D[b.type]?.unit)for(const d of R.V4_BRANCHES[b.type]||[]){
    if(d.id==='elite_swordsmen')continue;
@@ -47,21 +51,27 @@ export function installSlotChoices(R,S){
   x.offerSource=source;x.offerSerial++;
   if(['orc_siege_loot','orc_siege_reward'].includes(source)){
    const types=[...new Set(c.buildings.filter(b=>b.type!=='keep').map(b=>b.type))];
-   x.offers=types.sort(()=>Math.random()-.5).slice(0,4).map(id=>({id,kind:'level',name:D[id].name,description:'+1 ingyenes szint.',uid:'level:'+id,rarity:'building'}));x.taken=0;return;
+   x.offers=shuffle(types).slice(0,4).map(id=>({id,kind:'level',name:D[id].name,description:'+1 ingyenes szint.',uid:'level:'+id,rarity:'building'}));x.taken=0;return;
   }
   const buildings=p.buildings.filter(o=>!D[o.id].legendary),upgrades=[...p.normals,...p.seals];
+  const opening=x.starters>0||source==='start';
+  if(opening){
+   // Opening buildings do not advance legendary pity or force a military card.
+   let pool=buildings.filter(o=>!avoid.includes('building:'+o.id));if(pool.length<4)pool=buildings;
+   const held=x.locked?.kind==='building'?buildings.find(o=>o.id===x.locked.id):null;
+   x.offers=[...(held?[held]:[]),...shuffle(pool.filter(o=>o.id!==held?.id)).slice(0,held?3:4)].map(o=>({...o,uid:S.offerKey(o)}));x.taken=0;return true;
+  }
   if(x.locked?.kind==='seal'&&!p.seals.some(o=>o.id===x.locked.id))x.locked=null;
   if(x.locked){selected.push({...x.locked});seen.add(identity(x.locked));}
   const choose=pool=>{
    let list=pool.filter(o=>!seen.has(identity(o))),fresh=list.filter(o=>!avoid.includes(identity(o)));if(fresh.length)list=fresh;if(!list.length)return false;
    const o={...list[Math.floor(Math.random()*list.length)]};selected.push(o);seen.add(identity(o));return true;
   };
-  const chance=Math.min(.35,.05*(1+S.sum(c,'seven_brothel',b=>1+.05*(b.level-1))));
+  const chance=Math.min(.5,.10*(1+S.sum(c,'seven_brothel',b=>1+.05*(b.level-1))));
   const wantLegend=x.legendaryDrought>=19||Math.random()<chance;let legend=selected.some(o=>o.rarity==='legendary');
   while(selected.length<4){
    const buildingCount=selected.filter(o=>o.kind==='building').length;let pool;
-   if(x.picks===0&&!selected.length)pool=buildings.filter(o=>D[o.id].unit);
-   else if(wantLegend&&!legend)pool=[...p.legends,...p.buildings.filter(o=>D[o.id].legendary)];
+   if(wantLegend&&!legend){const legendaryBuildings=p.buildings.filter(o=>D[o.id].legendary),preferBuildings=Math.random()<.5;pool=preferBuildings?legendaryBuildings:p.legends;if(!pool.length)pool=preferBuildings?p.legends:legendaryBuildings;}
    else if(selected.length===3&&buildingCount===0)pool=buildings;
    else if(buildingCount>=2)pool=upgrades;
    else{const draw=Math.random();pool=draw<.32?buildings:draw<.5?p.seals:p.normals;if(pool===p.normals){const draw=Math.random(),rarity=draw<.7?'common':draw<.95?'uncommon':'rare';pool=p.normals.filter(o=>o.rarity===rarity);}}
@@ -81,7 +91,7 @@ export function installSlotChoices(R,S){
   if(x.locked&&S.offerKey(x.locked)===S.offerKey(o))x.locked=null;
   const double=x.starters===0&&x.taken===1&&Math.random()<Math.min(.8,S.sum(c,'seven_chancery',b=>.1+.01*(b.level-1)));
   if(x.starters>0)x.starters--;
-  if(x.starters>0){S.roll(c);return true;}
+  if(x.starters>0){S.roll(c,[],'start');return true;}
   if(double&&x.offers.length>1){x.offers=x.offers.filter(a=>a.uid!==o.uid);x.offerSerial++;return true;}
   next(c);return true;
  };
@@ -90,12 +100,12 @@ export function installSlotChoices(R,S){
  S.lock=(c,uid,serial)=>{const x=c.seven;if(x.pending||serial!==x.offerSerial)return false;const o=x.offers.find(o=>o.uid===uid);if(!o||o.kind==='level')return false;x.locked=x.locked&&S.offerKey(x.locked)===S.offerKey(o)?null:{...o};return true;};
  S.reroll=c=>{const x=c.seven;if(x.pending||!x.offers.length||x.rerolls<1)return false;x.rerolls--;const drought=x.legendaryDrought,taken=x.taken;S.roll(c,x.offers.map(o=>o.kind+':'+o.id),x.offerSource);x.legendaryDrought=drought;x.taken=taken;return true;};
  S.ban=(c,uid,serial)=>{
-  const x=c.seven,o=x.offers.find(o=>o.uid===uid);if(x.pending||serial!==x.offerSerial||!o||o.kind!=='normal'||c.bans<1)return false;
+  const x=c.seven,o=x.offers.find(o=>o.uid===uid);if(x.pending||serial!==x.offerSerial||!o||!['normal','building'].includes(o.kind)||c.bans<1)return false;
   c.bans--;c.banned.add(o.id);if(x.locked?.id===o.id)x.locked=null;
-  const used=x.offers.filter(a=>a!==o).map(a=>a.kind+':'+a.id),pool=S.pools(c).normals.filter(a=>!used.includes(a.kind+':'+a.id)),same=pool.filter(a=>a.rarity===o.rarity),list=same.length?same:pool,replacement=list.length?list[Math.floor(Math.random()*list.length)]:null;
+  const used=x.offers.filter(a=>a!==o).map(a=>a.kind+':'+a.id),pools=S.pools(c),pool=(o.kind==='building'?pools.buildings:pools.normals).filter(a=>!used.includes(a.kind+':'+a.id)),same=pool.filter(a=>a.rarity===o.rarity),list=same.length?same:pool.filter(a=>!c.seven.starters||a.rarity!=='legendary'),replacement=list.length?list[Math.floor(Math.random()*list.length)]:null;
   x.offers=x.offers.flatMap(a=>a===o?replacement?[{...replacement,uid:S.offerKey(replacement)}]:[]:[a]);x.offerSerial++;return true;
  };
- S.skip=(c,serial)=>{const x=c.seven;if(x.pending||!x.offers.length||serial!==x.offerSerial)return false;x.picks++;c.pickCount=x.picks;x.taken=0;R.recordOrcSkippedUpgrade?.(c);next(c);return true;};
+ S.skip=(c,serial)=>{const x=c.seven;if(x.pending||!x.offers.length||serial!==x.offerSerial)return false;x.picks++;c.pickCount=x.picks;x.taken=0;R.recordOrcSkippedUpgrade?.(c);if(x.starters>0&&--x.starters>0)S.roll(c,[],'start');else next(c);return true;};
  const queue=R.queueChoice;R.queueChoice=(source='timer')=>R.P.seven?S.grant(R.P,source):queue(source);
  const enemy=R.grantEnemyPick;R.grantEnemyPick=(source='timer')=>R.E.seven?S.grant(R.E,source):enemy(source);
  const preview=R.upgradeCopyPreview;

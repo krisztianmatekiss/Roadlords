@@ -123,7 +123,19 @@ export function installSevenMode(R){
  S.changed=()=>{
   renderNotice();if(!S.started){if(S.room){$('#sevenRoom').hidden=false;$('#sevenRoom').innerHTML=`<p>Szobakód</p><input readonly value="${escape(S.room)}"><button data-ui="copy-room">Meghívó másolása</button>`;}return;}
   const c=R.P,f=S.flow(c);for(const city of [R.P,R.E]){const st=R.matchStatistics.of(city);st.maxField=Math.max(st.maxField,R.fieldUnitCount(city));st.maxGarrison=Math.max(st.maxGarrison,R.reserveCount(city));}
-  $('#sevenResources').innerHTML=(c.race==='undead'?['wood']:R.RES).map(k=>`<div><span>${R.resourceIconTag(k,true)}</span><div class="seven-stock"><b>${fmt(c.resources[k])}</b><small>/${fmt(c.caps[k])}</small></div><div class="seven-rates" title="Termelés és teljes képzési fogyasztás másodpercenként"><i>+${f.gain[k].toLocaleString('hu-HU',{maximumFractionDigits:1})}</i><em>−${f.use[k].toLocaleString('hu-HU',{maximumFractionDigits:1})}</em></div></div>`).join('');
+  const resources=$('#sevenResources'),resourceKeys=c.race==='undead'?['wood']:R.RES,resourceKind=c.race==='undead'?'souls':'materials';
+  if(resources.dataset.kind!==resourceKind){
+   resources.dataset.kind=resourceKind;
+   resources.innerHTML=resourceKeys.map(k=>`<div data-stock-resource="${k}"><span>${R.resourceIconTag(k,true)}</span><div class="seven-stock"><b></b><small></small></div><div class="seven-rates" title="Termelés és teljes képzési fogyasztás másodpercenként"><i></i><em></em></div></div>`).join('');
+  }
+  // Keep the HUD nodes stable: replacing the whole row on every update detached
+  // text under the cursor (and during accessibility/browser inspection).
+  for(const k of resourceKeys){
+   const row=resources.querySelector(`[data-stock-resource="${k}"]`);
+   for(const [selector,text]of [['b',fmt(c.resources[k])],['small','/'+fmt(c.caps[k])],['i','+'+f.gain[k].toLocaleString('hu-HU',{maximumFractionDigits:1})],['em','−'+f.use[k].toLocaleString('hu-HU',{maximumFractionDigits:1})]]){
+    const node=row.querySelector(selector);if(node.textContent!==text)node.textContent=text;
+   }
+  }
   root.dataset.race=c.race;root.classList.toggle('seven-spectator',R.spectator.active);$('#sevenResources').classList.toggle('seven-souls-only',c.race==='undead');
 
   $('#sevenClock').textContent=R.fmt(R.state.time);root.querySelector('[data-ui="speed"]').textContent=R.state.speed+'×';root.querySelector('[data-ui="pause"]').textContent=R.state.running?'Ⅱ':'▶';

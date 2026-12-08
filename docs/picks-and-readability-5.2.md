@@ -24,6 +24,7 @@ A korábbi 10%-os alapesélynél 13 rendes kínálat után körülbelül 25% vol
 - Épületkártyánként egy széles, zöld fejlesztőgomb a kártya alján, felfelé mutató nyíllal és a mindig látható árakkal. Az árra kattintás is a fejlesztést indítja.
 - A még nem megfizethető fejlesztés semleges színű, a hiányzó nyersanyag ára piros. A kép felső részét nem takarja fejlesztőgomb.
 - A főépület értékei és árai rendezett oszlopokba kerülnek; a kétféle nyersanyagköltség egymás alatt látszik.
+- A felső nyersanyagsáv a meglévő mezők szövegét frissíti, nem építi újra az egész sort minden HUD-frissítéskor.
 - Az épületsáv egységes, visszafogottabb háttérrel jelenik meg. A kártyák megtartják teljes arányukat; a termelési állapot a kép felső részére kerül, a tartalmat vízszintes görgő nem takarja.
 - Az egységek és úttornyok rajza a V5.1-eshez képest 50%-kal nagyobb, a megfelelő hatásokkal és kattintási területekkel együtt. A harci statok, méterben mért hatótávok és sebességek nem változnak.
 - A minitérkép rajza a felület nagyításához igazodik; a pontok és feliratok nagy felbontáson is megfelelően skálázódnak. A mutatókoordináták ehhez igazodnak.

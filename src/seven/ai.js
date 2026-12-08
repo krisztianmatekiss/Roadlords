@@ -4,12 +4,13 @@ import {SEVEN_BUILDINGS as D} from './data.js';
 // economy, investments and board; it never receives cards outside its offers.
 export function installSlotAI(R,S){
  const random=c=>{const ai=c.seven.ai||=( {seed:Math.floor(Math.random()*0xffffffff),next:0,arrange:0} );ai.seed=(Math.imul(ai.seed,1664525)+1013904223)>>>0;return ai.seed/4294967296;};
+ const family=key=>key==='und_skeleton_archer'?'und_skeleton':key;
  const military=c=>S.active(c).filter(b=>D[b.type]?.unit);
  const investments=(c,key)=>{
-  let value=0;
+  key=family(key);let value=0;
   for(const [id,n]of Object.entries(c.normal))if(R.upgradeCatalog.requirements.targets(id).units.includes(key))value+=n;
   for(const id of c.legends)if(R.upgradeCatalog.requirements.targets(id).units.includes(key))value+=4;
-  for(const b of military(c))if(S.profile(c,b).unit===key)value+=(b.level-1)*.15+(b.seal?2:0);
+  for(const b of military(c))if(family(S.profile(c,b).unit)===key)value+=(b.level-1)*.15+(b.seal?2:0);
   return value;
  };
  function buildingValue(c,b){
@@ -29,9 +30,9 @@ export function installSlotAI(R,S){
    if(d.unit){
     const unit=d.unit,other=new Set(units),cost=R.unitCost(c,unit),funded=R.RES.every(k=>(cost[k]||0)/(R.UNITS[unit].train||20)<flow.gain[k]*.85);
     const ranged=R.UNITS[unit].tags.includes('ranged'),complement=units.length&&!units.some(k=>R.UNITS[k].tags.includes('ranged')===ranged)?5:0;
-    return (army.length?other.has(unit)?15:other.size<2?19:3:45)+investments(c,unit)*2+complement+(funded?2:-8)-(same.length>1?6:0);
+    return (army.length?other.has(unit)?15:other.size<2?19:3:45)+investments(c,unit)*2+complement+(funded?2:-8)+(d.legendary&&!same.length?10:0)-(same.length>1?6:0);
    }
-   if(d.economy){const short=R.RES.some(k=>flow.gain[k]<flow.use[k]*1.2||c.resources[k]<30);return (short?28:10)+(same.length?0:3);}
+   if(d.economy){const short=R.RES.some(k=>c.caps[k]>0&&(flow.gain[k]<flow.use[k]*1.2||c.resources[k]<30));return (short?28:10)+(same.length?0:3);}
    if(d.neighbors)return (army.length?20:5)+(same.length?-6:2);
    if(['house','hut','crypt'].includes(S.effect({type:o.id})))return c.armyCap-R.fieldUnitCount(c)<15?27:4;
    if(S.effect({type:o.id})==='warehouse')return R.RES.some(k=>c.resources[k]>c.caps[k]*.85)?19:5;
@@ -39,7 +40,7 @@ export function installSlotAI(R,S){
   }
   if(o.kind==='seal')return 20+Math.max(0,...c.buildings.filter(b=>S.sealAllowed(c,b,o)).map(b=>(b.seal?-10:3)+(D[b.type]?.unit?investments(c,D[b.type].unit):2)));
   const targets=R.upgradeCatalog.requirements.targets(o.id).units;
-  const score=targets.length?Math.max(...targets.map(k=>units.filter(u=>u===k).length*3+investments(c,k))):4;
+  const score=targets.length?Math.max(...targets.map(k=>units.filter(u=>family(u)===family(k)).length*3+investments(c,k))):4;
   if(o.id==='production'||o.id==='gen_soul_abundance'||/^orc_(wood|stone|food)$/.test(o.id))return R.RES.some(k=>flow.use[k]>flow.gain[k]*.8)?30:14;
   if(o.id==='building_discount'||o.id==='orc_refund')return R.state.time<300?23:14;
   if(/_hp$/.test(o.id)&&targets.every(k=>R.UNITS[k]?.tags.includes('ranged')))return 8+score*.4;
@@ -79,9 +80,20 @@ export function installSlotAI(R,S){
    if(!S.take(c,ranked[0].o.uid,x.offerSerial))break;
   }
  };
+ // A local producer choice is tactical, not an extra draft card. Keep a
+ // frontline while using the Cemetery's archer seal, with hysteresis so
+ // casualties cannot make it switch back and forth every decision tick.
+ S.aiModes=c=>{
+  const side=R.sideForCity(c),army=military(c),front=[...R.state.units.filter(u=>u.alive&&u.side===side),...c.garrison,...c.releaseQueue].filter(u=>R.UNITS[u.key]?.tags.includes('melee')&&R.UNITS[u.key].cat!=='siege').length;
+  for(const b of army)if(!b.copied&&b.type==='und_graveyard'&&b.seal?.branch==='elite_skeletons'){
+   const otherFront=army.some(a=>!a.copied&&a.id!==b.id&&R.UNITS[S.profile(c,a).unit].tags.includes('melee'));
+   if(otherFront||front>=12)b.undTraining='archer';else if(front<=4)b.undTraining='melee';
+  }
+ };
  S.aiTick=c=>{
   S.aiChoose(c);const x=c.seven;random(c);const ai=x.ai;
   if(ai.next>R.state.time)return;ai.next=R.state.time+1.5;
+  S.aiModes(c);
   const side=R.sideForCity(c),enemies=R.state.units.filter(u=>u.alive&&u.side!==side),friends=R.state.units.filter(u=>u.alive&&u.side===side);
   const home=u=>side==='player'?u.lane<R.PATH_LENGTH*.18:u.lane>R.PATH_LENGTH*.82;
   if(c.race==='undead'&&S.active(c).some(b=>S.effect(b)==='portal')){

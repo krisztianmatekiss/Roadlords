@@ -11,7 +11,11 @@ export function installRoadMinimap(R) {
   let width = 0, height = 0, last = -Infinity, dragging = null;
   R.roadLayoutMinimap = () => {
     const bounds = map.getBoundingClientRect();
-    width = map.clientWidth; height = map.clientHeight;
+    // Keep fractional border-box dimensions in CSS pixels. clientWidth rounds
+    // and excludes borders; bounds already includes the parent's UI transform.
+    const style = getComputedStyle(map);
+    width = map.clientWidth ? parseFloat(style.width) : 0;
+    height = map.clientHeight ? parseFloat(style.height) : 0;
     if (!width || !height) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     map.width = Math.round(bounds.width * dpr); map.height = Math.round(bounds.height * dpr);

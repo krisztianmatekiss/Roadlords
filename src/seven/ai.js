@@ -109,14 +109,14 @@ export function installSlotAI(R,S){
   const weights=Object.fromEntries(R.RES.map(k=>[k,(c.race==='undead'&&k!=='wood')?0:(demand[k]/Math.max(.1,flow.gain[k]))*(1+Math.max(0,1-c.resources[k]/Math.max(1,c.caps[k])))]));
   const candidates=[],economicPlans=[];ai.savings=null;
   function economic(key,b){
-   const price=b?S.price(c,b):S.hqPrice(c,'production');
-   const before=flow.gain,level=b?b.level:x.hq.production;if(b)b.level++;else x.hq.production++;
-   const after=S.flow(c).gain;if(b)b.level=level;else x.hq.production=level;
+   const price=b?S.price(c,b):S.hqPrice(c,key);if(!price)return;
+   const before=flow.gain,level=b?b.level:x.hq[key];if(b)b.level++;else x.hq[key]++;
+   const after=S.flow(c).gain;if(b)b.level=level;else x.hq[key]=level;
    const gain=R.RES.reduce((n,k)=>n+Math.max(0,after[k]-before[k])*weights[k],0),cost=R.RES.reduce((n,k)=>n+(price[k]||0),0);
-   const plan={price,value:gain/Math.max(1,cost)*100,run:()=>b?S.upgrade(c,b.id):S.upgradeHq(c,'production')};
+   const plan={price,value:gain/Math.max(1,cost)*100,run:()=>b?S.upgrade(c,b.id):S.upgradeHq(c,key)};
    economicPlans.push(plan);if(canBuy(price))candidates.push(plan);
   }
-  economic('production');for(const b of c.buildings)if(D[b.type]?.economy)economic(null,b);
+  for(const key of R.RES)if(c.caps[key]>0)economic(key);
   const strained=R.RES.some(k=>flow.use[k]>flow.gain[k]*.85||flow.use[k]>0&&c.resources[k]<flow.use[k]*8);
   if(strained){
    const desired=economicPlans.sort((a,b)=>b.value-a.value)[0];
@@ -131,7 +131,7 @@ export function installSlotAI(R,S){
     }
    }
   }
-  for(const b of c.buildings)if(D[b.type]&&!D[b.type].economy&&canBuy(S.price(c,b))){
+  for(const b of c.buildings)if(D[b.type]&&!D[b.type].economy&&S.canUpgrade(c,b)&&canBuy(S.price(c,b))){
    const d=D[b.type],cost=Object.values(S.price(c,b)).reduce((a,b)=>a+b,0),priority=d.unit?(strained?0.2:1.6):d.neighbors?(strained?0.1:0.35):0.35;
    // Do not pay for throughput that is already stopped by both population caps.
    if(d.unit){
@@ -143,7 +143,7 @@ export function installSlotAI(R,S){
   }
   for(const key of ['army','garrison','storage','walls']){
    const needed=key==='army'?R.fieldUnitCount(c)>c.armyCap*.8:key==='garrison'?R.reserveCount(c)>c.garrisonCap*.8:key==='storage'?R.RES.some(k=>c.caps[k]>0&&c.resources[k]>c.caps[k]*.85):c.hp<c.maxHp*.6&&enemies.some(home);
-   if(needed&&canBuy(S.hqPrice(c,key)))candidates.push({value:key==='walls'?3:2,run:()=>S.upgradeHq(c,key)});
+   if(needed&&S.canUpgradeHq(c,key)&&canBuy(S.hqPrice(c,key)))candidates.push({value:key==='walls'?3:2,run:()=>S.upgradeHq(c,key)});
   }
   candidates.sort((a,b)=>b.value-a.value);candidates[0]?.run();
   if(ai.arrange<R.state.time){

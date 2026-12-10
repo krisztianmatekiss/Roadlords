@@ -5,7 +5,8 @@ import {installSlotIntegration} from './integration.js';
 import {installSevenEngine} from './engine.js';
 import {installSevenNetwork} from './network.js';
 import {createSevenCards} from './cards.js';
-import {HQ_ICONS,ACTION_ICONS} from './icons.js';
+import {ACTION_ICONS} from './icons.js';
+import {createCapitalHud} from './capital-hud.js';
 import {GATE_ICONS,DECK_ICON} from '../ui/command-icons.js';
 
 export const sevenRequested=()=>new URL(location.href).searchParams.get('rules')!=='legacy';
@@ -19,15 +20,14 @@ export function installSevenMode(R){
  const fmt=n=>Number.isFinite(n)?Math.round(n).toLocaleString('hu-HU'):'∞';
  const short=n=>n>=1e6?(n/1e6).toLocaleString('hu-HU',{maximumFractionDigits:1})+'m':n>=10000?(n/1000).toLocaleString('hu-HU',{maximumFractionDigits:1})+'k':fmt(n);
  const price=p=>R.RES.filter(k=>p?.[k]>0).map(k=>`<span data-price-resource="${k}" data-price-amount="${p[k]}">${R.resourceIconTag(k,true)} ${short(p[k])}</span>`).join('');
- const hqLabels={army:'Sereg',garrison:'Helyőrség',production:'Termelés',storage:'Raktár',walls:'Vár'};
- const hqIcon=key=>HQ_ICONS[key];
  const upgradeControl=(attributes,level,cost,label)=>`<button ${attributes} class="seven-upgrade-action seven-upgrade" aria-label="${escape(label)}" title="${escape(label)} · ${level}. szint"><span class="seven-upgrade-arrow">${ACTION_ICONS.upgrade}</span><span class="seven-upgrade-cost" aria-label="Fejlesztési költség">${price(cost)}</span></button>`;
+ const capitalHud=createCapitalHud(R,S,{escape,fmt,short,price,upgradeControl});
  let dockSignature='',choiceSignature='',targetSignature='',panelKind=null;
  const root=document.createElement('div');root.id='sevenRoot';root.innerHTML=`
- <header id="sevenHeader"><button data-ui="menu" title="Főmenü" aria-label="Főmenü">☰</button><div id="sevenResources"></div><span id="sevenClock">00:00</span><button data-ui="pause" aria-label="Szünet">Ⅱ</button><button data-ui="speed" aria-label="Játéksebesség">1×</button><button data-ui="enemy-deck" aria-label="Ellenfél paklija" title="Ellenfél paklija">${DECK_ICON}</button><button data-ui="help" aria-label="Súgó">?</button></header>
+ <header id="sevenHeader"><button data-ui="menu" title="Főmenü" aria-label="Főmenü">☰</button><span id="sevenClock">00:00</span><button data-ui="pause" aria-label="Szünet">Ⅱ</button><button data-ui="speed" aria-label="Játéksebesség">1×</button><button data-ui="enemy-deck" aria-label="Ellenfél paklija" title="Ellenfél paklija">${DECK_ICON}</button><button data-ui="help" aria-label="Súgó">?</button></header>
  <section id="sevenDock" aria-label="Épületsáv">
   <article id="sevenCapital"><header class="seven-capital-head"><nav id="sevenGates" aria-label="Kapu">${Object.entries(GATE_ICONS).map(([k,v])=>`<button data-gate="${k}" aria-label="${k==='open'?'Nyitott':k==='closed'?'Zárt':'Automata'} kapu" title="${k==='open'?'Nyitott':k==='closed'?'Zárt':'Automata'} kapu">${v}</button>`).join('')}</nav><button data-ui="deck" aria-label="Pakli" title="Pakli">${DECK_ICON}</button></header>
-   <div id="sevenHqUpgrades">${Object.entries(hqLabels).map(([key,label])=>`<div class="seven-hq-row" data-hq-row="${key}"><span class="seven-hq-icon">${hqIcon(key)}</span><span class="seven-hq-name">${label}</span><b data-hq-value="${key}"></b>${upgradeControl(`data-hq="${key}"`,2,{},label+' fejlesztése')}</div>`).join('')}</div><div id="sevenMinimap"></div>
+   ${capitalHud.markup()}<div id="sevenMinimap"></div>
   </article><div id="sevenSlots"></div>
  </section>
  <div id="sevenTarget" hidden><div id="sevenTargetCard"></div><div><h2 id="sevenTargetTitle"></h2><p id="sevenTargetHint"></p><button data-action="cancel">Vissza a választáshoz</button></div></div>
@@ -39,8 +39,8 @@ export function installSevenMode(R){
  const $=s=>root.querySelector(s);
  function resizeInterface(){
   const preferred=Number(window.__ROADLORDS_UI_SCALE__?.get())/100||1,scale=Math.max(1,Math.min(innerWidth/1600,innerHeight/900))*preferred,width=innerWidth/scale,height=innerHeight/scale;
-  const capital=300,gap=6,card=Math.max(148,(width-capital-24-10-gap*6)/7);
-  const header=width<=850?108:64,overview=0,dock=Math.max(286,Math.round(card*1.5+56));
+  const capital=360,gap=6,card=Math.max(120,(width-capital-24-10-gap*6)/7);
+  const header=0,overview=0,dock=286;
   S.uiScale=scale;
   document.body.style.setProperty('--seven-ui-scale',scale);
   for(const [key,value]of Object.entries({header,overview,dock})){
@@ -48,8 +48,8 @@ export function installSevenMode(R){
   }
   root.style.width=width+'px';root.style.height=height+'px';root.style.transform=`scale(${scale})`;
   root.style.setProperty('--seven-ui-height',height+'px');
-  root.style.setProperty('--seven-capital',capital+'px');root.style.setProperty('--seven-card-height',card*1.5+'px');
-  root.style.setProperty('--seven-pick-width',Math.max(166,Math.min(width*.2,(height-dock-header-160)/1.5,280))+'px');
+  root.style.setProperty('--seven-capital',capital+'px');root.style.setProperty('--seven-card-height','234px');
+  root.style.setProperty('--seven-pick-width',Math.max(140,Math.min((width-capital-80)/4,(height-100)/1.5,216))+'px');
   hidePreview();requestAnimationFrame(()=>{R.roadResize();R.battleLayout.line.resize();});
  }
  window.addEventListener('resize',resizeInterface);window.addEventListener('roadlords:ui-scale',resizeInterface);
@@ -83,14 +83,14 @@ export function installSevenMode(R){
   if(signature!==dockSignature){dockSignature=signature;$('#sevenSlots').innerHTML=x.slots.map((id,i)=>{
    const b=c.buildings.find(b=>b.id===id),effective=b&&S.resolve(c,b),military=!!D[effective?.type]?.unit,pending=x.pending,eligible=pending?.kind==='building'||pending?.kind==='level'&&b?.type===pending.id||pending?.kind==='seal'&&b&&S.sealAllowed(c,b,pending);
    if(!b)return `<button class="seven-slot seven-empty ${eligible?'targetable':''}" data-empty="${i}" ${['seal','level'].includes(pending?.kind)?'disabled':''} aria-label="${i+1}. üres épülethely"><span>＋</span><small>${i+1}</small></button>`;
-   return `<article class="seven-slot ${eligible?'targetable':''}" data-slot="${i}" data-id="${escape(id)}" draggable="${!pending}"><button class="seven-slot-face" data-inspect="${escape(id)}" ${pending&&!eligible?'disabled':''} aria-label="${escape(D[b.type].name)}">${S.unitViews.has(b.id)&&military?cards.unit(c,effective,true):cards.building(c,b,true,true)}<span class="seven-level">${b.level}</span>${b.seal?`<span class="seven-seal" title="${escape(b.seal.description)}"><span class="seven-seal-symbol">${ACTION_ICONS.seal}</span><b>${escape(b.seal.name||'Pecsét')}</b></span>`:''}</button>${military?`<button class="seven-flip" data-flip="${escape(id)}" aria-label="${S.unitViews.has(id)?'Épület mutatása':'Egység és statok'}" title="${S.unitViews.has(id)?'Épület mutatása':'Egység és statok'}">⇄</button>`:''}<div class="seven-progress"><i></i></div><span class="seven-work-state" hidden></span>${upgradeControl(`data-upgrade="${escape(id)}"`,b.level+1,S.price(c,b),'Fejlesztés: '+D[b.type].name)}${['building','level'].includes(pending?.kind)&&pending.id===b.type?'<span class="seven-level-target">+1 szint</span>':''}</article>`;
+   return `<article class="seven-slot ${eligible?'targetable':''}" data-slot="${i}" data-id="${escape(id)}" draggable="${!pending}"><button class="seven-slot-face" data-inspect="${escape(id)}" ${pending&&!eligible?'disabled':''} aria-label="${escape(D[b.type].name)}">${cards.tile(c,b,S.unitViews.has(b.id)&&military)}<span class="seven-level">${b.level}</span>${b.seal?`<span class="seven-seal" title="${escape(b.seal.description)}"><span class="seven-seal-symbol">${ACTION_ICONS.seal}</span><b>${escape(b.seal.name||'Pecsét')}</b></span>`:''}</button>${military?`<button class="seven-flip" data-flip="${escape(id)}" aria-label="${S.unitViews.has(id)?'Épület mutatása':'Egység és statok'}" title="${S.unitViews.has(id)?'Épület mutatása':'Egység és statok'}">⇄</button>`:''}<div class="seven-progress"><i></i></div><span class="seven-work-state" hidden></span>${upgradeControl(`data-upgrade="${escape(id)}"`,b.level+1,S.price(c,b),'Fejlesztés: '+D[b.type].name)}${['building','level'].includes(pending?.kind)&&pending.id===b.type?'<span class="seven-level-target">+1 szint</span>':''}</article>`;
   }).join('');cards.refresh($('#sevenSlots'));}
-  for(const node of root.querySelectorAll('[data-upgrade]')){const b=c.buildings.find(b=>b.id===node.dataset.upgrade);node.disabled=R.state.ended||!!x.pending||!b||!S.canPay(c,S.price(c,b),true);}
+  for(const node of root.querySelectorAll('[data-upgrade]')){const b=c.buildings.find(b=>b.id===node.dataset.upgrade);node.disabled=R.state.ended||!!x.pending||!S.canUpgrade(c,b)||!S.canPay(c,S.price(c,b),true);}
   for(const node of root.querySelectorAll('[data-slot]')){const b=S.resolve(c,c.buildings.find(b=>b.id===node.dataset.id));const t=D[b.type].unit?S.profile(c,b).time:b.type==='seven_gym'?S.gymProfile(c,b).time:S.supportPeriod(b);node.querySelector('.seven-progress i').style.width=t?Math.min(100,(b.progress||0)/t*100)+'%':'0%';const status=S.productionStatus(c,b),label=node.querySelector('.seven-work-state');label.textContent=status;label.hidden=!status||!!x.pending;}
   for(const button of root.querySelectorAll('[data-gate]')){const active=button.dataset.gate===c.gateMode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
  }
  function renderChoices(){
-  const c=R.P,x=c.seven;$('#sevenChoice').hidden=!!x.pending||!x.offers.length||!!R.state.ended;
+  const c=R.P,x=c.seven;const choosing=!x.pending&&!!x.offers.length&&!R.state.ended;$('#sevenChoice').hidden=!choosing;root.classList.toggle('seven-picking',choosing&&!R.spectator.active);
   const signature=JSON.stringify([x.offerSerial,x.offers.map(o=>o.uid),x.locked?.uid,Math.floor(x.rerolls),c.bans,S.banMode,[...S.offerUnitViews]]);
   if(signature===choiceSignature)return;choiceSignature=signature;
   const hasLegend=x.offers.some(o=>o.rarity==='legendary');$('#sevenChoice').classList.toggle('has-legendary',hasLegend);$('#sevenChoiceTitle').textContent=x.starters?'Kezdő épület · '+(5-x.starters)+'/4':hasLegend?'✦ Legendás lap elérhető':'Válassz egy lapot';$('#sevenReroll').disabled=x.rerolls<1;$('#sevenReroll b').textContent=Math.floor(x.rerolls);$('#sevenBan b').textContent=c.bans;$('#sevenBan').disabled=c.bans<1||!x.offers.some(o=>['normal','building'].includes(o.kind));$('#sevenBan').classList.toggle('active',S.banMode);$('#sevenBan').setAttribute('aria-pressed',String(S.banMode));$('#sevenChoiceHint').textContent=S.banMode?'Válaszd ki a kitiltandó lapot.':'';
@@ -117,35 +117,14 @@ export function installSevenMode(R){
  function deck(c=R.P){
   const normals=R.upgradeCatalog.grouped(c).map(g=>`<article>${cards.upgrade(c,g.option,R.upgradeCatalog.summary(c,g.option))}<b>×${g.count}</b><div class="seven-deck-rarities">${Object.entries(g.rarities).map(([rarity,count])=>{const d=R.upgradeCatalog.rarities[rarity];return `<span style="color:${d.color}">${d.label} ×${count}</span>`;}).join('')}</div></article>`).join('');
   const legends=[...c.legends].map(id=>R.LEGENDARY.find(o=>o.id===id)).filter(Boolean).map(o=>`<article>${cards.upgrade(c,{...o,kind:'legendary'},{description:o.description,rows:R.upgradeCopyPreview(c,{...o,kind:'legendary'}).rows})}<b>×${c.legendaryStacks?.[o.id]||1}</b></article>`).join('');
-  const other=(c.seven.pickLog||[]).filter(o=>['building','seal'].includes(o.kind)).map(o=>{const def=o.card||(o.kind==='building'?S.pools(c).buildings.find(d=>d.id===o.id):[...S.pools(c).seals,...c.buildings.map(b=>b.seal).filter(Boolean)].find(d=>d.id===o.id));return def?`<article>${cards.choice(c,{...def,kind:o.kind})}<b>×${o.count}</b></article>`:'';}).join('');
+  const other=(c.seven.pickLog||[]).filter(o=>['building','seal'].includes(o.kind)).map(o=>{const def=o.card||(o.kind==='building'?(D[o.id]?{id:o.id,name:D[o.id].name,kind:'building'}:null):[...S.pools(c).seals,...c.buildings.map(b=>b.seal).filter(Boolean)].find(d=>d.id===o.id));return def?`<article>${cards.choice(c,{...def,kind:o.kind})}<b>×${o.count}</b></article>`:'';}).join('');
   openPanel('deck',`<h2>${c===R.P?'Saját':'Ellenfél'} pakli</h2>${normals||legends||other?`<div class="seven-deck-cards">${other}${normals}${legends}</div>`:'<p>Még nincs felvett lap.</p>'}`);
  }
  S.changed=()=>{
   renderNotice();if(!S.started){if(S.room){$('#sevenRoom').hidden=false;$('#sevenRoom').innerHTML=`<p>Szobakód</p><input readonly value="${escape(S.room)}"><button data-ui="copy-room">Meghívó másolása</button>`;}return;}
-  const c=R.P,f=S.flow(c);for(const city of [R.P,R.E]){const st=R.matchStatistics.of(city);st.maxField=Math.max(st.maxField,R.fieldUnitCount(city));st.maxGarrison=Math.max(st.maxGarrison,R.reserveCount(city));}
-  const resources=$('#sevenResources'),resourceKeys=c.race==='undead'?['wood']:R.RES,resourceKind=c.race;
-  if(resources.dataset.kind!==resourceKind){
-   resources.dataset.kind=resourceKind;
-   resources.innerHTML=resourceKeys.map(k=>`<div data-stock-resource="${k}"><span>${R.resourceIconTag(k,true)}</span><div class="seven-stock"><b></b><small></small></div><div class="seven-rates" title="Termelés és teljes képzési fogyasztás másodpercenként"><i></i><em></em></div></div>`).join('');
-  }
-  // Keep the HUD nodes stable: replacing the whole row on every update detached
-  // text under the cursor (and during accessibility/browser inspection).
-  for(const k of resourceKeys){
-   const row=resources.querySelector(`[data-stock-resource="${k}"]`);
-   for(const [selector,text]of [['b',fmt(c.resources[k])],['small','/'+fmt(c.caps[k])],['i','+'+f.gain[k].toLocaleString('hu-HU',{maximumFractionDigits:1})],['em','−'+f.use[k].toLocaleString('hu-HU',{maximumFractionDigits:1})]]){
-    const node=row.querySelector(selector);if(node.textContent!==text)node.textContent=text;
-   }
-  }
-  root.dataset.race=c.race;root.classList.toggle('seven-spectator',R.spectator.active);$('#sevenResources').classList.toggle('seven-souls-only',c.race==='undead');
-
-  $('#sevenClock').textContent=R.fmt(R.state.time);root.querySelector('[data-ui="speed"]').textContent=R.state.speed+'×';root.querySelector('[data-ui="pause"]').textContent=R.state.running?'Ⅱ':'▶';
-  const values={army:`${R.fieldUnitCount(c)}/${c.armyCap}`,garrison:`${R.reserveCount(c)}/${c.garrisonCap}`,production:Math.round(capacityScale(c.seven.hq.production)*100)+'%',storage:short(c.caps.wood),walls:`${short(c.hp)}/${short(c.maxHp)}`};
-  for(const [key,label]of Object.entries(hqLabels)){
-   const row=root.querySelector(`[data-hq-row="${key}"]`),button=row.querySelector('button'),cost=S.hqPrice(c,key),value=row.querySelector('[data-hq-value]');
-   value.textContent=values[key];value.style.fontSize=values[key].length>6?'16px':'';button.disabled=R.state.ended||!!c.seven.pending||!S.canPay(c,cost,true);button.title=label+' fejlesztése · '+(c.seven.hq[key]+1)+'. szint';
-   const costNode=row.querySelector('.seven-upgrade-cost'),costKey=JSON.stringify(cost);if(costNode.dataset.price!==costKey){costNode.dataset.price=costKey;costNode.innerHTML=price(cost);}
-   if(key==='walls')row.style.setProperty('--seven-hp',100*Math.max(0,c.hp)/c.maxHp+'%');
-  }
+  const c=R.P;for(const city of [R.P,R.E]){const st=R.matchStatistics.of(city);st.maxField=Math.max(st.maxField,R.fieldUnitCount(city));st.maxGarrison=Math.max(st.maxGarrison,R.reserveCount(city));}
+  capitalHud.render(root,c);root.dataset.race=c.race;root.classList.toggle('seven-spectator',R.spectator.active);
+  $('#sevenClock').textContent=R.fmt(R.state.time);root.querySelector('[data-ui="speed"]').textContent=R.state.speed+'×';const pause=root.querySelector('[data-ui="pause"]');if(pause.dataset.running!==String(R.state.running)){pause.dataset.running=String(R.state.running);pause.innerHTML=R.state.running?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 14 8-14 8z" fill="currentColor"/></svg>';pause.setAttribute('aria-label',R.state.running?'Szünet':'Folytatás');}
   syncPanelActions();const portalButton=root.querySelector('[data-portal]');if(portalButton){const wait=R.undPortalCooldown(c);portalButton.disabled=!c.undPortalEnabled&&wait>0;portalButton.textContent=c.undPortalEnabled?'Portál kikapcsolása':wait>0?'Újratöltés: '+Math.ceil(wait)+' mp':'Portál bekapcsolása';}
   S.updateWorld();
   R.roadUpdateCityHud?.();for(const [city,name]of [[R.P,R.MP.playerName],[R.E,R.MP.opponentName]]){const label=R.$(city===R.P?'#playerGrid':'#enemyGrid').querySelector('.slot-player-name');if(label){label.hidden=!R.MP.enabled;label.textContent=name||'';}}renderDock();renderChoices();renderTarget();
@@ -180,7 +159,7 @@ export function installSevenMode(R){
    case'deck':if(!R.P.seven.pending)deck();break;case'enemy-deck':if(!R.P.seven.pending)deck(R.E);break;
    case'close':closePanel();break;
    case'ban-mode':S.banMode=!S.banMode;S.changed();break;
-   case'help':openPanel('help','<h2>Hét épülethely</h2><p>Az épületpick ingyen ad egy épületet. Rögtön válassz neki helyet. A pecsétet is azonnal helyezd egy megfelelő épületre. Épületenként egy végleges pecsét lehet.</p><p>A ↑ nyíllal szintezel; mellette mindig látszik az ár. Azonos épületlapot a meglévő épületre kattintva +1 szintként használhatsz fel. Húzással helyet cserélsz, két egyforma épület összevonható. A támogatók leírása jelöli, mely épületekre hatnak.</p><p>A / D: pályamozgatás · F: front · Szóköz: szünet</p>');break;
+   case'help':openPanel('help','<h2>Hét épülethely</h2><p>Az épületpick ingyen ad egy épületet. Rögtön válassz neki helyet. A pecsétet is azonnal helyezd egy megfelelő épületre. Épületenként egy végleges pecsét lehet.</p><p>A ↑ nyíllal szintezel; mellette mindig látszik az ár. A nyersanyagokat a Főépületben külön fejleszted. Azonos, nem egyedi épületlapot a meglévő épületre kattintva +1 szintként használhatsz fel. Húzással helyet cserélsz, két egyforma épület összevonható. A támogatók leírása jelöli, mely épületekre hatnak.</p><p>A / D: pályamozgatás · F: front · Szóköz: szünet</p>');break;
   }return;}
   if(d.gate){act({type:'gate',mode:d.gate});return;}
   if(d.action){S.banMode=false;act({type:d.action,serial:R.P.seven.offerSerial});return;}

@@ -1,10 +1,11 @@
 import { CAMPAIGN_RACES, campaignCardKey } from './definitions.js';
+import {ECONOMY_STARTERS} from '../seven/data.js';
 
 export function installCampaignRewards(R,C) {
   C.branches=(race,id)=>R.sevenMode?[]:race==='undead'?window.__ROADLORDS_UNDEAD__.buildings[id]?.branches||[]
     :race==='orc'&&id==='keep'?window.__ROADLORDS_ORCS__.keepBranches:R.V4_BRANCHES[id]||[];
   C.catalog=Object.fromEntries(CAMPAIGN_RACES.map(race=>[race,{
-    basics:[...R.factionBasics(race)],slotRules:!!R.sevenMode,seals:Object.fromEntries(Object.keys(R.BUILDINGS).map(id=>[id,R.BUILDINGS[id]?.unit?(R.V4_BRANCHES[id]||[]).map(b=>b.id):[]])),
+    basics:[...R.factionBasics(race)],slotRules:!!R.sevenMode,economy:R.sevenMode?ECONOMY_STARTERS:{},seals:Object.fromEntries(Object.keys(R.BUILDINGS).map(id=>[id,R.BUILDINGS[id]?.unit?(R.V4_BRANCHES[id]||[]).map(b=>b.id):[]])),
     buildings:Object.fromEntries(Object.entries(R.BUILDINGS).filter(([id,d])=>R.factionMatches(race,d,id)).map(([id])=>[id,C.branches(race,id).map(b=>b.id)])),
     normals:Object.fromEntries(R.NORMAL.filter(d=>(d.race||'human')===race).map(d=>[d.id,Object.keys(R.upgradeCatalog.editions(d.id))])),
     legends:R.LEGENDARY.filter(d=>(d.race||'human')===race).map(d=>d.id),

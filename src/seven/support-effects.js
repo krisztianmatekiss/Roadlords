@@ -67,8 +67,8 @@ export function installSlotSupportEffects(R,S){
   return out;
  };
  const advance=R.undTerritoryAdvance,amplification=R.undTerritoryAmplification;
- R.undTerritoryAmplification=c=>c.seven?1+S.sum(c,'territory',b=>.05+.01*(b.level-1)):amplification(c);
- R.undTerritoryAdvance=c=>c.seven?c.race==='undead'?Math.min(R.PATH_LENGTH/2-20,(12*R.countNormal(c,'und_territory')+S.sum(c,'territory',b=>5+2*(b.level-1)))*10*R.undTerritoryAmplification(c)):0:advance(c);
+ R.undTerritoryAmplification=c=>c.seven?1+S.sum(c,'territory',b=>B.territoryAmplification+B.territoryAmplificationGrowth*(b.level-1)):amplification(c);
+ R.undTerritoryAdvance=c=>c.seven?c.race==='undead'?Math.min(R.PATH_LENGTH/2-20,(12*R.countNormal(c,'und_territory')+S.sum(c,'territory',b=>B.territoryBase+B.territoryGrowth*(b.level-1)))*10*R.undTerritoryAmplification(c)):0:advance(c);
  const portal=R.undPortalOperational,cooldown=R.undPortalCooldown,toggle=R.setPortalEnabled;
  S.portalProfile=c=>{const portals=S.active(c).filter(b=>S.effect(b)==='portal'),level=Math.max(1,...portals.map(b=>b.level));return {duration:B.portalDuration*Math.max(1,portals.reduce((n,b)=>n+S.power(c,b),0)),cooldown:Math.max(B.portalMinimum,B.portalCooldown/levelScale(level))};};
  S.togglePortal=(c,enabled=!c.undPortalEnabled)=>{

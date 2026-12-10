@@ -15,7 +15,7 @@ export function installSlotCopy(R,S){
    case'guardhouse':return `+${fmt(S.capacityBonus(c,b))} helyőrségi férőhely.`;
    case'hut':return `+${fmt(S.capacityBonus(c,b))} sereghely és helyőrségi férőhely.`;
    case'armorsmith':return `${scope}: ${fmt((30+3*n)*power)}% életerőnyi kezdőpajzs.`;
-   case'tavern':return `${scope}: +${fmt((30+3*n)*power)}% sebzés, −${fmt(Math.min(90,(10+n)*power))}% támadási sebesség.`;
+   case'tavern':return `${scope}: +${fmt((30+3*n)*power)}% sebzés, −10% támadási sebesség.`;
    case'townhall':return `${b.seal?.id==='global'?'Minden':'Szomszédos'} támogató hatása +${fmt((100+10*n)*power)}%.`;
    case'seven_brothel':return `Legendásesély +${fmt((100+5*n)*power)}%.`;
    case'library':return `${fmt(S.supportPeriod(b))} mp-enként +${fmt(power)} újrapörgetés.`;
@@ -38,8 +38,8 @@ export function installSlotCopy(R,S){
    case'plague':return `${scope}: találatonként +${fmt((B.plagueBase+B.plagueGrowth*n)*power)} Méreg.`;
    case'rebirth':return `${scope}: ${pct(Math.min(B.rebirthMaximum,(B.rebirthBase+B.rebirthGrowth*n)*power))} eséllyel, 50% HP-val visszatérnek a helyőrségbe. Egységenként egyszer.`;
    case'garden':return `Saját térfeleden elesett ellenség ${pct(Math.min(B.gardenMaximum,(B.gardenBase+B.gardenGrowth*n+.02*R.countNormal(c,'garden_chance'))*power))} eséllyel feltámad. Típusát a katonai szomszédok adják; nélkülük Csontváz.`;
-   case'bank':return `Percenként ${pct(Math.min(.1,(.05+.005*n)*power))} kamat; összesen legfeljebb 10%. +${fmt((200+40*n)*power)} Lélek hitelkeret, +${pct((1+.1*n)*power)} tároló.`;
-   case'territory':return `+${fmt((5+2*n)*power)} méter saját térfél és +${pct((.05+.01*n)*power)} térfélnövelés.`;
+   case'bank':return `Percenként ${pct(Math.min(.1,(.05+.005*n)*power))} kamat; összesen legfeljebb 10%. +${fmt((B.bankCredit+B.bankCreditGrowth*n)*power)} Lélek hitelkeret, +${pct((1+.1*n)*power)} tároló.`;
+   case'territory':return `+${fmt((B.territoryBase+B.territoryGrowth*n)*power)} méter saját térfél és +${pct((B.territoryAmplification+B.territoryAmplificationGrowth*n)*power)} térfélnövelés.`;
    case'portal':return `${fmt(S.portalProfile(c).duration)} mp-ig a saját térfélhatárra küldi a kivonulókat. Újratöltés: ${fmt(Math.max(B.portalMinimum,B.portalCooldown/levelScale(b.level)))} mp.`;
    case'dark_tower':{const p=S.towerProfile(c,b);return `${p.targets} sugár a saját térfélen. Sugaranként ${fmt(p.damage)} sebzés/mp; másodpercenként +${fmt(p.ramp)}. Célváltáskor újraindul.`;}
    case'mirror':{const copy=S.resolve(c,b);return copy?.copySource?`Másolja: ${D[copy.type].name}, ${copy.level}. szint. A bal szomszéd pecsétjét is átveszi.`:'A bal szomszédját másolja szinttel és pecséttel együtt. Saját további szintenként +1 másolt szint.';}

@@ -1,5 +1,10 @@
 # Roadlords · V5.2.0
 
+## V5.3 – Külön gazdaság, kisebb szintlépések
+
+A hét épülethely katonai és támogató épületeké. A nyersanyagok külön fejleszthetők a bal alsó Főépület-panelen; a termelési hatás lineáris, az ár szintenként 8%-kal nő. A kezdő katonai választásokból a Mágus is elérhető, a különleges épületek ismét egyediek. A jelenlegi mód útja 1000 méter. [Szabályok és ellenőrzés](docs/economy-and-capital-5.3.md).
+
+
 ## V5.2.0 – Választások és olvashatóság
 
 - Pecsét 15%-os eséllyel kínálatonként, legfeljebb egy, kizárólag megfelelő szabad épülethez. A lerakott pecsét végleges.

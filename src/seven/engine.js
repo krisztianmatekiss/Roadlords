@@ -1,5 +1,5 @@
 import {HQ_PRICES} from './economy-reference.js';
-import {PRICE_GROWTH,capacityScale,SEVEN_BUILDINGS as D,SLOT_COUNT,defaultSevenCity,upgradePrice,levelValue,mergedLevel,coins,starterBuildings} from './data.js';
+import {PRICE_GROWTH,BASE_ECONOMY,ECONOMY_BUILDINGS,buildingsForRace,capacityScale,SLOT_BALANCE as B,SEVEN_BUILDINGS as D,SLOT_COUNT,defaultSevenCity,upgradePrice,levelValue,mergedLevel,coins,starterBuildings} from './data.js';
 import {installSlotProduction} from './production.js';
 import {installSlotChoices} from './choices.js';
 import {installSlotCopy} from './copy.js';
@@ -53,17 +53,18 @@ export function installSevenEngine(R,S){
  const capacity=(c,effects)=>S.active(c).filter(b=>effects.includes(S.effect(b))).reduce((n,b)=>n+S.capacityBonus(c,b),0);
  S.discount=(c,b)=>Math.max(.15,S.support(c,b,'builders').reduce((m,a)=>m*Math.max(.2,1-(.2+.008*(a.level-1))*S.power(c,a)),1))*Math.max(.5,1-Math.min(.5,.1*R.countNormal(c,'building_discount')));
  S.price=(c,b)=>Object.fromEntries(Object.entries(upgradePrice(b.type,b.level)).map(([k,n])=>[k,n?Math.max(1,Math.ceil(n*S.discount(c,b))):0]));
- S.credit=c=>c.race==='undead'?S.sum(c,'bank',b=>200+40*(b.level-1)):0;
+ S.credit=c=>c.race==='undead'?S.sum(c,'bank',b=>B.bankCredit+B.bankCreditGrowth*(b.level-1)):0;
  S.canPay=(c,p,credit=false)=>!!p&&R.RES.every(k=>Number.isFinite(p[k]||0)&&(p[k]||0)>=0&&(c.resources[k]||0)+(credit&&k==='wood'?S.credit(c):0)+1e-8>=(p[k]||0));
  S.pay=(c,p,credit=false)=>{if(!S.canPay(c,p,credit))return false;for(const k of R.RES)c.resources[k]-=p[k]||0;const st=R.matchStatistics.of(c);for(const k of R.RES)st.resourcesSpent[k]+=p[k]||0;return true;};
  S.recompute=(c,preserve=true)=>{
   const old=c.maxHp||20000,ratio=preserve?Math.max(0,c.hp)/old:1,l=c.seven.hq;
   const keep=c.buildings.find(b=>b.type==='keep');if(keep)keep.level=1+Object.values(l).reduce((n,v)=>n+v-1,0);
-  c.maxHp=20000+2000*(capacityScale(l.walls)-1);c.hp=Math.min(c.maxHp,c.maxHp*ratio);
-  c.armyCap=Math.min(750,Math.round(60+10*(capacityScale(l.army)-1)+capacity(c,['house','hut','crypt'])));
-  c.garrisonCap=Math.min(750,Math.round((25+10*(capacityScale(l.garrison)-1)+capacity(c,['guardhouse','hut'])+10*R.countNormal(c,'gate_discipline'))*(R.hasLeg(c,'large_garrison')?2:1)));
+  const base=BASE_ECONOMY[c.race];
+  c.maxHp=20000+1000*(l.walls-1);c.hp=Math.min(c.maxHp,c.maxHp*ratio);
+  c.armyCap=Math.min(750,Math.round(base.army+3*(l.army-1)+capacity(c,['house','hut','crypt'])));
+  c.garrisonCap=Math.min(750,Math.round((base.garrison+2*(l.garrison-1)+capacity(c,['guardhouse','hut'])+10*R.countNormal(c,'gate_discipline'))*(R.hasLeg(c,'large_garrison')?2:1)));
   c.armyCapBase=c.armyCap;c.towerGuardSlots=0;c.rallyCap=0;
-  let cap=(c.race==='undead'?800:350)+100*(capacityScale(l.storage)-1)+capacity(c,['warehouse']);
+  let cap=base.storage+50*(l.storage-1)+capacity(c,['warehouse']);
   if(c.race==='undead')cap*=1+S.sum(c,'bank',b=>1+.1*(b.level-1));
   cap=Math.round(cap);c.caps=R.C(cap,c.race==='undead'?0:cap,c.race==='undead'?0:cap);
   for(const k of R.RES)c.resources[k]=Math.min(c.caps[k],Math.max(c.race==='undead'&&k==='wood'?Math.min(c.resources.wood||0,-S.credit(c)):0,c.resources[k]||0));
@@ -76,7 +77,7 @@ export function installSevenEngine(R,S){
  const spawners=R.spawnerBuildings;R.spawnerBuildings=c=>owned(c)?R.activeSpawners(c):spawners(c);
  const hall=R.townhallPower;R.townhallPower=(c,b)=>owned(c)?b?S.power(c,b):1:hall(c,b);
  const pay=R.canPay;R.canPay=(c,p)=>owned(c)?S.canPay(c,p,true):pay(c,p);
- const unique=R.isUniqueBuilding;R.isUniqueBuilding=(c,t)=>owned(c)?t==='keep':unique(c,t);
+ const unique=R.isUniqueBuilding;R.isUniqueBuilding=(c,t)=>owned(c)?t==='keep'||!!D[t]?.unique:unique(c,t);
  const context=(c,e,fn)=>{const saved=S.context;S.context={c,e};try{return fn();}finally{S.context=saved;}};
  S.contextFor=context;
  const source=c=>S.context?.c===c?S.context.e:R.combatDamageContext?.source?.side===R.sideForCity(c)?R.combatDamageContext.source:null;
@@ -89,16 +90,22 @@ export function installSevenEngine(R,S){
  const stats=R.statsFor;R.statsFor=(c,e)=>{const st=stats(c,e);if(owned(c)){st.hp*=e.sevenHpMult||1;st.dmg*=e.sevenDamage||1;st.buildingDamage*=e.sevenDamage||1;st.cooldown*=e.sevenInterval||1;}return st;};
  const armor=R.applyArmorSmithEntry,tavern=R.applyTavernOriginBuff;R.applyArmorSmithEntry=(c,b,e)=>owned(c)?e:armor(c,b,e);R.applyTavernOriginBuff=(c,b,e)=>owned(c)?e:tavern(c,b,e);
  const gate=R.gateReleaseRate;R.gateReleaseRate=c=>owned(c)?8*(1+.1*R.countNormal(c,'gate_discipline'))*(R.hasLeg(c,'large_garrison')?2:1):gate(c);
- S.insert=(c,type,index)=>{const b={id:'s7-'+c.seven.serial++,type,level:1,row:0,col:index,rotation:0,progress:0,credit:0,paid:R.C(),seal:null};c.buildings.push(b);c.seven.slots[index]=b.id;c.unlocked.add(type);const st=R.matchStatistics.of(c);st.builtTotal++;st.builtByType[type]=(st.builtByType[type]||0)+1;return b;};
+ S.insert=(c,type,index)=>{if(!buildingsForRace(c.race).includes(type)||!Number.isInteger(index)||index<0||index>=SLOT_COUNT||c.seven.slots[index]||D[type].unique&&c.buildings.some(b=>b.type===type))return null;const b={id:'s7-'+c.seven.serial++,type,level:1,row:0,col:index,rotation:0,progress:0,credit:0,paid:R.C(),seal:null};c.buildings.push(b);c.seven.slots[index]=b.id;c.unlocked.add(type);const st=R.matchStatistics.of(c);st.builtTotal++;st.builtByType[type]=(st.builtByType[type]||0)+1;return b;};
  S.place=(c,uid,index,replace=false)=>{
   const x=c.seven,o=x.pending;if(!o||o.kind!=='building'||o.uid!==uid||!D[o.id]||!Number.isInteger(index)||index<0||index>=SLOT_COUNT)return false;
-  const old=S.raw(c,x.slots[index]);if(old&&!replace)return false;if(old)S.remove(c,old.id);
+  const old=S.raw(c,x.slots[index]);if(!buildingsForRace(c.race).includes(o.id)||D[o.id].unique&&c.buildings.some(b=>b.type===o.id)||old&&(!replace||old.type===o.id))return false;if(old)S.remove(c,old.id);
   S.insert(c,o.id,index);S.recompute(c);S.completePick(c,o);return true;
  };
  S.remove=(c,id)=>{const b=S.raw(c,id);if(!b)return false;const st=R.matchStatistics.of(c);st.demolishedTotal++;st.demolishedByType[b.type]=(st.demolishedByType[b.type]||0)+1;for(const k of R.RES)c.resources[k]=Math.min(c.caps[k],c.resources[k]+Math.floor((b.paid?.[k]||0)*.65));c.seven.slots[c.seven.slots.indexOf(id)]=null;c.buildings=c.buildings.filter(x=>x.id!==id);S.recompute(c);return true;};
  S.move=(c,id,to)=>{const from=c.seven.slots.indexOf(id);if(from<0||!Number.isInteger(to)||to<0||to>=SLOT_COUNT)return false;[c.seven.slots[from],c.seven.slots[to]]=[c.seven.slots[to],id];c.seven.slots.forEach((key,col)=>{const b=S.raw(c,key);if(b)b.col=col;});S.recompute(c);return true;};
+ S.canUpgrade=(c,b)=>{
+  if(!b||ECONOMY_BUILDINGS.has(b.type))return false;
+  const state=()=>{const e=S.resolve(c,b);return D[e.type]?.unit?JSON.stringify(S.profile(c,e)):S.description(c,e);};
+  const before=state(),level=b.level;b.level++;let after;try{after=state();}finally{b.level=level;}
+  return before!==after&&Object.values(S.price(c,b)).every(Number.isFinite);
+ };
  S.upgrade=(c,id,free=false)=>{
-  const b=S.raw(c,id);if(!b)return false;const p=S.price(c,b),value=coins(upgradePrice(b.type,b.level));
+  const b=S.raw(c,id);if(!S.canUpgrade(c,b))return false;const p=S.price(c,b),value=coins(upgradePrice(b.type,b.level));
   if(!Number.isFinite(value)||!free&&!S.pay(c,p,true))return false;
   b.credit=(b.credit||0)+value;b.level++;R.matchStatistics.of(c).buildingUpgrades++;
   if(!free){
@@ -112,11 +119,13 @@ export function installSevenEngine(R,S){
  S.levelPick=(c,uid,id)=>{const o=c.seven.pending,b=S.raw(c,id);if(!o||!['building','level'].includes(o.kind)||o.uid!==uid||!b||b.type!==o.id||!S.upgrade(c,id,true))return false;S.onPaidUpgrade?.(c,b);S.completePick(c,o);return true;};
  S.merge=(c,from,to)=>{const a=S.raw(c,from),b=S.raw(c,to);if(!a||!b||a===b||a.type!==b.type)return false;const credit=(a.credit||levelValue(a.type,a.level))+(b.credit||levelValue(b.type,b.level));b.level=mergedLevel(b.type,credit);b.credit=credit;for(const k of R.RES)b.paid[k]=(b.paid[k]||0)+(a.paid[k]||0);if(!b.seal)b.seal=a.seal;b.progress=Math.min(a.progress||0,b.progress||0);c.seven.slots[c.seven.slots.indexOf(a.id)]=null;c.buildings=c.buildings.filter(x=>x.id!==a.id);S.recompute(c);return true;};
  S.hqPrice=(c,key)=>{
-  const p=Object.fromEntries(Object.entries(HQ_PRICES[key]||HQ_PRICES.production).map(([k,n])=>[k,n?Math.ceil(n*PRICE_GROWTH**Math.max(0,(c.seven.hq[key]||1)-1)):0])),discount=1-Math.min(.5,.1*R.countNormal(c,'building_discount'));
-  if(c.race==='undead')return R.C(Math.ceil((p.wood+p.stone)*(key==='production'?4/3:1)*discount));
+  if(!HQ_PRICES[key]||c.race==='undead'&&['stone','food'].includes(key))return null;
+  const p=Object.fromEntries(Object.entries(HQ_PRICES[key]).map(([k,n])=>[k,n?Math.ceil(n*PRICE_GROWTH**Math.max(0,(c.seven.hq[key]||1)-1)):0])),discount=1-Math.min(.5,.1*R.countNormal(c,'building_discount'));
+  if(c.race==='undead')return R.C(Math.ceil((key==='wood'?55*PRICE_GROWTH**(c.seven.hq.wood-1):p.wood+p.stone)*discount));
   return Object.fromEntries(Object.entries(p).map(([k,n])=>[k,n?Math.max(1,Math.ceil(n*discount)):0]));
  };
- S.upgradeHq=(c,key)=>{if(!['production','storage','army','garrison','walls'].includes(key)||!S.pay(c,S.hqPrice(c,key),true))return false;c.seven.hq[key]=(c.seven.hq[key]||1)+1;R.matchStatistics.of(c).buildingUpgrades++;S.recompute(c);return true;};
+ S.canUpgradeHq=(c,key)=>{const price=S.hqPrice(c,key);return !!price&&Object.values(price).every(Number.isFinite)&&!(key==='army'&&c.armyCap>=750||key==='garrison'&&c.garrisonCap>=750);};
+ S.upgradeHq=(c,key)=>{if(!S.canUpgradeHq(c,key)||!S.pay(c,S.hqPrice(c,key),true))return false;c.seven.hq[key]=(c.seven.hq[key]||1)+1;R.matchStatistics.of(c).buildingUpgrades++;S.recompute(c);return true;};
  S.reset=(c,race=c.race||'human')=>{delete c.seven;R.roadResetCity(c,race);c.seven=defaultSevenCity();c.buildings=c.buildings.filter(b=>b.type==='keep');c.terrain=Array(100).fill(null);c.resources=race==='undead'?R.C(280):race==='human'?R.C(110,20,10):R.C(90,20,10);c.bans=5;c.gateMode='auto';c.unlocked=new Set(['keep']);starterBuildings(race).forEach((type,index)=>S.insert(c,type,index));S.recompute(c,false);};
  installSlotProduction(R,S);
  installSlotChoices(R,S);

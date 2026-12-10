@@ -6,6 +6,8 @@ import {cityAtlasView} from '../rendering/city-atlas-views.js';
 
 // Slot cities are scenery and one damageable capital. Wall towers have no HP.
 export function installSlotWorld(R,S){
+ const towerFractions=new Map(R.towers.map(t=>[t.id,t.lane/R.PATH_LENGTH]));
+ R.PATH_LENGTH=10000;R.ROAD.width=10000;
  const layouts={human,orc,undead},prefix={human:'humanMap',orc:'orcMap',undead:'undMap'};
  S.cityMarkup=c=>{
   const manifest=layouts[c.race],places=[[30,28],[62,29],[30,63],[64,65],[46,77],[46,18],[69,47]];
@@ -32,6 +34,8 @@ export function installSlotWorld(R,S){
  const sudden=R.showSuddenOverlay;
  R.showSuddenOverlay=(text='',...args)=>sudden(S.started&&text.includes('kapu és a főváros')?'Először a tornyok, aztán a főváros életereje fogy.':text,...args);
  S.resetWorld=()=>{
+  for(const t of R.towers)if(towerFractions.has(t.id))t.lane=towerFractions.get(t.id)*R.PATH_LENGTH;
+  const map=R.minimap.element;map.title='Kattints vagy húzd a nézet mozgatásához · Nyilak / Home / End';map.setAttribute('aria-description','Az út hossza 1000 méter.');
   R.towers.splice(0,R.towers.length,...R.towers.filter(t=>!t.forecourtTower));
   R.capitalTowers.splice(0,R.capitalTowers.length,...['player','enemy'].flatMap(side=>[-1,1].map((sign,i)=>{
    const {hp,maxHp,baseHp,regen,...gun}=R.gateTower(side+'-capital-'+i,side,side==='player'?0:1,sign*(R.ROAD.half+24)*.32);

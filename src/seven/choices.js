@@ -1,11 +1,11 @@
-import {SEVEN_BUILDINGS as D,GENERAL_SEALS,PICK_RULES,buildingsForRace,SLOT_REMOVED_UPGRADES as removed} from './data.js';
+import {SEVEN_BUILDINGS as D,GENERAL_SEALS,PICK_RULES,buildingsForRace,starterBuildings,SLOT_REMOVED_UPGRADES as removed} from './data.js';
 
 export function installSlotChoices(R,S){
  const shuffle=list=>{const out=[...list];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;};
  // One live catalog drives offers, the codex, campaign grants and deck faces.
  for(const list of [R.NORMAL,R.LEGENDARY])for(let i=list.length-1;i>=0;i--)if(removed.has(list[i].id))list.splice(i,1);
  const faction=R.factionMatches;R.factionMatches=(race,def,id)=>id==='keep'?true:Object.hasOwn(R.BUILDINGS,id)?buildingsForRace(race).includes(id):faction(race,def,id);
- const basics=R.factionBasics;R.factionBasics=race=>buildingsForRace(race).length?(race==='undead'?['und_well','und_crypt']:race==='orc'?['orc_work','orc_hunt','orc_hut','warehouse']:['lumber','stonecutter','farm','warehouse']):basics(race);
+ const basics=R.factionBasics;R.factionBasics=race=>buildingsForRace(race).length?starterBuildings(race):basics(race);
  const requirement=R.upgradeCatalog.requirements.allowed;
  R.upgradeCatalog.requirements.allowed=(c,o)=>{
   if(!c.seven)return requirement(c,o);
@@ -30,7 +30,7 @@ export function installSlotChoices(R,S){
  };
  for(const list of [R.NORMAL,R.LEGENDARY])for(const o of list)o.description=S.optionCopy(R.P,o);
  S.pools=c=>{
-  const buildings=buildingsForRace(c.race).filter(id=>!c.banned.has(id)).map(id=>({id,kind:'building',name:D[id].name,description:S.description(c,{type:id,level:1,id:'preview'}),icon:D[id].icon,rarity:D[id].legendary?'legendary':'building',race:c.race}));
+  const buildings=buildingsForRace(c.race).filter(id=>!c.banned.has(id)&&(!D[id].unique||!c.buildings.some(b=>b.type===id))).map(id=>({id,kind:'building',name:D[id].name,description:S.description(c,{type:id,level:1,id:'preview'}),icon:D[id].icon,rarity:D[id].legendary?'legendary':'building',race:c.race}));
   const normals=[];
   for(const rarity of ['common','uncommon','rare'])for(const o of R.normalRarityPool(c,rarity))if(!c.banned.has(o.id)&&!removed.has(o.id)&&!(o.id==='priest_dmg'&&R.hasLeg(c,'sacred_vow')))normals.push({...o,kind:'normal',description:S.optionCopy(c,o)});
   const legends=R.eligibleLegendary(c).filter(o=>!removed.has(o.id)).map(o=>({...o,description:S.optionCopy(c,o),kind:'legendary',rarity:'legendary'}));
@@ -73,11 +73,14 @@ export function installSlotChoices(R,S){
   const opening=x.starters>0||source==='start';
   if(opening){
    // Opening buildings do not advance legendary pity or force a military card.
-   let pool=buildings.filter(o=>!avoid.includes('building:'+o.id));if(pool.length<4)pool=buildings;
+   let pool=buildings.filter(o=>D[o.id].unit);if(!pool.length)pool=buildings;
    const held=x.locked?.kind==='building'?buildings.find(o=>o.id===x.locked.id):null;
-   x.offers=[...(held?[held]:[]),...shuffle(pool.filter(o=>o.id!==held?.id)).slice(0,held?3:4)].map(o=>({...o,uid:S.offerKey(o)}));x.taken=0;return true;
+   x.openingSeen||=[];const fresh=pool.filter(o=>o.id!==held?.id&&!x.openingSeen.includes(o.id)),seen=pool.filter(o=>o.id!==held?.id&&x.openingSeen.includes(o.id));
+   x.offers=[...(held?[held]:[]),...shuffle(fresh),...shuffle(seen)].slice(0,4).map(o=>({...o,uid:S.offerKey(o)}));
+   x.openingSeen=[...new Set([...x.openingSeen,...x.offers.map(o=>o.id)])];x.taken=0;return true;
   }
   if(x.locked?.kind==='seal'&&!p.seals.some(o=>o.id===x.locked.id))x.locked=null;
+  if(x.locked?.kind==='building'&&!p.buildings.some(o=>o.id===x.locked.id))x.locked=null;
   if(x.locked){selected.push({...x.locked});seen.add(identity(x.locked));}
   const choose=pool=>{
    let list=pool.filter(o=>!seen.has(identity(o))),fresh=list.filter(o=>!avoid.includes(identity(o)));if(fresh.length)list=fresh;if(!list.length)return false;
@@ -110,7 +113,7 @@ export function installSlotChoices(R,S){
   const x=c.seven;x.pending=null;
   if(o.kind==='normal'||o.kind==='legendary'){const before=c.rerolls||0;R.applyChoice(c,o);x.rerolls+=Math.max(0,(c.rerolls||0)-before);}
   S.recompute(c);if(o.kind==='building')R.matchStatistics.of(c).buildingUnlocks++;x.picks++;c.pickCount=x.picks;x.taken=(x.taken||0)+1;
-  const record=x.pickLog.find(e=>e.id===o.id&&e.kind===o.kind&&e.rarity===o.rarity);if(record)record.count++;else x.pickLog.push({id:o.id,kind:o.kind,rarity:o.rarity,count:1,...(o.kind==='seal'?{card:{...o}}:{})});
+  const record=x.pickLog.find(e=>e.id===o.id&&e.kind===o.kind&&e.rarity===o.rarity);if(record)record.count++;else x.pickLog.push({id:o.id,kind:o.kind,rarity:o.rarity,count:1,...(['seal','building'].includes(o.kind)?{card:{...o}}:{})});
   x.lastChoice={...o};S.onChoice?.(c,o);
   if(x.locked&&S.offerKey(x.locked)===S.offerKey(o))x.locked=null;
   const double=x.starters===0&&x.taken===1&&Math.random()<Math.min(.8,S.sum(c,'seven_chancery',b=>.1+.01*(b.level-1)));

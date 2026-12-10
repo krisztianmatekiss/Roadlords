@@ -1,5 +1,5 @@
 import {ECONOMY_OUTPUT} from './economy-reference.js';
-import {SEVEN_BUILDINGS as D,levelScale,capacityScale,SLOT_BALANCE as B} from './data.js';
+import {SEVEN_BUILDINGS as D,BASE_ECONOMY,levelScale,capacityScale,SLOT_BALANCE as B} from './data.js';
 import {trainingSpeedBonus} from '../data/human-upgrade-balance.js';
 
 export function installSlotProduction(R,S){
@@ -16,7 +16,7 @@ export function installSlotProduction(R,S){
   if(unit==='swordsman'&&R.hasLeg(c,'swordsman_triple')){batch=3;paid=2;time*=2;}
   if(seal.id==='haste')time/=2;
   if(seal.id==='elite'||seal.branch==='elite_swordsmen')time*=2;
-  if(seal.id==='batch'){const add=D[b.type].legendary?1:2;batch+=add;paid+=add;}
+  if(seal.id==='batch'){const add=D[b.type].special?1:2;batch+=add;paid+=add;}
   if(unit==='und_skeleton'&&seal.branch==='double_summon')batch*=2;
   return {unit,time:Math.max(.5,time),batch,paid,cost:R.unitCost(c,unit)};
  });
@@ -25,7 +25,7 @@ export function installSlotProduction(R,S){
  S.gymProfile=(c,b)=>{const neighbors=(b.seal?.id==='global'?S.active(c):S.neighbors(c,b)).filter(a=>D[a.type]?.unit),same=neighbors.length===2&&neighbors[0].type===neighbors[1].type;return {neighbors,time:Math.max(.5,40/levelScale(b.level)/S.power(c,b)/(same?2:1))};};
  S.supportPeriod=b=>b.type==='library'?Math.max(2,60/(1+.08*(b.level-1))):b.type==='mastersguild'?Math.max(5,180/(1+.08*(b.level-1))):0;
  S.entry=(c,b,key=S.profile(c,b).unit,{produced=true}={})=>S.contextFor(c,b,()=>{
-  const damage=1+value(c,b,'tavern',a=>.3+.03*(a.level-1)),interval=1/(1-Math.min(.9,value(c,b,'tavern',a=>.1+.01*(a.level-1))));
+  const damage=1+value(c,b,'tavern',a=>.3+.03*(a.level-1)),interval=S.support(c,b,'tavern').length?1/.9:1;
   const hp=1+value(c,b,'fortitude',a=>B.fortitudeHp*levelScale(a.level)),penalty=Math.max(.1,1-value(c,b,'fortitude',()=>B.fortitudeDamage));
   const drum=value(c,b,'war_drums',a=>B.drumSpeed+B.drumGrowth*(a.level-1)),shield=value(c,b,'armorsmith',a=>.3+.03*(a.level-1));
   const e=R.makeEntry(c,key,{producerMade:produced,sevenSourceType:b.type,sevenSourceId:b.id,sevenSeal:b.seal?{...b.seal}:null,sevenDamage:damage*penalty,sevenHpMult:hp,sevenInterval:interval/(1+drum),shieldPct:shield,
@@ -63,7 +63,7 @@ export function installSlotProduction(R,S){
  S.emit=(c,b,count=1)=>{let made=0;for(let i=0;i<count&&S.hasReserveRoom(c);i++){if(c.garrisonCap-R.reserveCount(c)+1e-8<S.reserveWeight(c,b))break;if(!R.queueProduced(c,S.entry(c,b)))break;made++;}return made;};
  S.producerOutput=b=>Object.fromEntries(R.RES.map(k=>[k,(ECONOMY_OUTPUT[b.type]?.[k]||0)*capacityScale(b.level)]));
  S.flow=c=>{
-  const scale=capacityScale(c.seven.hq.production),gain=c.race==='undead'?R.C(3*scale):R.C(scale,scale,scale),use=R.C();
+  const gain=Object.fromEntries(R.RES.map(k=>[k,BASE_ECONOMY[c.race].gain[k]*capacityScale(c.seven.hq[k]||1)])),use=R.C();
   for(const b of S.active(c)){const output=S.producerOutput(b);for(const k of R.RES)gain[k]+=output[k];}
   for(const k of R.RES){
    const bonus=c.race==='orc'?.2*R.countNormal(c,'orc_'+k):c.race==='undead'?.05*R.countNormal(c,'gen_soul_abundance'):.1*R.countNormal(c,'production');

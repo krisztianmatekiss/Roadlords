@@ -106,6 +106,13 @@ export function readCampaignRun(text,catalog) {
     }
     if(Array.isArray(value.loot?.unlocked))value.loot.unlocked=value.loot.unlocked.filter(id=>!REMOVED_BUILDINGS.has(id));
     if(rules.slotRules){
+      const levels={...value.economyLevels};
+      if(Object.entries(levels).some(([key,n])=>!['wood','stone','food','army','garrison','storage'].includes(key)||!Number.isInteger(n)||n<0||n>10000))return null;
+      for(const [id,b]of Object.entries(value.starters||{}))if(rules.economy?.[id]){
+        if(!Number.isInteger(b?.level)||b.level<1||b.level>10000)return null;
+        for(const key of rules.economy[id])levels[key]=Math.min(10000,(levels[key]||0)+b.level-1);
+      }
+      value.economyLevels=levels;
       for(const id of Object.keys(value.starters||{}))if(!Object.hasOwn(rules.buildings,id))delete value.starters[id];
       for(const id of ['keep',...rules.basics])if(!Object.hasOwn(value.starters,id))value.starters[id]={level:1,branch:null};
       for(const entries of [value.permanent,value.loot?.cards])if(Array.isArray(entries))for(let i=entries.length-1;i>=0;i--)if(entries[i].kind==='legendary'?!rules.legends.includes(entries[i].id):!rules.normals[entries[i].id])entries.splice(i,1);
@@ -128,6 +135,6 @@ export function readCampaignRun(text,catalog) {
       if(!loot||!Array.isArray(loot.unlocked)||!loot.unlocked.every(building)||new Set(loot.unlocked).size!==loot.unlocked.length||!Array.isArray(loot.cards)||!loot.cards.every(card)||new Set(loot.cards.map(campaignCardKey)).size!==loot.cards.length)return null;
     }else if(loot!==null)return null;
     const clean=c=>({id:c.id,kind:c.kind,...(c.rarity?{rarity:c.rarity}:{}),count:c.count});
-    return {...newCampaignRun(race,seed,rules.basics),stage,status,starters:Object.fromEntries(Object.entries(value.starters).map(([id,b])=>[id,{level:b.level,branch:b.branch,...(b.seal?{seal:b.seal}:{})}])),permanent:value.permanent.map(clean),rewards:value.rewards.slice(),loot:loot?{unlocked:[...loot.unlocked],cards:loot.cards.map(clean)}:null,results:Array.isArray(value.results)?value.results.slice(0,5).filter(x=>Number.isFinite(x?.time)&&x.time>=0).map(x=>({time:x.time})):[],...(value.migrated?{migrated:true}:{})};
+    return {...newCampaignRun(race,seed,rules.basics),stage,status,...(rules.slotRules?{economyLevels:value.economyLevels}:{}),starters:Object.fromEntries(Object.entries(value.starters).map(([id,b])=>[id,{level:b.level,branch:b.branch,...(b.seal?{seal:b.seal}:{})}])),permanent:value.permanent.map(clean),rewards:value.rewards.slice(),loot:loot?{unlocked:[...loot.unlocked],cards:loot.cards.map(clean)}:null,results:Array.isArray(value.results)?value.results.slice(0,5).filter(x=>Number.isFinite(x?.time)&&x.time>=0).map(x=>({time:x.time})):[],...(value.migrated?{migrated:true}:{})};
   }catch{return null;}
 }

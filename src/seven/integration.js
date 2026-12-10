@@ -1,4 +1,4 @@
-import {SEVEN_BUILDINGS as D,buildingsForRace,defaultSevenCity} from './data.js';
+import {SEVEN_BUILDINGS as D,buildingsForRace,defaultSevenCity,BASE_ECONOMY} from './data.js';
 import {HQ_ICONS} from './icons.js';
 import {deckBack} from '../ui/deck-back.js';
 import {installSlotCodex} from './codex.js';
@@ -30,7 +30,7 @@ export function installSlotIntegration(R,S){
  R.$('#roadSevenModeMenu')?.remove();
  const layout=R.$('#battleLayoutMode');if(layout)layout.closest('.rlSection').hidden=true;
  S.integrateCampaign=C=>installSlotCampaign(R,S,C);
- S.previewCity=race=>({...R.P,race,isEnemy:false,normal:{},normalRarities:{},legends:new Set(),legendaryStacks:{},banned:new Set(),buildings:[{id:'preview-keep',type:'keep',level:1}],levels:{keep:1},l4Branches:{},unlocked:new Set(buildingsForRace(race)),seven:defaultSevenCity(),garrison:[],releaseQueue:[],rallyReserve:[],resources:R.C(0,0,0),caps:race==='undead'?R.C(800):R.C(500,500,500),armyCap:60,garrisonCap:25,orcKillDamageBonus:0,orcSkippedUpgrades:0,overflowStacks:0,undeadState:{freeQueue:[]},hp:20000,maxHp:20000});
+ S.previewCity=race=>({...R.P,race,isEnemy:false,normal:{},normalRarities:{},legends:new Set(),legendaryStacks:{},banned:new Set(),buildings:[{id:'preview-keep',type:'keep',level:1}],levels:{keep:1},l4Branches:{},unlocked:new Set(buildingsForRace(race)),seven:defaultSevenCity(),garrison:[],releaseQueue:[],rallyReserve:[],resources:R.C(0,0,0),caps:race==='undead'?R.C(BASE_ECONOMY[race].storage):R.C(...R.RES.map(()=>BASE_ECONOMY[race].storage)),armyCap:BASE_ECONOMY[race].army,garrisonCap:BASE_ECONOMY[race].garrison,orcKillDamageBonus:0,orcSkippedUpgrades:0,overflowStacks:0,undeadState:{freeQueue:[]},hp:20000,maxHp:20000});
  installSlotCodex(R,S);
  const flight=[{queue:[],busy:false},{queue:[],busy:false}];
  function visible(c){

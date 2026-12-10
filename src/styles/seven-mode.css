@@ -196,3 +196,75 @@ body.seven-codex #sevenPanel>section{width:calc(100% - 24px);max-height:calc(var
 #sevenRoot #sevenChoice.has-legendary #sevenChoiceTitle{color:#ffe3a0;border-color:#d6b66e;background:#342d1bf5}
 #sevenRoot .seven-legendary-offer>.seven-pick{outline:2px solid #e4bd67;outline-offset:1px}
 #sevenRoot #sevenHeader>button{background:#26382f;border-color:#647464;box-shadow:none}
+
+/* Capital economy and short building tiles: one working area, no stacked card walls. */
+body.seven-mode{--seven-header:0px;--seven-dock:286px;--seven-capital:360px}
+#sevenRoot #sevenHeader{inset:8px auto auto 50%;transform:translateX(-50%);height:40px;width:max-content;max-width:95%;padding:3px 8px;gap:12px;border:1px solid #9a87576b;border-radius:7px;box-shadow:0 3px 12px #0005;background:#162820ed;z-index:20}
+#sevenHeader>button{height:32px;min-width:34px;padding:3px 6px;font-size:21px}
+#sevenClock{font-size:21px;min-width:60px;text-align:center}
+#sevenDock{padding:8px 12px;gap:10px;background:linear-gradient(180deg,#223028,#15221d);border-top:1px solid #9b89554d}
+#sevenCapital{display:grid;grid-template-rows:30px 108px 66px minmax(40px,1fr);gap:6px;align-self:stretch;padding:0 10px 0 0;align-content:stretch}
+.seven-capital-head{gap:6px}
+#sevenRoot #sevenGates button{width:29px;height:29px;padding:4px}
+#sevenRoot .seven-capital-head>[data-ui=deck]{height:29px}
+#sevenResources,#sevenResources.seven-souls-only{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;height:auto;margin:0;min-width:0;flex:none}
+#sevenResources.seven-souls-only{grid-template-columns:minmax(0,1fr)}
+#sevenResources>.seven-resource{display:grid;grid-template-rows:28px 14px 21px 29px;align-content:space-between;gap:0;min-width:0;padding:5px 4px 3px;background:#0d1b165c;border:1px solid #a48f553d;border-radius:5px}
+.seven-stock{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;line-height:1}
+.seven-stock .costIcon{width:24px;height:24px;object-fit:contain;flex:none}
+#sevenResources .seven-stock b{font-size:24px;line-height:1}
+.seven-resource-cap{display:block;text-align:center;color:#b8c2ad;font-size:13px;font-variant-numeric:tabular-nums;line-height:1}
+#sevenResources .seven-rates{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font:700 16px/1 'Roadlords Copy',Georgia}
+#sevenRoot .seven-resource>.seven-upgrade{height:27px;padding:2px;gap:4px;width:100%}
+.seven-resource .seven-upgrade-arrow>svg{width:18px;height:18px}
+.seven-resource .seven-upgrade-cost{font-size:13px;gap:3px}.seven-resource .seven-upgrade-cost .costIcon{width:13px;height:13px}
+#sevenHqUpgrades{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr;gap:4px}
+.seven-hq-row{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:15px 20px 27px;gap:1px;justify-items:stretch;align-content:start;border:0;background:#0d1b1644;border-radius:4px;padding:2px;min-width:0}
+.seven-hq-row .seven-hq-name{display:flex;align-items:center;justify-content:center;gap:3px;font-size:12px;white-space:nowrap}.seven-hq-name svg{width:15px;height:15px;flex:none}
+.seven-hq-row>b,.seven-hq-row[data-hq-row=walls]>b{display:block;text-align:center;font-size:18px;white-space:nowrap;line-height:1.05}
+.seven-hq-row[data-hq-row=walls]>b{font-size:15px}
+#sevenRoot .seven-hq-row>.seven-upgrade{height:26px;padding:2px;gap:2px;width:100%}
+.seven-hq-row .seven-upgrade-arrow>svg{width:17px;height:17px}
+.seven-hq-row .seven-upgrade-cost{flex-direction:row;align-items:center;gap:3px;font-size:11px}
+.seven-hq-row .seven-upgrade-cost>span{gap:1px}.seven-hq-row .seven-upgrade-cost .costIcon{width:11px;height:11px}
+#sevenMinimap{height:auto;min-height:40px;margin-top:3px;align-self:stretch}
+#sevenSlots{align-items:stretch;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:0}
+#sevenSlots>.seven-slot{height:100%;min-height:0;container-type:inline-size}
+#sevenSlots .seven-slot-face{height:calc(100% - 36px);width:100%;position:relative;border:1px solid #b39c5f88;border-radius:6px;background:#18231c;overflow:hidden;padding:0;color:#f5e7c4}
+.seven-building-tile{height:100%;display:grid;grid-template-rows:26px 108px minmax(0,1fr);text-align:left}
+.seven-building-tile>header{display:flex;align-items:center;justify-content:center;gap:3px;padding:3px 5px;background:#0e1b16;color:#ffedbb;font:700 clamp(14px,10cqw,20px)/1 'Roadlords Display',Georgia;white-space:nowrap;overflow:hidden}
+.seven-building-tile>header>span{font-size:11px;color:#edce82}
+.seven-tile-art{position:relative;overflow:hidden;background:#233429;border-bottom:1px solid #c2ab6444}
+.seven-tile-art img{width:100%;height:100%;object-fit:cover;display:block}
+.seven-tile-art .lexUnitImg{object-fit:contain;padding:2px;box-sizing:border-box}
+.seven-tile-copy{padding:8px 7px 4px;font:15px/1.12 'Roadlords Copy',Georgia;overflow:hidden;overflow-wrap:break-word}
+.seven-tile-copy p{margin:0 0 5px}.seven-tile-copy .resourceSymbol{height:16px;width:16px;vertical-align:middle}.seven-tile-copy .resourceToken{display:inline-flex;vertical-align:middle}
+.seven-tile-copy .seven-unit-stats{line-height:1.05;gap:6px 2px}.seven-tile-copy .seven-unit-stats b{font-size:16px}
+.seven-level{top:31px;left:5px;min-width:21px;height:21px;font-size:15px}
+#sevenRoot .seven-flip{right:5px;top:93px;width:29px;height:27px;font-size:23px}
+.seven-seal{top:104px;left:4px;right:4px;height:29px;padding:2px 3px;gap:3px;border:1px solid #c5a5dd;border-radius:3px}
+.seven-seal-symbol{width:22px;height:22px}.seven-seal-symbol>svg{width:18px;height:18px}.seven-seal>b{font-size:12px}
+#sevenRoot .seven-slot>.seven-upgrade{left:0;right:0;width:100%;height:31px;bottom:0;border-radius:4px;gap:5px}
+.seven-slot .seven-upgrade-cost{font-size:clamp(12px,9cqw,16px)}
+.seven-progress{left:1px;right:1px;bottom:33px;height:2px}
+#sevenRoot .seven-work-state{left:3px;right:3px;top:29px;font-size:12px;padding:2px}
+#sevenRoot.seven-picking #sevenSlots{visibility:hidden;pointer-events:none}
+#sevenRoot #sevenChoice{bottom:8px;left:calc(var(--seven-capital) + (100% - var(--seven-capital))/2);max-width:calc(100% - var(--seven-capital) - 30px);z-index:150}
+#sevenChoice>section>header{min-height:22px;margin-bottom:4px}#sevenChoiceTitle{font-size:17px;padding:3px 14px}
+#sevenOffers{gap:8px}.seven-choice-actions{margin-top:5px;gap:6px}
+#sevenRoot .seven-lock{height:26px;font-size:13px;margin-top:2px}
+#sevenRoot .seven-choice-actions>button{min-height:34px;padding:4px 10px;font-size:15px}
+.seven-choice-actions svg{height:19px;width:19px}.seven-choice-actions b{font-size:15px}
+#sevenTargetCard{display:none}#sevenTarget{gap:8px;padding:6px 10px}#sevenTarget h2{font-size:17px;margin:0 0 3px}#sevenTarget p{font-size:15px;margin:0}#sevenTarget button{font-size:14px;min-height:30px}
+.slot-unique-mark{position:absolute;right:7%;top:13%;font-size:25px;z-index:6;color:#ffdc76;text-shadow:0 1px 3px #000}
+@media(max-width:850px){#sevenRoot #sevenHeader{max-width:95%;gap:7px}#sevenCapital{padding-right:7px}.seven-resource .seven-upgrade-cost{font-size:12px}}
+
+.seven-hq-row .seven-upgrade-cost{flex-direction:column;align-items:flex-end;gap:0;font-size:12px;line-height:1}
+#sevenRoot .seven-hq-row>.seven-upgrade{padding:1px;gap:3px}
+
+.seven-building-tile{grid-template-rows:36px 98px minmax(0,1fr)}
+.seven-building-tile>header{font-size:clamp(12px,8cqw,14px);white-space:normal;line-height:1.05;padding:2px 4px}
+.seven-level{top:41px}
+.slot-unique-mark{left:7%;right:auto}
+
+#sevenHeader>button>svg{width:23px;height:23px}

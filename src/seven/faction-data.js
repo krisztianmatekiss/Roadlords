@@ -37,9 +37,9 @@ export const SLOT_FACTION_BUILDINGS={
  und_otherworld_portal:dead('Túlvilági portál','◎',220,{effect:'portal',legendary:true}),
  und_mirror:dead('Visszhangok sírja','⇥',200,{effect:'mirror',legendary:true,art:'und_rebirth_tomb'}),
 };
-export const SLOT_STARTERS={human:['lumber','stonecutter','farm','warehouse'],orc:['orc_work','orc_hunt','orc_hut','warehouse'],undead:['und_well','und_crypt']};
+export const SLOT_STARTERS={human:[],orc:[],undead:[]};
 export const SLOT_BALANCE=Object.freeze({
- arenaBase:.2,arenaGrowth:.8,arenaScale:20,
+ arenaBase:.2,arenaGrowth:.8,arenaScale:40,
  overseerBase:.25,overseerGrowth:.025,birthHp:.8,
  fortitudeHp:.25,fortitudeDamage:.25,
  bloodArmorBase:.5,bloodArmorGrowth:.05,
@@ -50,6 +50,7 @@ export const SLOT_BALANCE=Object.freeze({
  gardenBase:.1,gardenGrowth:.01,gardenMaximum:.8,
  portalDuration:8,portalCooldown:30,portalMinimum:15,
  towerBase:5,towerRamp:2,towerExtraEvery:4,towerBeamLimit:12,
+ territoryBase:5,territoryGrowth:.5,territoryAmplification:.05,territoryAmplificationGrowth:.005,bankCredit:200,bankCreditGrowth:20,
 });
 export const SLOT_REMOVED_UPGRADES=new Set([
  'gen_soul_frugal','und_compact_wells','und_garden_colony','gen_graveyard_capacity',
@@ -58,4 +59,5 @@ export const SLOT_REMOVED_UPGRADES=new Set([
  'capital_studies','campaign_feast','supply_hub','armor_extended_range','house_militia',
  'tavern_chain','factory_network','chain_spawn','mobilization','no_food','magic_order',
  'production_army','rally_cavalry_rush',
+ 'production','spawn_speed','orc_wood','orc_stone','orc_food','gen_soul_abundance','gen_military_speed','garden_chance','arm_the_people',
 ]);

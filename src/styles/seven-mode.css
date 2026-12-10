@@ -150,8 +150,6 @@ body.seven-setup #sevenRoot>:not(#sevenStart),body.seven-codex #sevenRoot>:not(#
 #sevenRoot[data-race=undead]{--seven-gold:#a2ceb9;--seven-panel:#22332f}
 #sevenRoot[data-race=orc] #sevenDock{border-color:#8f795b}
 #sevenRoot[data-race=undead] #sevenDock{border-color:#718d82}
-#sevenResources.seven-souls-only{grid-template-columns:minmax(0,1fr);flex-basis:470px}
-#sevenResources.seven-souls-only>div{justify-content:flex-start;gap:14px}
 #sevenRoot [data-ui=own-pin]{color:#8fcaeb}#sevenRoot [data-ui=enemy-pin]{color:#eea195}
 #sevenRoot [data-ui$="-pin"][aria-pressed=true]{border-color:#e6c77e;background:#405346}
 #sevenRoot .seven-start{width:min(720px,94vw);padding:24px 32px}
